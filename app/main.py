@@ -261,7 +261,7 @@ def copy(req: CopyRequest):
         if "ip_not_whitelisted" in e.body:
             error = ("Delta testnet refused the order: this API key only accepts whitelisted IPs, and this hosted "
                      "server's outbound IP changes on every request. The guard decision above still stands; "
-                     "run the app from a whitelisted machine to place the resized order.")
+                     "run the app from a whitelisted machine to place the resized order. (Delta: ip_not_whitelisted_for_api_key)")
     except Exception as e:  # network etc.: show it, never pretend
         error = f"Order placement failed: {e}"
     label = "go anyway (full size)" if req.go_anyway else f"copy at {fraction:.0%}"
