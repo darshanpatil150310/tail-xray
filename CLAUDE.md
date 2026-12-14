@@ -142,6 +142,19 @@ Working demo 25 · Value for Delta 25 · Quality of the AI 15 · Trader experien
 - `GET https://cdn.india.deltaex.org/v2/strategies` returns 15 strategies with `stats` (subscribers, aum, pnl), `specs` and the open `positions`. The options strategies are IDs **9** (Scalper), **16** (BTC Strangles), **17** (Profit Engine), **18** (ETH Strangles) and **27** (ETH Night Premium Pro).
 - `GET …/v2/strategies/trades?strategy_id=N` returns `meta` (the card stats: roi, max_drawdown, no_of_trades, sharpe_ratio, win_rate; P&L is on $1,000 of capital) and `result` (trades with `fills`: product_symbol, side, size, price, mark_price, created_at, leg_key). On 15 Dec the Scalper showed roi 34.34%, drawdown 36.98% and 204 trades. Trade 27 has roi **−44.42**, and its put `P-BTC-71400-050226` was bought back at 2026-02-05 11:23 UTC.
 - `/v2/live_analytics`, as listed in the deck's Appendix B, returns **404**. Use the trades `meta` instead.
+
+### Real parsed facts, 15 Dec 2026 (`python scripts/summary.py`)
+| Strategy | Lev | Closed trades | Early exits | Card return | Card DD | AUM | Worst real trade |
+|---|---|---|---|---|---|---|---|
+| BTC Intraday Option Scalper | 25x | 204 | 189 (93%) | +34.34% | 36.98% | $21,004 | −44.42% (5 Feb 2026) |
+| BTC Consistent Strangles | 15x | 66 | 25 (38%) | +29.58% | 5.64% | $236,008 | −6.51% (14 Nov 2026) |
+| BTC Profit Engine | 25x | 119 | 99 (83%) | −4.61% | 12.72% | $8,693 | −2.77% (2 Dec 2026) |
+| ETH Consistent Strangles | 10x | 49 | 21 (43%) | −4.14% | 26.58% | $98,789 | **−34.7% (4 Dec 2026)** |
+| ETH Night Premium Pro | 25x | 30 | 23 (77%) | +5.54% | 13.93% | $16,181 | −8.01% (3 Dec 2026) |
+
+Total: 468 closed options trades. Options AUM is $380,674 (the deck says $523k), and all 15 strategies hold $807,231.
+- **Strongest pitch evidence:** ETH Consistent Strangles showed a 1.9% drawdown on its card when the decks were written (28 Nov). It then lost **−34.7% in one trade on 4 Dec 2026**, after Round 1. A model trained only on data before 28 Nov that replays 4 Dec is a true out-of-sample test. Run it in Task 6.
+- "Early exit" here means closing more than 60 s before the 12:00 UTC expiry. The deck's 62% early exits for the Scalper doesn't match our 93%, so use our number.
 - `GET https://api.india.delta.exchange/v2/history/candles?resolution=1m&symbol=MARK:P-BTC-71400-050226&start=…&end=…` returns expired-option 1-minute marks (164 candles around 5 Feb 2026). The replay data source works.
 
 ### This laptop (borrowed)
