@@ -32,6 +32,19 @@ def template_from_trades(trades: list[Trade], spot_fn: Callable[[str, int], floa
     if not st:
         raise ValueError("no short-strangle trades")
     recent = st[-last_n:]
+    # Strategies change schedule (e.g. 04:00 same-day -> 18:00 overnight). A median over mixed schedules
+    # invents an entry time the strategy never uses, so use the dominant schedule among recent trades
+    # (ties -> the most recent one), and take strikes/size from trades on that schedule only.
+    def schedule(t: Trade) -> tuple[int, int]:
+        p = strangle_legs(t)[0]
+        return (t.entry.date() - p.expiry.date()).days, round((t.entry.hour * 60 + t.entry.minute) / 30)
+
+    counts: dict[tuple[int, int], int] = {}
+    for t in recent:
+        counts[schedule(t)] = counts.get(schedule(t), 0) + 1
+    last_seen = {schedule(t): i for i, t in enumerate(recent)}
+    dominant = max(counts, key=lambda k: (counts[k], last_seen[k]))
+    recent = [t for t in recent if schedule(t) == dominant]
     put_d, call_d, size, minute, offset, fee = [], [], [], [], [], []
     for t in recent:
         p, c = strangle_legs(t)

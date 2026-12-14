@@ -43,8 +43,11 @@ def get_json(url: str, params: dict | None = None, cache: bool = True, retries: 
         resp.raise_for_status()
         data = resp.json()
         if cache:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(data), encoding="utf-8")
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(data), encoding="utf-8")
+            except OSError:
+                pass  # read-only host: serve the data without caching it
         return data
     raise RuntimeError("unreachable")
 

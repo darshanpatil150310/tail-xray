@@ -3,53 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tail X-ray · every strategy has a worst day</title>
+<title>Tail X-ray</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand"><span class="logo">✕</span><div><b>Tail X-ray</b><small>Working prototype on Delta Exchange's APIs · Team TechMasters</small></div></div>
-  <div class="market" id="market">BTC … · ETH …</div>
-  <div class="controls">
-    <label>My loss limit per day
-      <input type="range" id="limit" min="1" max="100" value="20">
-      <output id="limitOut">20%</output>
-    </label>
-    <label>Amount to copy $<input type="number" id="amount" value="500" min="1" step="50"></label>
+<header class="bar">
+  <a class="mark" href="/" aria-label="Tail X-ray home"><span class="mark-x" aria-hidden="true">✕</span>Tail X-ray</a>
+  <div class="instrument">
+    <label for="limit">Daily loss limit</label>
+    <input type="range" id="limit" min="1" max="100" value="20" aria-describedby="limitOut">
+    <output id="limitOut" for="limit">20%</output>
+    <label for="amount" class="amt">Copy amount <span>$</span><input type="number" id="amount" value="500" min="1" step="50" inputmode="decimal"></label>
   </div>
+  <p class="market" id="market" aria-live="polite">Connecting to Delta…</p>
 </header>
 
 <main>
-  <section class="intro">
-    <p class="eyebrow">Algo Marketplace · the live options strategies, with X-ray</p>
-    <h1>Every strategy has a worst day. Here's each one's.</h1>
-    <p class="lede">Card numbers are Delta's live record. The X-ray line is ours: today's typical position, learned from each strategy's own trades, replayed through every BTC/ETH crash day since 2024 on Delta's 1-minute option prices, closed the way the model says it usually closes, and in the bad case, late or not at all.</p>
-    <p class="status" id="status"></p>
+  <section class="lead">
+    <h1>Delta's card shows last week. The X-ray shows the day it has to survive.</h1>
+    <p>Each plate is a live options strategy from Delta's Algo Marketplace. The trace is today's typical position replayed through its worst real crash day, on Delta's own 1-minute option prices, closed the way the strategy usually closes, or late. Set your limit and watch which ones break it.</p>
+    <p class="source" id="status"></p>
   </section>
 
-  <section class="cards" id="cards"></section>
+  <section class="plates" id="plates" aria-label="Strategies"></section>
 
-  <section class="panel value" id="value"></section>
-
-  <section class="panel detail hidden" id="detail">
-    <div class="detail-head">
-      <div><p class="eyebrow" id="dEyebrow"></p><h2 id="dName"></h2></div>
-      <nav class="tabs" id="tabs">
-        <button data-tab="learn">1 Learn</button><button data-tab="check">2 Check</button>
-        <button data-tab="crash">3 Crash</button><button data-tab="replay">4 Replay</button>
-      </nav>
+  <section class="viewer hidden" id="viewer" aria-live="polite">
+    <div class="film big">
+      <div class="film-head">
+        <h2 id="vName"></h2>
+        <div class="film-ctl">
+          <label>Crash day <select id="vDay"></select></label>
+          <button class="play" id="vPlay" type="button">Play the day</button>
+        </div>
+      </div>
+      <div id="vChart"></div>
+      <p class="film-foot" id="vFoot"></p>
     </div>
-    <div id="tabBody"></div>
+    <aside class="report">
+      <h3>Findings</h3>
+      <ol id="vStory"></ol>
+      <div class="size">
+        <label for="vSize">Copy size <output id="vSizeOut">100%</output></label>
+        <input type="range" id="vSize" min="5" max="100" step="5" value="100">
+        <p>Drag to see the same day at a smaller copy.</p>
+      </div>
+      <button class="copy" id="vCopy" type="button">Copy this strategy</button>
+    </aside>
+    <div class="reading">
+      <article><h3>How it trades</h3><div id="vLearn"></div></article>
+      <article><h3>Accuracy</h3><div id="vCheck"></div></article>
+      <article><h3>Every crash day</h3><div id="vDays" class="days"></div></article>
+    </div>
   </section>
 
-  <section class="panel activity">
-    <h3>What the system did</h3>
-    <ol id="actions"><li class="muted">Nothing yet. Try copying a strategy.</li></ol>
+  <section class="ledger" id="value" aria-live="polite"></section>
+
+  <section class="log">
+    <h3>Guard log</h3>
+    <ol id="actions"><li class="empty">The guard has not acted yet. Pick a red plate and copy it.</li></ol>
   </section>
 </main>
 
-<dialog id="guard"><div id="guardBody"></div></dialog>
-<footer>Built on Delta Exchange public data and the Delta testnet API. Replays are estimates, not forecasts. The guard never closes positions; it pauses new copies and asks.</footer>
+<dialog id="guard" aria-labelledby="gTitle"><div id="guardBody"></div></dialog>
+<footer>Team TechMasters for Delta Exchange × Techfest IIT Bombay. Built on Delta's public API and testnet. Replays are estimates, not forecasts. The guard never closes positions: it pauses new copies and asks you.</footer>
 <script src="/static/app.js"></script>
 </body>
 </html>

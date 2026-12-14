@@ -1,0 +1,9 @@
+{
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{app/**,xray/**,data/store.json,data/models/**,data/paths/**,data/train/**}",
+      "maxDuration": 60
+    }
+  }
+}

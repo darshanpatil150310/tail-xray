@@ -1,10 +1,13 @@
 """Project-wide constants (see CLAUDE.md and the plan's Global Constraints)."""
+import os
+import tempfile
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
-CACHE_DIR = DATA_DIR / "cache"
+# On Vercel the code folder is read-only; only the temp dir is writable.
+CACHE_DIR = Path(tempfile.gettempdir()) / "tailxray-cache" if os.environ.get("VERCEL") else DATA_DIR / "cache"
 
 PUBLIC_CDN = "https://cdn.india.deltaex.org"
 PUBLIC_API = "https://api.india.delta.exchange"

@@ -11,7 +11,7 @@ Needs Python 3.12.
 ```
 python -m venv .venv
 .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 copy .env.example .env           # add a Delta TESTNET API key (demo.delta.exchange)
 uvicorn app.main:app --reload    # open http://127.0.0.1:8000
 ```

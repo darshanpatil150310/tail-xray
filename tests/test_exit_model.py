@@ -104,6 +104,21 @@ def test_no_positive_labels_gives_zero_hazard():
     assert m.exit_distribution(_path(n=50)).sum() == 0.0
 
 
+def test_template_follows_dominant_recent_schedule():
+    """A strategy that moved from 04:00 same-day to 18:00 overnight entries must not get a median 11:00 entry."""
+    same_day = [_trade(date(2026, 9, 1) + timedelta(days=i), 30) for i in range(8)]
+    for t in same_day:
+        t.entry = t.entry.replace(hour=4)
+    overnight = []
+    for i in range(12):
+        t = _trade(date(2026, 10, 1) + timedelta(days=i), 30, contracts=900.0)
+        t.entry = t.entry.replace(hour=18) - timedelta(days=1)
+        overnight.append(t)
+    t = template_from_trades(same_day + overnight, spot_fn=lambda und, ts: 70000.0)
+    assert t.entry_minute_utc == 18 * 60 and t.entry_day_offset == -1
+    assert t.size_mult == pytest.approx(900 * 0.001 * 70000 / 1000)
+
+
 def test_template_uses_last_20():
     old = [_trade(date(2025, 1, 1) + timedelta(days=i), 30, put_k=63000.0, call_k=77000.0) for i in range(30)]
     new = [_trade(date(2025, 3, 1) + timedelta(days=i), 30, put_k=69720.0, call_k=70280.0) for i in range(20)]

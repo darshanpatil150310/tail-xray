@@ -3,7 +3,4 @@ uvicorn[standard]
 httpx
 pandas
 numpy
-pyarrow
 python-dotenv
-pytest
-respx
