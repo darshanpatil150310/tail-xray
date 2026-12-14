@@ -1,0 +1,290 @@
+"""Tail X-ray web app: FastAPI backend + static frontend.
+
+Run: uvicorn app.main:app --reload
+Live data: Delta public API (strategies, trade-log meta, tickers). Orders: Delta TESTNET with DELTA_API_KEY/SECRET.
+Library: data/store.json, data/models/*.pkl, data/paths/*.csv from scripts/build_library.py.
+"""
+from __future__ import annotations
+
+import json
+import pickle
+import threading
+import time
+from collections import deque
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from xray import config, delta_public, delta_trading
+from xray.exit_model import features_from_path
+from xray.explain import explain
+from xray.guard import check, validate
+from xray.scorer import score_path
+from xray.value import value_summary
+
+STATIC = Path(__file__).parent / "static"
+app = FastAPI(title="Tail X-ray")
+ACTIONS: deque = deque(maxlen=50)
+_cache: dict = {}
+
+
+def _ttl(key: str, seconds: float, fn):
+    hit = _cache.get(key)
+    if hit and time.time() - hit[0] < seconds:
+        return hit[1]
+    val = fn()
+    _cache[key] = (time.time(), val)
+    return val
+
+
+# ---------------------------------------------------------------- library -------------------------------------
+def store() -> dict:
+    p = config.DATA_DIR / "store.json"
+    if not p.exists():
+        raise HTTPException(503, "X-ray library not built yet: run python scripts/build_library.py")
+    mtime = p.stat().st_mtime
+    hit = _cache.get("store")
+    if hit and hit[0] == mtime:
+        return hit[1]
+    data = json.loads(p.read_text(encoding="utf-8"))
+    _cache["store"] = (mtime, data)
+    return data
+
+
+def strategy(sid: int) -> dict:
+    s = store()["strategies"].get(str(sid))
+    if not s:
+        raise HTTPException(404, f"Strategy {sid} is not an options strategy in the X-ray library")
+    return s
+
+
+def model(sid: int):
+    key = f"model_{sid}"
+    if key not in _cache:
+        _cache[key] = pickle.loads((config.DATA_DIR / "models" / f"{sid}.pkl").read_bytes())
+    return _cache[key]
+
+
+# ---------------------------------------------------------------- live data -----------------------------------
+def live_meta() -> dict:
+    """Live card numbers from Delta (60 s cache). Falls back to the library snapshot if Delta is unreachable."""
+    def fetch():
+        strategies = {s["id"]: s for s in delta_public.list_strategies(cache=False)}
+        out = {}
+        for sid in store()["strategies"]:
+            meta = delta_public.strategy_trades(int(sid), cache=False).get("meta", {})
+            st = strategies.get(int(sid), {})
+            stats = st.get("stats") or {}
+            out[sid] = {"card_return_pct": float(meta.get("roi") or 0), "card_drawdown_pct": float(meta.get("max_drawdown") or 0),
+                        "n_trades": int(meta.get("no_of_trades") or 0), "traders": int(stats.get("subscribers") or 0),
+                        "allocated_usd": float(stats.get("aum") or 0), "tags": st.get("tags") or []}
+        return {"live": True, "as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"), "data": out}
+
+    try:
+        return _ttl("live_meta", 60, fetch)
+    except Exception:
+        snap = {sid: {**s["meta"], "tags": []} for sid, s in store()["strategies"].items()}
+        return {"live": False, "as_of": store().get("built_at"), "data": snap}
+
+
+def with_live(s: dict, live: dict) -> dict:
+    out = dict(s)
+    out["meta"] = {**s["meta"], **live["data"].get(str(s["meta"]["id"]), {})}
+    return out
+
+
+# ---------------------------------------------------------------- routes ---------------------------------------
+@app.get("/api/strategies")
+def strategies(limit_pct: float = 20, amount: float = 500):
+    try:
+        amount, limit_pct = validate(amount, limit_pct)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    live = live_meta()
+    cards = []
+    for s in store()["strategies"].values():
+        s = with_live(s, live)
+        d = check(s, amount, limit_pct)
+        m, w = s["meta"], s.get("worst") or {}
+        cards.append({
+            "id": m["id"], "name": m["name"], "leverage": m["leverage"], "tags": m.get("tags", []),
+            "card_return_pct": m["card_return_pct"], "card_drawdown_pct": m["card_drawdown_pct"],
+            "traders": m["traders"], "allocated_usd": m["allocated_usd"],
+            "worst_bad_pct": w.get("bad_pct"), "worst_likely_pct": w.get("likely_pct"), "worst_date": w.get("date"),
+            "days_tested": s["days_tested"], "days_over_limit": d.days_over_limit,
+            "status": {"allow": "green", "pause": "red", "not_scored": "grey"}[d.action],
+            "suggested_fraction": d.suggested_fraction, "trades_learned": s["n_trades_learned"],
+        })
+    return {"limit_pct": limit_pct, "amount": amount, "live": live["live"], "as_of": live["as_of"],
+            "built_at": store().get("built_at"), "cards": cards}
+
+
+@app.get("/api/strategies/{sid}")
+def strategy_detail(sid: int):
+    s = with_live(strategy(sid), live_meta())
+    return {k: v for k, v in s.items()}
+
+
+def _day(s: dict, date: str) -> dict:
+    d = next((d for d in s["days"] if d["date"] == date), None)
+    if not d:
+        raise HTTPException(404, f"No replay for {date}")
+    return d
+
+
+@app.get("/api/strategies/{sid}/replay")
+def replay(sid: int, date: str | None = None, limit_pct: float = 20,
+           size_frac: float = Query(1.0, gt=0, le=4)):
+    s = strategy(sid)
+    try:
+        _, limit_pct = validate(1, limit_pct)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    day = dict(_day(s, date) if date else s["worst"])
+    p = pd.read_csv(config.DATA_DIR / "paths" / f"{sid}_{day['date']}.csv")
+    # scale the position (P&L is linear in size); the model re-decides exits on the scaled path
+    p["pnl_pct"] = (p.pnl_pct * size_frac).clip(lower=-100)
+    p["pnl_worst_pct"] = (p.pnl_worst_pct * size_frac).clip(lower=-100)
+    from xray.options import parse_symbol
+
+    p.attrs.update(spot0=day["spot0"], premium_pct=day["premium_pct"] * size_frac,
+                   put_strike=parse_symbol(day["put_symbol"])[2], call_strike=parse_symbol(day["call_symbol"])[2],
+                   expiry=int(datetime.fromisoformat(day["expiry"]).timestamp()))
+    sc = score_path(model(sid), features_from_path(p), p.pnl_worst_pct)
+    day.update(likely_pct=round(sc.likely_pct, 2), bad_pct=round(sc.bad_pct, 2),
+               likely_exit=datetime.fromtimestamp(int(p.time.iloc[sc.likely_idx]), timezone.utc).isoformat(),
+               bad_exit=datetime.fromtimestamp(int(p.time.iloc[sc.bad_idx]), timezone.utc).isoformat(),
+               premium_pct=round(day["premium_pct"] * size_frac, 3))
+    breach = p[p.pnl_pct <= -limit_pct]
+    return {
+        "strategy": s["meta"]["name"], "day": day, "limit_pct": limit_pct, "size_frac": size_frac,
+        "breach_time": int(breach.time.iloc[0]) if len(breach) else None,
+        "story": explain(s["meta"]["name"], day, p, limit_pct),
+        "series": {c: p[c].round(3).tolist() for c in ["time", "spot", "pnl_pct", "pnl_worst_pct", "put_mark", "call_mark"]},
+        "strikes": {"put": parse_symbol(day["put_symbol"])[2], "call": parse_symbol(day["call_symbol"])[2]},
+    }
+
+
+@app.get("/api/strategies/{sid}/check")
+def real_trade_check(sid: int):
+    """Worst real trade replayed on its own legs; model trained without that day (from the library build)."""
+    s = strategy(sid)
+    c = s.get("worst_real_check") or {}
+    if not c:
+        raise HTTPException(404, "No real-trade check for this strategy")
+    f = config.DATA_DIR / "train" / f"paths_{sid}.csv.gz"
+    series = None
+    if f.exists():
+        g = pd.read_csv(f)
+        g = g[g.trade_id == c["trade_id"]]
+        series = {"time": g.time.tolist(), "pnl_pct": g.pnl_pct.round(3).tolist(),
+                  "spot_move_pct": g.spot_move_pct.round(3).tolist()}
+    return {"check": c, "out_of_sample": s.get("out_of_sample"), "series": series}
+
+
+@app.get("/api/market")
+def market():
+    def fetch():
+        out = {}
+        for sym in ("BTCUSD", "ETHUSD"):
+            r = delta_public.get_json(f"{config.PUBLIC_API}/v2/tickers/{sym}", cache=False).get("result", {})
+            out[sym[:3]] = {"spot": float(r.get("spot_price") or 0), "mark": float(r.get("mark_price") or 0)}
+        return {"as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"), "prices": out}
+
+    try:
+        return _ttl("market", 15, fetch)
+    except Exception as e:
+        raise HTTPException(502, f"Delta market data unavailable: {e}")
+
+
+@app.get("/api/value")
+def value(limit_pct: float = 20, amount: float = 500):
+    try:
+        amount, limit_pct = validate(amount, limit_pct)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    live = live_meta()
+    return value_summary([with_live(s, live) for s in store()["strategies"].values()], limit_pct, amount)
+
+
+class CopyRequest(BaseModel):
+    strategy_id: int
+    amount: float
+    limit_pct: float
+    fraction: float | None = None
+    go_anyway: bool = False
+    keep: bool = False
+
+
+def _log(entry: dict) -> dict:
+    entry["at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    ACTIONS.appendleft(entry)
+    return entry
+
+
+@app.post("/api/copy")
+def copy(req: CopyRequest):
+    s = with_live(strategy(req.strategy_id), live_meta())
+    try:
+        d = check(s, req.amount, req.limit_pct)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    name = s["meta"]["name"]
+    if d.action == "not_scored":
+        return {"decision": d.__dict__, "action": _log({"strategy": name, "detected": "not enough data",
+                                                       "decision": "not scored", "why": d.reasons[0], "action": "none"})}
+    if d.action == "pause" and req.fraction is None and not req.go_anyway:
+        return {"decision": d.__dict__, "orders": [], "action": _log({
+            "strategy": name, "detected": f"worst replayed day {d.worst_bad_pct:.1f}% vs limit {d.limit_pct:.0f}%",
+            "decision": "paused: copy blocked, no order sent", "why": d.reasons[0], "action": "blocked"})}
+    fraction = 1.0 if (d.action == "allow" or req.go_anyway) and req.fraction is None else float(req.fraction or 0)
+    if not 0 < fraction <= 1:
+        raise HTTPException(422, "fraction must be between 0 and 1")
+    results, error = [], None
+    try:
+        client = delta_trading.TestnetClient.from_env()
+        chain = delta_trading.option_chain(s["meta"]["underlying"], base=client.base)
+        orders = delta_trading.resized_copy_orders(s["template"], d.amount, fraction, chain)
+        for o in orders:
+            placed = client.place_limit(o["symbol"], "sell", o["size"], o["limit_price"], post_only=True,
+                                        client_order_id=f"xray-{req.strategy_id}-{int(time.time())}-{o['symbol'][0]}")
+            results.append({**o, "order_id": placed.get("id"), "state": placed.get("state"), "venue": "Delta testnet"})
+            if not req.keep and placed.get("id"):
+                threading.Timer(60, _safe_cancel, args=(client, placed["id"], placed.get("product_id"))).start()
+    except delta_trading.DeltaError as e:
+        error = str(e)
+    except Exception as e:  # network etc.: show it, never pretend
+        error = f"Order placement failed: {e}"
+    label = "go anyway (full size)" if req.go_anyway else f"copy at {fraction:.0%}"
+    act = _log({"strategy": name,
+                "detected": f"worst replayed day {d.worst_bad_pct:.1f}% vs limit {d.limit_pct:.0f}%",
+                "decision": label, "why": d.reasons[-1],
+                "action": (f"{len(results)} testnet orders placed" if results and not error else f"order error: {error}")})
+    return {"decision": d.__dict__, "fraction": fraction, "orders": results, "error": error, "action": act}
+
+
+def _safe_cancel(client, order_id, product_id):
+    try:
+        client.cancel(order_id, product_id)
+        _log({"strategy": "-", "detected": "-", "decision": "-", "why": "demo orders are cancelled after 60 s",
+              "action": f"testnet order {order_id} cancelled"})
+    except Exception:
+        pass
+
+
+@app.get("/api/actions")
+def actions():
+    return list(ACTIONS)
+
+
+@app.get("/")
+def index():
+    return FileResponse(STATIC / "index.html")
+
+
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
