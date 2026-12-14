@@ -3,7 +3,6 @@ uvicorn[standard]
 httpx
 pandas
 numpy
-scikit-learn
 pyarrow
 python-dotenv
 pytest

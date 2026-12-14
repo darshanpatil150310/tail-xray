@@ -110,8 +110,15 @@ def replay_legs(
     size_mult = contracts * contract_value * spot0 / CAPITAL_USD
     p = path_from_marks(spot, _marks(put_symbol, s, e), _marks(call_symbol, s, e), s, e, size_mult,
                         100.0 * fee_usd / CAPITAL_USD)
-    p.attrs.update(put_symbol=put_symbol, call_symbol=call_symbol)
+    _set_leg_attrs(p, put_symbol, call_symbol, s, e)
     return p
+
+
+def _set_leg_attrs(p: pd.DataFrame, put_symbol: str, call_symbol: str, entry: int, expiry: int) -> None:
+    from .options import parse_symbol
+
+    p.attrs.update(put_symbol=put_symbol, call_symbol=call_symbol, entry=entry, expiry=expiry,
+                   put_strike=parse_symbol(put_symbol)[2], call_strike=parse_symbol(call_symbol)[2])
 
 
 def replay_path(t: Template, expiry_day: date) -> pd.DataFrame:
@@ -130,5 +137,5 @@ def replay_path(t: Template, expiry_day: date) -> pd.DataFrame:
     put_sym, put = nearest_listed("put", t.underlying, spot0 * (1 + t.put_dist_pct / 100), expiry_day, s, e)
     call_sym, call = nearest_listed("call", t.underlying, spot0 * (1 + t.call_dist_pct / 100), expiry_day, s, e)
     p = path_from_marks(spot, put, call, s, e, t.size_mult, t.fee_pct)
-    p.attrs.update(put_symbol=put_sym, call_symbol=call_sym, entry=s, expiry=e)
+    _set_leg_attrs(p, put_sym, call_sym, s, e)
     return p
