@@ -1,0 +1,4348 @@
+{
+ "success": true,
+ "result": [
+  {
+   "id": 4,
+   "name": "XRP Directional",
+   "description": "This is a directional strategy designed to capture market moves on both sides. It reacts to price trends/momentum. For best results, run it uninterrupted for at least 3 months, as consistency and discipline are key to its performance.",
+   "tags": [
+    "Futures",
+    "Directional",
+    "Hybrid Swing",
+    "1x Leverage",
+    "Reinvested"
+   ],
+   "specs": {
+    "launch_date": "2025-12-13",
+    "leg_1": {
+     "commission_rate": "0.0003",
+     "leverage": 1
+    },
+    "leg_keys": [
+     "leg_1"
+    ],
+    "max_copy_amount": "10000",
+    "max_current_value": "800000",
+    "max_funds_deployed": "400000",
+    "max_non_rebalance_amount": "50000",
+    "max_subscribed_users": 2000,
+    "min_copy_amount": "50",
+    "no_of_legs": 1,
+    "settling_asset_id": 14,
+    "stop_method": "trailing"
+   },
+   "stats": {
+    "subscribers": 872,
+    "pnl": "37965.41",
+    "aum": "272330.01"
+   },
+   "positions": [
+    {
+     "id": 310527631,
+     "size": -349135,
+     "meta_data": {
+      "liquidation_price_updated_at": 1797266992083
+     },
+     "user_id": -1004,
+     "updated_at": "2026-12-14T16:49:52.171220Z",
+     "created_at": "2026-12-14T14:30:23.770985Z",
+     "entry_price": "0.773401361494451112",
+     "realized_pnl": "14.993254630000000000",
+     "margin": "2700.214843440000000000",
+     "liquidation_price": "0.774638470000000000",
+     "product_symbol": "XRPUSD",
+     "bankruptcy_price": "0.781135370000000000",
+     "mark_price": "0.76308796",
+     "product_id": 14969,
+     "margin_mode": "isolated",
+     "commission": "160.905801468920500000",
+     "auto_topup": false,
+     "last_fill_uuid": "52606e987fee4427a87452ad70308de4",
+     "realized_cashflow": "0.000000000000000000",
+     "realized_funding": "0.000000000000000000",
+     "realized_holding_cost": "0.000000000000000000",
+     "total_commission_paid": "0.000000000000000000",
+     "under_liquidation": false,
+     "unrealized_cashflow": "3600.76943076"
+    }
+   ],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "102.56",
+    "avg_loss_per_trade": "6.78",
+    "avg_profit_per_trade": "9.25",
+    "drawdown": "59.10",
+    "end_date": "2026-02-12",
+    "initial_capital": "100",
+    "no_of_trades": 1637,
+    "pnl_chart": [
+     [
+      1770854400,
+      1650.05,
+      1750.05
+     ],
+     [
+      1769974200,
+      1649.68,
+      1749.68
+     ],
+     [
+      1764588600,
+      1304.58,
+      1404.58
+     ],
+     [
+      1759327200,
+      864.83,
+      964.83
+     ],
+     [
+      1754033400,
+      685.23,
+      785.23
+     ],
+     [
+      1748779200,
+      526.69,
+      626.69
+     ],
+     [
+      1743523200,
+      412,
+      512
+     ],
+     [
+      1738368000,
+      142.16,
+      242.16
+     ],
+     [
+      1733032800,
+      72.68,
+      172.68
+     ],
+     [
+      1727787600,
+      14.85,
+      114.85
+     ],
+     [
+      1722511800,
+      2.67,
+      102.67
+     ],
+     [
+      1717803000,
+      6.73,
+      106.73
+     ],
+     [
+      1711969200,
+      -14.94,
+      85.06
+     ],
+     [
+      1706826600,
+      -4.28,
+      95.72
+     ],
+     [
+      1701619200,
+      24.46,
+      124.46
+     ],
+     [
+      1696392000,
+      36.31,
+      136.31
+     ],
+     [
+      1690858800,
+      1.52,
+      101.52
+     ],
+     [
+      1685592000,
+      -24.88,
+      75.12
+     ],
+     [
+      1680325200,
+      -21.33,
+      78.67
+     ],
+     [
+      1675233000,
+      -14.05,
+      85.95
+     ],
+     [
+      1669881600,
+      -26.32,
+      73.68
+     ],
+     [
+      1664620200,
+      -17.33,
+      82.67
+     ],
+     [
+      1659335400,
+      -6.93,
+      93.07
+     ],
+     [
+      1654056000,
+      -0.33,
+      99.67
+     ],
+     [
+      1648845000,
+      5.56,
+      105.56
+     ],
+     [
+      1643713200,
+      0.69,
+      100.69
+     ],
+     [
+      1643068800,
+      0,
+      100
+     ]
+    ],
+    "sharpe_ratio": "0.442",
+    "start_date": "2022-01-25",
+    "total_pnl": "1650.05",
+    "win_rate": "48.56"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/alpha-xtrades.jpg",
+    "name": "Alpha Xtrades"
+   },
+   "lead_trader_id": null
+  },
+  {
+   "id": 9,
+   "name": "BTC Intraday Option Scalper",
+   "description": "This strategy targets sideways/low-trend markets using algorithms to select optimal entries/exits. For best results, run it uninterrupted for 12 weeks.",
+   "tags": [
+    "Intraday",
+    "Non-Directional",
+    "Options",
+    "Selected Days",
+    "Harvest",
+    "25x Leverage"
+   ],
+   "specs": {
+    "is_rfq_enabled?": "true",
+    "launch_date": "2025-12-20",
+    "leg_1": {
+     "leverage": 25
+    },
+    "leg_2": {
+     "leverage": 25
+    },
+    "leg_keys": [
+     "leg_1",
+     "leg_2"
+    ],
+    "max_copy_amount": "5000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "100000",
+    "max_subscribed_users": 1000,
+    "min_copy_amount": "50",
+    "no_of_legs": 2,
+    "rebalance_allowed": true,
+    "settling_asset_id": 14,
+    "stop_method": "agg_pnl"
+   },
+   "stats": {
+    "subscribers": 113,
+    "pnl": "-412.28",
+    "aum": "21003.64"
+   },
+   "positions": [],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "87.82",
+    "avg_loss_per_trade": "6.5",
+    "avg_profit_per_trade": "4.4",
+    "drawdown": "24.55",
+    "end_date": "2026-02-23",
+    "initial_capital": "200",
+    "no_of_trades": "239",
+    "pnl_chart": [
+     [
+      1771804800,
+      210.93,
+      410.93
+     ],
+     [
+      1771113600,
+      206.83,
+      406.83
+     ],
+     [
+      1769731200,
+      227.6,
+      427.6
+     ],
+     [
+      1768435200,
+      216.41,
+      416.41
+     ],
+     [
+      1767052800,
+      201.58,
+      401.58
+     ],
+     [
+      1765756800,
+      181.14,
+      381.14
+     ],
+     [
+      1764460800,
+      158.75,
+      358.75
+     ],
+     [
+      1763164800,
+      106.175,
+      306.17
+     ],
+     [
+      1761868800,
+      111.4,
+      311.4
+     ],
+     [
+      1760486400,
+      95.63,
+      295.63
+     ],
+     [
+      1759190400,
+      97.69,
+      297.69
+     ],
+     [
+      1757894400,
+      82.4,
+      282.4
+     ],
+     [
+      1756598400,
+      75.57,
+      275.57
+     ],
+     [
+      1755216000,
+      72.71,
+      272.71
+     ],
+     [
+      1753920000,
+      93.34,
+      293.34
+     ],
+     [
+      1752537600,
+      101.52,
+      301.52
+     ],
+     [
+      1751241600,
+      82.24,
+      282.24
+     ],
+     [
+      1749945600,
+      74.16,
+      274.16
+     ],
+     [
+      1748649600,
+      68.1,
+      268.1
+     ],
+     [
+      1747267200,
+      45.25,
+      245.25
+     ],
+     [
+      1745971200,
+      63.95,
+      263.95
+     ],
+     [
+      1744675200,
+      60.66,
+      260.66
+     ],
+     [
+      1743379200,
+      70.25,
+      270.25
+     ],
+     [
+      1741996800,
+      77.67,
+      277.67
+     ],
+     [
+      1740700800,
+      71.98,
+      271.98
+     ],
+     [
+      1739577600,
+      57.05,
+      257.05
+     ],
+     [
+      1738281600,
+      29.8,
+      229.8
+     ],
+     [
+      1736899200,
+      -7.73,
+      192.26
+     ],
+     [
+      1735689600,
+      5.66,
+      205.66
+     ],
+     [
+      1735689600,
+      0,
+      200
+     ]
+    ],
+    "sharpe_ratio": "1.58",
+    "start_date": "2025-01-01",
+    "total_pnl": "210.93",
+    "win_rate": "67.78"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/wealth-creator.jpg",
+    "name": "Wealth Creator"
+   },
+   "lead_trader_id": 88850676
+  },
+  {
+   "id": 11,
+   "name": "ETH Momentum",
+   "description": "This momentum-driven approach is engineered to capitalize on sustained price strength and accelerating market trends. To maximize results, the strategy should be allowed to run for at least 3 months as its success depends on unwavering consistency and discipline.",
+   "tags": [
+    "Futures",
+    "Directional",
+    "Hybrid Swing",
+    "1x Leverage",
+    "Reinvested"
+   ],
+   "specs": {
+    "launch_date": "2026-03-06",
+    "leg_1": {
+     "commission_rate": "0.0003",
+     "leverage": 1
+    },
+    "leg_keys": [
+     "leg_1"
+    ],
+    "max_copy_amount": "10000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "200000",
+    "max_non_rebalance_amount": "50000",
+    "max_subscribed_users": 1000,
+    "min_copy_amount": "50",
+    "no_of_legs": 1,
+    "pause_trading": "false",
+    "settling_asset_id": 14,
+    "stop_method": "trailing"
+   },
+   "stats": {
+    "subscribers": 97,
+    "pnl": "-1365.36",
+    "aum": "17090.71"
+   },
+   "positions": [
+    {
+     "id": 310165982,
+     "size": -1124,
+     "meta_data": {
+      "liquidation_price_updated_at": 1797219015511
+     },
+     "user_id": -1005,
+     "updated_at": "2026-12-14T16:29:19.775055Z",
+     "created_at": "2026-12-14T03:30:15.598984Z",
+     "entry_price": "1468.150000000000000000",
+     "realized_pnl": "0.396000000000000000",
+     "margin": "0.000000000000000000",
+     "liquidation_price": "1464.479625000000000000",
+     "product_symbol": "ETHUSD",
+     "bankruptcy_price": "1468.150000000000000000",
+     "mark_price": "1435.43597753",
+     "product_id": 3136,
+     "margin_mode": "isolated",
+     "commission": "9.736183540000000000",
+     "auto_topup": false,
+     "last_fill_uuid": "f53c87cf9904426f81853582096f4e30",
+     "realized_cashflow": "0.000000000000000000",
+     "realized_funding": "0.000000000000000000",
+     "realized_holding_cost": "0.000000000000000000",
+     "total_commission_paid": "0.000000000000000000",
+     "under_liquidation": false,
+     "unrealized_cashflow": "367.70561256"
+    }
+   ],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "117.08",
+    "avg_loss_per_trade": "159.60",
+    "avg_profit_per_trade": "240.49",
+    "drawdown": "27.74",
+    "end_date": "2026-03-05",
+    "initial_capital": "1000",
+    "no_of_trades": "624",
+    "pnl_chart": [
+     [
+      1772715600,
+      24438.13,
+      25438.13
+     ],
+     [
+      1770170400,
+      23670.39,
+      24670.39
+     ],
+     [
+      1764567000,
+      20349.31,
+      21349.31
+     ],
+     [
+      1759701600,
+      16852.01,
+      17852.01
+     ],
+     [
+      1754179200,
+      13117.43,
+      14117.43
+     ],
+     [
+      1748921400,
+      9323.88,
+      10323.88
+     ],
+     [
+      1743984000,
+      8487.36,
+      9487.36
+     ],
+     [
+      1738377000,
+      7116.56,
+      8116.56
+     ],
+     [
+      1733040000,
+      7846.99,
+      8846.99
+     ],
+     [
+      1727962200,
+      7905.05,
+      8905.05
+     ],
+     [
+      1722569400,
+      5791.54,
+      6791.54
+     ],
+     [
+      1717635600,
+      3894.99,
+      4894.99
+     ],
+     [
+      1712133000,
+      2797.08,
+      3797.08
+     ],
+     [
+      1707152400,
+      1454.03,
+      2454.03
+     ],
+     [
+      1701414000,
+      1748.81,
+      2748.81
+     ],
+     [
+      1696134600,
+      1465.73,
+      2465.73
+     ],
+     [
+      1690932600,
+      1497.92,
+      2497.92
+     ],
+     [
+      1685750400,
+      1463.99,
+      2463.99
+     ],
+     [
+      1680483600,
+      1221.47,
+      2221.47
+     ],
+     [
+      1675301400,
+      833.11,
+      1833.11
+     ],
+     [
+      1669921200,
+      1098.52,
+      2098.52
+     ],
+     [
+      1664771400,
+      1085.07,
+      2085.07
+     ],
+     [
+      1659369600,
+      886.65,
+      1886.65
+     ],
+     [
+      1654041600,
+      173.49,
+      1173.49
+     ],
+     [
+      1649052000,
+      -34.8,
+      965.2
+     ],
+     [
+      1643796000,
+      -124.64,
+      875.36
+     ],
+     [
+      1640995200,
+      0,
+      1000
+     ]
+    ],
+    "sharpe_ratio": "1.76",
+    "start_date": "2022-01-01",
+    "total_pnl": "24438.13",
+    "win_rate": "49.68"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/alpha-xtrades.jpg",
+    "name": "Alpha Xtrades"
+   },
+   "lead_trader_id": null
+  },
+  {
+   "id": 12,
+   "name": "SOL Trend Scout",
+   "description": "A directional algo utilizing proprietary 'Trend-Strength' metrics to hunt for momentum shifts. The algo sidesteps choppy consolidation by waiting for specific logic triggers that signal a high-probability breakout, allowing for disciplined entries and optimized exits.",
+   "tags": [
+    "Futures",
+    "Directional",
+    "Reinvested",
+    "1x Leverage"
+   ],
+   "specs": {
+    "is_private?": false,
+    "launch_date": "2026-04-15",
+    "leg_1": {
+     "commission_rate": "0.0003",
+     "leverage": 1
+    },
+    "leg_keys": [
+     "leg_1"
+    ],
+    "max_copy_amount": "10000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "200000",
+    "max_non_rebalance_amount": "50000",
+    "max_subscribed_users": 1000,
+    "min_copy_amount": "150",
+    "no_of_legs": 1,
+    "settling_asset_id": 14,
+    "stop_method": "trailing"
+   },
+   "stats": {
+    "subscribers": 83,
+    "pnl": "-5448.70",
+    "aum": "35404.32"
+   },
+   "positions": [
+    {
+     "id": 310120318,
+     "size": -576,
+     "meta_data": {
+      "liquidation_price_updated_at": 1797213609173
+     },
+     "user_id": -1006,
+     "updated_at": "2026-12-14T12:53:36.339139Z",
+     "created_at": "2026-12-14T02:00:09.307273Z",
+     "entry_price": "56.997531666666666667",
+     "realized_pnl": "-11.716240030000000000",
+     "margin": "0.000000000000000000",
+     "liquidation_price": "56.712544000000000000",
+     "product_symbol": "SOLUSD",
+     "bankruptcy_price": "56.997531666666666667",
+     "mark_price": "56.53320397",
+     "product_id": 14823,
+     "margin_mode": "isolated",
+     "commission": "19.494176725094400000",
+     "auto_topup": false,
+     "last_fill_uuid": "3abdc4e5c34647cba80985f0ff62767b",
+     "realized_cashflow": "0.000000000000000000",
+     "realized_funding": "0.000000000000000000",
+     "realized_holding_cost": "0.000000000000000000",
+     "total_commission_paid": "0.000000000000000000",
+     "under_liquidation": false,
+     "unrealized_cashflow": "267.45275328"
+    }
+   ],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "244.65",
+    "avg_loss_per_trade": "-1070.73",
+    "avg_profit_per_trade": "2513.82",
+    "drawdown": "41.95",
+    "end_date": "2026-03-26",
+    "initial_capital": "1000",
+    "no_of_trades": "852",
+    "pnl_chart": [
+     [
+      1774483200,
+      188194.45,
+      189194.45
+     ],
+     [
+      1772236800,
+      229904.97,
+      230904.97
+     ],
+     [
+      1769817600,
+      192150.25,
+      193150.25
+     ],
+     [
+      1767139200,
+      135554.4,
+      136554.4
+     ],
+     [
+      1764460800,
+      146958.34,
+      147958.34
+     ],
+     [
+      1761868800,
+      120262.92,
+      121262.92
+     ],
+     [
+      1759190400,
+      99761.91,
+      100761.91
+     ],
+     [
+      1756598400,
+      90284.74,
+      91284.74
+     ],
+     [
+      1753920000,
+      79262.35,
+      80262.35
+     ],
+     [
+      1751241600,
+      59287.43,
+      60287.43
+     ],
+     [
+      1748649600,
+      55339.3,
+      56339.3
+     ],
+     [
+      1745971200,
+      68996.33,
+      69996.33
+     ],
+     [
+      1743379200,
+      75223.3,
+      76223.3
+     ],
+     [
+      1740700800,
+      67043.63,
+      68043.63
+     ],
+     [
+      1738281600,
+      67038.84,
+      68038.84
+     ],
+     [
+      1735603200,
+      59596.31,
+      60596.31
+     ],
+     [
+      1732924800,
+      74124.98,
+      75124.98
+     ],
+     [
+      1730332800,
+      69723.55,
+      70723.55
+     ],
+     [
+      1727654400,
+      68629.18,
+      69629.18
+     ],
+     [
+      1725062400,
+      71156.89,
+      72156.89
+     ],
+     [
+      1722384000,
+      56436.52,
+      57436.52
+     ],
+     [
+      1719705600,
+      51555.39,
+      52555.39
+     ],
+     [
+      1717113600,
+      50210.72,
+      51210.72
+     ],
+     [
+      1714435200,
+      51834.07,
+      52834.07
+     ],
+     [
+      1711843200,
+      41412.88,
+      42412.88
+     ],
+     [
+      1709164800,
+      30832.12,
+      31832.12
+     ],
+     [
+      1706659200,
+      24883.59,
+      25883.59
+     ],
+     [
+      1703980800,
+      24789.81,
+      25789.81
+     ],
+     [
+      1701302400,
+      20517.75,
+      21517.75
+     ],
+     [
+      1698710400,
+      13961.81,
+      14961.81
+     ],
+     [
+      1696032000,
+      10982.66,
+      11982.66
+     ],
+     [
+      1693440000,
+      10782.04,
+      11782.04
+     ],
+     [
+      1690761600,
+      9586.21,
+      10586.21
+     ],
+     [
+      1688083200,
+      5523.57,
+      6523.57
+     ],
+     [
+      1685491200,
+      4656.23,
+      5656.23
+     ],
+     [
+      1682812800,
+      5335.68,
+      6335.68
+     ],
+     [
+      1680220800,
+      4917.64,
+      5917.64
+     ],
+     [
+      1677542400,
+      3527.73,
+      4527.73
+     ],
+     [
+      1675123200,
+      2660.43,
+      3660.43
+     ],
+     [
+      1672444800,
+      1264.19,
+      2264.19
+     ],
+     [
+      1669766400,
+      1809.06,
+      2809.06
+     ],
+     [
+      1667174400,
+      1163.03,
+      2163.03
+     ],
+     [
+      1664496000,
+      1010.79,
+      2010.79
+     ],
+     [
+      1661904000,
+      1091.35,
+      2091.35
+     ],
+     [
+      1659225600,
+      1243,
+      2243
+     ],
+     [
+      1656547200,
+      811.01,
+      1811.01
+     ],
+     [
+      1653955200,
+      853.28,
+      1853.28
+     ],
+     [
+      1651276800,
+      694.68,
+      1694.68
+     ],
+     [
+      1648684800,
+      510.05,
+      1510.05
+     ],
+     [
+      1646006400,
+      252.49,
+      1252.49
+     ],
+     [
+      1643587200,
+      -182.59,
+      817.41
+     ],
+     [
+      1640995200,
+      0,
+      1000
+     ]
+    ],
+    "sharpe_ratio": "1.67",
+    "start_date": "2022-01-01",
+    "total_pnl": "188194.45",
+    "win_rate": "36.03"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/algo-matrix.jpg",
+    "name": "Algo Matrix"
+   },
+   "lead_trader_id": null
+  },
+  {
+   "id": 14,
+   "name": "BTC Adaptive Algo",
+   "description": "The algo self-adjusts to shifting market regimes, transitioning between trend-following and mean-reversion logic automatically. To maximize results, the strategy should be allowed to run for at least 3 months.",
+   "tags": [
+    "Futures",
+    "Directional",
+    "Reinvested",
+    "1x Leverage",
+    "Adaptive Algo"
+   ],
+   "specs": {
+    "is_private?": "false",
+    "launch_date": "2026-04-14",
+    "leg_1": {
+     "commission_rate": "0.0003",
+     "leverage": 1
+    },
+    "leg_keys": [
+     "leg_1"
+    ],
+    "max_copy_amount": "10000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "200000",
+    "max_non_rebalance_amount": "50000",
+    "max_subscribed_users": 1000,
+    "min_copy_amount": "150",
+    "no_of_legs": 1,
+    "settling_asset_id": 14,
+    "stop_method": "trailing"
+   },
+   "stats": {
+    "subscribers": 22,
+    "pnl": "-734.74",
+    "aum": "14361.46"
+   },
+   "positions": [
+    {
+     "id": 310745506,
+     "size": -297,
+     "meta_data": {
+      "liquidation_price_updated_at": 1797274814378
+     },
+     "user_id": -1008,
+     "updated_at": "2026-12-14T19:00:14.470949Z",
+     "created_at": "2026-12-14T19:00:14.470949Z",
+     "entry_price": "46705.000000000000000000",
+     "realized_pnl": "0.000000000000000000",
+     "margin": "0.000000000000000000",
+     "liquidation_price": "46588.237500000000000000",
+     "product_symbol": "BTCUSD",
+     "bankruptcy_price": "46705.000000000000000000",
+     "mark_price": "46589.48651903",
+     "product_id": 27,
+     "margin_mode": "isolated",
+     "commission": "8.225037735750000000",
+     "auto_topup": false,
+     "last_fill_uuid": "f72c707b6e6f41a69bd9978b42b38805",
+     "realized_cashflow": "0.000000000000000000",
+     "realized_funding": "0.000000000000000000",
+     "realized_holding_cost": "0.000000000000000000",
+     "total_commission_paid": "0.000000000000000000",
+     "under_liquidation": false,
+     "unrealized_cashflow": "34.30750384"
+    }
+   ],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "100.40",
+    "avg_loss_per_trade": "-111.13",
+    "avg_profit_per_trade": "113.92",
+    "drawdown": "23.21",
+    "end_date": "2026-03-28",
+    "initial_capital": "1000",
+    "no_of_trades": "718",
+    "pnl_chart": [
+     [
+      1774656000,
+      17880.28,
+      18880.28
+     ],
+     [
+      1772236800,
+      15530.69,
+      16530.69
+     ],
+     [
+      1769817600,
+      13777.15,
+      14777.15
+     ],
+     [
+      1767139200,
+      13863.36,
+      14863.36
+     ],
+     [
+      1764460800,
+      16264.08,
+      17264.08
+     ],
+     [
+      1761868800,
+      15307.63,
+      16307.63
+     ],
+     [
+      1759190400,
+      12925.5,
+      13925.5
+     ],
+     [
+      1756598400,
+      12745.63,
+      13745.63
+     ],
+     [
+      1753920000,
+      11612.58,
+      12612.58
+     ],
+     [
+      1751241600,
+      11697.17,
+      12697.17
+     ],
+     [
+      1748649600,
+      11584.1,
+      12584.1
+     ],
+     [
+      1745971200,
+      11703.3,
+      12703.3
+     ],
+     [
+      1743379200,
+      9512.51,
+      10512.51
+     ],
+     [
+      1740700800,
+      9083.43,
+      10083.43
+     ],
+     [
+      1738281600,
+      8112.83,
+      9112.83
+     ],
+     [
+      1735603200,
+      8599.13,
+      9599.13
+     ],
+     [
+      1732924800,
+      9114.1,
+      10114.1
+     ],
+     [
+      1730332800,
+      8377.34,
+      9377.34
+     ],
+     [
+      1727654400,
+      7241.55,
+      8241.55
+     ],
+     [
+      1725062400,
+      6265.73,
+      7265.73
+     ],
+     [
+      1722384000,
+      5232.87,
+      6232.87
+     ],
+     [
+      1719705600,
+      4618.38,
+      5618.38
+     ],
+     [
+      1717113600,
+      4595.34,
+      5595.34
+     ],
+     [
+      1714435200,
+      4348.68,
+      5348.68
+     ],
+     [
+      1711843200,
+      4475.2,
+      5475.2
+     ],
+     [
+      1709164800,
+      3264.63,
+      4264.63
+     ],
+     [
+      1706659200,
+      2760.63,
+      3760.63
+     ],
+     [
+      1703980800,
+      2824.5,
+      3824.5
+     ],
+     [
+      1701302400,
+      2816.07,
+      3816.07
+     ],
+     [
+      1698710400,
+      3062.99,
+      4062.99
+     ],
+     [
+      1696032000,
+      2257.57,
+      3257.57
+     ],
+     [
+      1693440000,
+      2273.49,
+      3273.49
+     ],
+     [
+      1690761600,
+      1980.1,
+      2980.1
+     ],
+     [
+      1688083200,
+      2312.71,
+      3312.71
+     ],
+     [
+      1685491200,
+      1979.92,
+      2979.92
+     ],
+     [
+      1682812800,
+      2584.57,
+      3584.57
+     ],
+     [
+      1680220800,
+      2297.84,
+      3297.84
+     ],
+     [
+      1677542400,
+      1376.94,
+      2376.94
+     ],
+     [
+      1675123200,
+      1310.4,
+      2310.4
+     ],
+     [
+      1672444800,
+      1070.66,
+      2070.66
+     ],
+     [
+      1669766400,
+      1130.32,
+      2130.32
+     ],
+     [
+      1667174400,
+      1005.81,
+      2005.81
+     ],
+     [
+      1664496000,
+      1223.31,
+      2223.31
+     ],
+     [
+      1661904000,
+      1098.3,
+      2098.3
+     ],
+     [
+      1659225600,
+      868.4,
+      1868.4
+     ],
+     [
+      1656547200,
+      493.35,
+      1493.35
+     ],
+     [
+      1653955200,
+      304.94,
+      1304.94
+     ],
+     [
+      1651276800,
+      235.33,
+      1235.33
+     ],
+     [
+      1648684800,
+      123.53,
+      1123.53
+     ],
+     [
+      1646006400,
+      -30.41,
+      969.59
+     ],
+     [
+      1643587200,
+      36.58,
+      1036.58
+     ],
+     [
+      1640995200,
+      0,
+      1000
+     ]
+    ],
+    "sharpe_ratio": "2.17",
+    "start_date": "2022-01-01",
+    "total_pnl": "17880.28",
+    "win_rate": "60.45"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/deep-data-algo.jpg",
+    "name": "Deep Data Algo"
+   },
+   "lead_trader_id": null
+  },
+  {
+   "id": 16,
+   "name": "BTC Consistent Strangles",
+   "description": "This algo trades strangles on Bitcoin options after multiple signals confirm the entry. This approach aims for consistent premium generation through a high win rate, though with a lower reward-to-risk ratio. It trades 0 DTE (same-day expiry) option contracts, taking 2-4 trades per week depending on signal confirmation.\nCreator recommends subscribing to this strategy for a minimum period of 3 months to fully capture its intended performance.\nUser discretion is advised while subscribing to any strategy on the Marketplace.",
+   "tags": [
+    "Options",
+    "Strangle",
+    "15x leverage",
+    "Low Volatility",
+    "Harvest"
+   ],
+   "specs": {
+    "is_private?": "false",
+    "is_rfq_enabled?": "true",
+    "launch_date": "2026-05-15",
+    "leg_1": {
+     "leverage": 15
+    },
+    "leg_2": {
+     "leverage": 15
+    },
+    "leg_keys": [
+     "leg_1",
+     "leg_2"
+    ],
+    "max_copy_amount": "10000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "400000",
+    "max_subscribed_users": 2000,
+    "min_copy_amount": "100",
+    "no_of_legs": 2,
+    "rebalance_allowed": true,
+    "settling_asset_id": 14,
+    "stop_method": "agg_pnl"
+   },
+   "stats": {
+    "subscribers": 398,
+    "pnl": "15836.37",
+    "aum": "236008.21"
+   },
+   "positions": [],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "82.88",
+    "avg_loss_per_trade": "-33.73",
+    "avg_profit_per_trade": "10.49",
+    "drawdown": "26.07",
+    "end_date": "2026-05-13",
+    "initial_capital": "1000",
+    "no_of_trades": "448",
+    "pnl_chart": [
+     [
+      1778630400,
+      1958.37,
+      2958.37
+     ],
+     [
+      1777593600,
+      1926.01,
+      2926.01
+     ],
+     [
+      1775001600,
+      1898.67,
+      2898.67
+     ],
+     [
+      1772323200,
+      1802.02,
+      2802.02
+     ],
+     [
+      1769904000,
+      1831.27,
+      2831.27
+     ],
+     [
+      1767225600,
+      1766.3,
+      2766.3
+     ],
+     [
+      1764547200,
+      1618.57,
+      2618.57
+     ],
+     [
+      1761955200,
+      1499.75,
+      2499.75
+     ],
+     [
+      1759276800,
+      1562.75,
+      2562.75
+     ],
+     [
+      1756684800,
+      1540.78,
+      2540.78
+     ],
+     [
+      1754006400,
+      1466.76,
+      2466.76
+     ],
+     [
+      1751328000,
+      1424.65,
+      2424.65
+     ],
+     [
+      1748736000,
+      1347.46,
+      2347.46
+     ],
+     [
+      1746057600,
+      1338.16,
+      2338.16
+     ],
+     [
+      1743465600,
+      1243.85,
+      2243.85
+     ],
+     [
+      1740787200,
+      1058.07,
+      2058.07
+     ],
+     [
+      1738368000,
+      1042.94,
+      2042.94
+     ],
+     [
+      1735689600,
+      901.56,
+      1901.56
+     ],
+     [
+      1733011200,
+      916.78,
+      1916.78
+     ],
+     [
+      1730419200,
+      816.09,
+      1816.09
+     ],
+     [
+      1727740800,
+      745.29,
+      1745.29
+     ],
+     [
+      1725148800,
+      628.84,
+      1628.84
+     ],
+     [
+      1722470400,
+      834.82,
+      1834.82
+     ],
+     [
+      1719792000,
+      744.03,
+      1744.03
+     ],
+     [
+      1717200000,
+      585.93,
+      1585.93
+     ],
+     [
+      1714521600,
+      583.02,
+      1583.02
+     ],
+     [
+      1711929600,
+      520.31,
+      1520.31
+     ],
+     [
+      1709251200,
+      361.55,
+      1361.55
+     ],
+     [
+      1706745600,
+      309.58,
+      1309.58
+     ],
+     [
+      1704067200,
+      0,
+      1000
+     ]
+    ],
+    "sharpe_ratio": "2.87",
+    "start_date": "2024-01-01",
+    "total_pnl": "1958.34",
+    "win_rate": "86.16"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/analytics_trader.jpg",
+    "name": "Analytical Trader"
+   },
+   "lead_trader_id": null
+  },
+  {
+   "id": 17,
+   "name": "BTC Profit Engine",
+   "description": "This strategy is designed to systematically capture premium from Bitcoin options using a structured, rule-based approach to sell options.By identifying key price zones and market conditions, the strategy focuses on selling options with a high probability of time decay, while managing risk through predefined rules.",
+   "tags": [
+    "Options",
+    "Premium Selling",
+    "25x leverage",
+    "Low/Medium Volatility",
+    "Harvest"
+   ],
+   "specs": {
+    "is_private?": "false",
+    "is_rfq_enabled?": "true",
+    "launch_date": "2026-05-15",
+    "leg_1": {
+     "leverage": 25
+    },
+    "leg_2": {
+     "leverage": 25
+    },
+    "leg_keys": [
+     "leg_1",
+     "leg_2"
+    ],
+    "max_copy_amount": "5000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "100000",
+    "max_subscribed_users": 1000,
+    "min_copy_amount": "50",
+    "no_of_legs": 2,
+    "rebalance_allowed": true,
+    "settling_asset_id": 14,
+    "stop_method": "agg_pnl"
+   },
+   "stats": {
+    "subscribers": 53,
+    "pnl": "-792.00",
+    "aum": "8692.55"
+   },
+   "positions": [],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "70.76",
+    "avg_loss_per_trade": "-8.37",
+    "avg_profit_per_trade": "18.19",
+    "drawdown": "13.53",
+    "end_date": "2026-05-05",
+    "initial_capital": "1000",
+    "no_of_trades": "350",
+    "pnl_chart": [
+     [
+      1777939200,
+      947.99,
+      1947.99
+     ],
+     [
+      1777507200,
+      935.04,
+      1935.04
+     ],
+     [
+      1776211200,
+      917.22,
+      1917.22
+     ],
+     [
+      1774915200,
+      916.33,
+      1916.33
+     ],
+     [
+      1773532800,
+      925.62,
+      1925.62
+     ],
+     [
+      1772236800,
+      981.02,
+      1981.02
+     ],
+     [
+      1771113600,
+      880.15,
+      1880.15
+     ],
+     [
+      1769731200,
+      824.99,
+      1824.99
+     ],
+     [
+      1768435200,
+      858.26,
+      1858.26
+     ],
+     [
+      1767052800,
+      823.87,
+      1823.87
+     ],
+     [
+      1765756800,
+      856.95,
+      1856.95
+     ],
+     [
+      1764460800,
+      706.44,
+      1706.44
+     ],
+     [
+      1763164800,
+      804.91,
+      1804.91
+     ],
+     [
+      1761868800,
+      639.45,
+      1639.45
+     ],
+     [
+      1760486400,
+      588.88,
+      1588.88
+     ],
+     [
+      1759190400,
+      697.4,
+      1697.4
+     ],
+     [
+      1757894400,
+      623.23,
+      1623.23
+     ],
+     [
+      1756598400,
+      651.57,
+      1651.57
+     ],
+     [
+      1755216000,
+      594.23,
+      1594.23
+     ],
+     [
+      1753920000,
+      662.96,
+      1662.96
+     ],
+     [
+      1752537600,
+      653.6,
+      1653.6
+     ],
+     [
+      1751241600,
+      632.75,
+      1632.75
+     ],
+     [
+      1749945600,
+      639.92,
+      1639.92
+     ],
+     [
+      1748649600,
+      589.92,
+      1589.92
+     ],
+     [
+      1747267200,
+      423.36,
+      1423.36
+     ],
+     [
+      1745971200,
+      407.14,
+      1407.14
+     ],
+     [
+      1744675200,
+      411.33,
+      1411.33
+     ],
+     [
+      1743379200,
+      365.98,
+      1365.98
+     ],
+     [
+      1741996800,
+      324.51,
+      1324.51
+     ],
+     [
+      1740700800,
+      370.21,
+      1370.21
+     ],
+     [
+      1739577600,
+      367.03,
+      1367.03
+     ],
+     [
+      1738281600,
+      254.18,
+      1254.18
+     ],
+     [
+      1736899200,
+      -25.57,
+      974.43
+     ],
+     [
+      1735689600,
+      0.0,
+      1000.0
+     ]
+    ],
+    "sharpe_ratio": "2.23",
+    "start_date": "2025-01-01",
+    "total_pnl": "947.99",
+    "win_rate": "41.71"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/wealth-creator.jpg",
+    "name": "Wealth Creator"
+   },
+   "lead_trader_id": 27204374
+  },
+  {
+   "id": 18,
+   "name": "ETH Consistent Strangles",
+   "description": "This algo trades strangles on Ethereum options after multiple signals confirm the entry. This approach aims for consistent premium generation through a high win rate, though with a lower reward-to-risk ratio. It trades 0 DTE (same-day expiry) option contracts, taking 2-5 trades per week depending on signal confirmation.\nCreator recommends subscribing to this strategy for a minimum period of 3 months to fully capture its intended performance.\nUser discretion is advised while subscribing to any strategy on the Marketplace.",
+   "tags": [
+    "Options",
+    "Strangle",
+    "10x leverage",
+    "Medium Volatility",
+    "Harvest"
+   ],
+   "specs": {
+    "is_private?": false,
+    "is_rfq_enabled?": "true",
+    "launch_date": "2026-06-05",
+    "leg_1": {
+     "leverage": 10
+    },
+    "leg_2": {
+     "leverage": 10
+    },
+    "leg_keys": [
+     "leg_1",
+     "leg_2"
+    ],
+    "max_copy_amount": "10000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "300000",
+    "max_subscribed_users": 1500,
+    "min_copy_amount": "50",
+    "no_of_legs": 2,
+    "rebalance_allowed": true,
+    "settling_asset_id": 14,
+    "stop_method": "agg_pnl"
+   },
+   "stats": {
+    "subscribers": 346,
+    "pnl": "-30281.10",
+    "aum": "98788.63"
+   },
+   "positions": [],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "106.79",
+    "avg_loss_per_trade": "-22.32",
+    "avg_profit_per_trade": "7.46",
+    "drawdown": "25.96",
+    "end_date": "2026-05-31",
+    "initial_capital": "1000",
+    "no_of_trades": "605",
+    "pnl_chart": [
+     [
+      1780272000,
+      2578.85,
+      3578.85
+     ],
+     [
+      1777593600,
+      2558.88,
+      3558.88
+     ],
+     [
+      1775001600,
+      2469.2,
+      3469.2
+     ],
+     [
+      1772323200,
+      2289.63,
+      3289.63
+     ],
+     [
+      1769904000,
+      2144.31,
+      3144.31
+     ],
+     [
+      1767225600,
+      2087.59,
+      3087.59
+     ],
+     [
+      1764547200,
+      1949.3,
+      2949.3
+     ],
+     [
+      1761955200,
+      1772.96,
+      2772.96
+     ],
+     [
+      1759276800,
+      1793.51,
+      2793.51
+     ],
+     [
+      1756684800,
+      1706,
+      2706
+     ],
+     [
+      1754006400,
+      1551.92,
+      2551.92
+     ],
+     [
+      1751328000,
+      1501.34,
+      2501.34
+     ],
+     [
+      1748736000,
+      1284.23,
+      2284.23
+     ],
+     [
+      1746057600,
+      1262.61,
+      2262.61
+     ],
+     [
+      1743465600,
+      1094.02,
+      2094.02
+     ],
+     [
+      1740787200,
+      762.91,
+      1762.91
+     ],
+     [
+      1738368000,
+      861.25,
+      1861.25
+     ],
+     [
+      1735689600,
+      827.14,
+      1827.14
+     ],
+     [
+      1733011200,
+      607.19,
+      1607.19
+     ],
+     [
+      1730419200,
+      801.91,
+      1801.91
+     ],
+     [
+      1727740800,
+      714.07,
+      1714.07
+     ],
+     [
+      1725148800,
+      587.97,
+      1587.97
+     ],
+     [
+      1722470400,
+      450.99,
+      1450.99
+     ],
+     [
+      1719792000,
+      323.66,
+      1323.66
+     ],
+     [
+      1717200000,
+      384.01,
+      1384.01
+     ],
+     [
+      1714521600,
+      308.16,
+      1308.16
+     ],
+     [
+      1711929600,
+      366.98,
+      1366.98
+     ],
+     [
+      1709251200,
+      223.4,
+      1223.4
+     ],
+     [
+      1706745600,
+      104.62,
+      1104.62
+     ],
+     [
+      1704067200,
+      0,
+      1000
+     ]
+    ],
+    "sharpe_ratio": "3.21",
+    "start_date": "2024-01-01",
+    "total_pnl": "2578.85",
+    "win_rate": "89.26"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/analytics_trader.jpg",
+    "name": "Analytical Trader"
+   },
+   "lead_trader_id": null
+  },
+  {
+   "id": 19,
+   "name": "ETH Precision Switch",
+   "description": "This is a directional ETH perpetual strategy designed to capture opportunity on both sides of the market as conditions evolve. It responds to shifts in price behavior and market rhythm rather than trading continuously in every environment.",
+   "tags": [
+    "Futures",
+    "Directional",
+    "1x leverage",
+    "Reinvested"
+   ],
+   "specs": {
+    "is_private?": false,
+    "launch_date": "2026-07-09",
+    "leg_1": {
+     "commission_rate": "0.0003",
+     "leverage": 1
+    },
+    "leg_keys": [
+     "leg_1"
+    ],
+    "max_copy_amount": "1000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "50000",
+    "max_non_rebalance_amount": "10000",
+    "max_subscribed_users": 200,
+    "min_copy_amount": "50",
+    "no_of_legs": 1,
+    "settling_asset_id": 14,
+    "stop_method": "trailing"
+   },
+   "stats": {
+    "subscribers": 55,
+    "pnl": "80.68",
+    "aum": "7161.20"
+   },
+   "positions": [],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": " 76.61",
+    "avg_loss_per_trade": "-62.27",
+    "avg_profit_per_trade": "128.28",
+    "drawdown": "17.76",
+    "end_date": "2026-04-15",
+    "initial_capital": "1000",
+    "no_of_trades": "588",
+    "pnl_chart": [
+     [
+      1776211200,
+      10454.89,
+      11454.89
+     ],
+     [
+      1774915200,
+      10355.99,
+      11355.99
+     ],
+     [
+      1772236800,
+      11082.95,
+      12082.95
+     ],
+     [
+      1769817600,
+      10437.75,
+      11437.75
+     ],
+     [
+      1767139200,
+      9864.97,
+      10864.97
+     ],
+     [
+      1764460800,
+      9486.59,
+      10486.59
+     ],
+     [
+      1761868800,
+      9506.88,
+      10506.88
+     ],
+     [
+      1759190400,
+      10306.16,
+      11306.16
+     ],
+     [
+      1756598400,
+      9924.59,
+      10924.59
+     ],
+     [
+      1753920000,
+      7908.18,
+      8908.18
+     ],
+     [
+      1751241600,
+      8927.84,
+      9927.84
+     ],
+     [
+      1748649600,
+      7686.56,
+      8686.56
+     ],
+     [
+      1745971200,
+      5477.46,
+      6477.46
+     ],
+     [
+      1743379200,
+      4058.29,
+      5058.29
+     ],
+     [
+      1740700800,
+      4521.02,
+      5521.02
+     ],
+     [
+      1738281600,
+      4524.11,
+      5524.11
+     ],
+     [
+      1735603200,
+      4721.09,
+      5721.09
+     ],
+     [
+      1732924800,
+      4348.69,
+      5348.69
+     ],
+     [
+      1730332800,
+      4093.07,
+      5093.07
+     ],
+     [
+      1727654400,
+      3959.74,
+      4959.74
+     ],
+     [
+      1725062400,
+      4100.47,
+      5100.47
+     ],
+     [
+      1722384000,
+      3857.68,
+      4857.68
+     ],
+     [
+      1719705600,
+      3557.47,
+      4557.47
+     ],
+     [
+      1717113600,
+      3394.01,
+      4394.01
+     ],
+     [
+      1714435200,
+      3115.47,
+      4115.47
+     ],
+     [
+      1711843200,
+      2984.92,
+      3984.92
+     ],
+     [
+      1709164800,
+      2991.69,
+      3991.69
+     ],
+     [
+      1706659200,
+      3435.63,
+      4435.63
+     ],
+     [
+      1703980800,
+      3014.21,
+      4014.21
+     ],
+     [
+      1701302400,
+      2776.0,
+      3776.0
+     ],
+     [
+      1698710400,
+      2949.88,
+      3949.88
+     ],
+     [
+      1696032000,
+      2877.05,
+      3877.05
+     ],
+     [
+      1693440000,
+      2854.69,
+      3854.69
+     ],
+     [
+      1690761600,
+      2583.99,
+      3583.99
+     ],
+     [
+      1688083200,
+      2590.04,
+      3590.04
+     ],
+     [
+      1685491200,
+      2028.85,
+      3028.85
+     ],
+     [
+      1682812800,
+      1816.99,
+      2816.99
+     ],
+     [
+      1680220800,
+      1598.86,
+      2598.86
+     ],
+     [
+      1677542400,
+      1510.82,
+      2510.82
+     ],
+     [
+      1675123200,
+      1438.11,
+      2438.11
+     ],
+     [
+      1672444800,
+      1645.63,
+      2645.63
+     ],
+     [
+      1669766400,
+      1632.98,
+      2632.98
+     ],
+     [
+      1667174400,
+      1563.59,
+      2563.59
+     ],
+     [
+      1664496000,
+      1392.92,
+      2392.92
+     ],
+     [
+      1661904000,
+      1349.0,
+      2349.0
+     ],
+     [
+      1659225600,
+      1209.6,
+      2209.6
+     ],
+     [
+      1656547200,
+      1256.96,
+      2256.96
+     ],
+     [
+      1653955200,
+      1017.54,
+      2017.54
+     ],
+     [
+      1651276800,
+      740.4,
+      1740.4
+     ],
+     [
+      1648684800,
+      579.72,
+      1579.72
+     ],
+     [
+      1646006400,
+      652.52,
+      1652.52
+     ],
+     [
+      1643587200,
+      371.01,
+      1371.01
+     ],
+     [
+      1640995200,
+      0,
+      1000
+     ]
+    ],
+    "sharpe_ratio": " 1.34",
+    "start_date": "2022-01-01",
+    "total_pnl": "10454.89",
+    "win_rate": "42.00"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/quant_alpha.jpg",
+    "name": "Quant Alpha"
+   },
+   "lead_trader_id": null
+  },
+  {
+   "id": 20,
+   "name": "ETH Trend Edge",
+   "description": "This multi-layered ETH perpetual framework combines several independent processes into one coordinated approach, allowing it to adapt as market character shifts. It is structured to pursue opportunity when conditions align while maintaining control during more uncertain periods.",
+   "tags": [
+    "Futures",
+    "Directional",
+    "1x leverage",
+    "Reinvested"
+   ],
+   "specs": {
+    "is_private?": false,
+    "launch_date": "2026-07-09",
+    "leg_1": {
+     "commission_rate": "0.0003",
+     "leverage": 1
+    },
+    "leg_keys": [
+     "leg_1"
+    ],
+    "max_copy_amount": "10000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "100000",
+    "max_non_rebalance_amount": "50000",
+    "max_subscribed_users": 1000,
+    "min_copy_amount": "50",
+    "no_of_legs": 1,
+    "settling_asset_id": 14,
+    "stop_method": "trailing"
+   },
+   "stats": {
+    "subscribers": 74,
+    "pnl": "-407.10",
+    "aum": "17817.18"
+   },
+   "positions": [],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "84.44",
+    "avg_loss_per_trade": "-75.54",
+    "avg_profit_per_trade": "173.05",
+    "drawdown": "23.26",
+    "end_date": "2026-04-15",
+    "initial_capital": "1000",
+    "no_of_trades": "588",
+    "pnl_chart": [
+     [
+      1776211200,
+      13753.95,
+      14753.95
+     ],
+     [
+      1774915200,
+      13150.52,
+      14150.52
+     ],
+     [
+      1772236800,
+      14451.8,
+      15451.8
+     ],
+     [
+      1769817600,
+      12701.93,
+      13701.93
+     ],
+     [
+      1767139200,
+      11055.19,
+      12055.19
+     ],
+     [
+      1764460800,
+      10038.3,
+      11038.3
+     ],
+     [
+      1761868800,
+      9932.17,
+      10932.17
+     ],
+     [
+      1759190400,
+      8758.64,
+      9758.64
+     ],
+     [
+      1756598400,
+      8962.6,
+      9962.6
+     ],
+     [
+      1753920000,
+      6555.31,
+      7555.31
+     ],
+     [
+      1751241600,
+      5308.3,
+      6308.3
+     ],
+     [
+      1748649600,
+      5345.11,
+      6345.11
+     ],
+     [
+      1745971200,
+      4824.71,
+      5824.71
+     ],
+     [
+      1743379200,
+      4162.87,
+      5162.87
+     ],
+     [
+      1740700800,
+      4427.67,
+      5427.67
+     ],
+     [
+      1738281600,
+      4759.49,
+      5759.49
+     ],
+     [
+      1735603200,
+      4463.39,
+      5463.39
+     ],
+     [
+      1732924800,
+      3928.35,
+      4928.35
+     ],
+     [
+      1730332800,
+      3132.49,
+      4132.49
+     ],
+     [
+      1727654400,
+      3171.62,
+      4171.62
+     ],
+     [
+      1725062400,
+      3453.76,
+      4453.76
+     ],
+     [
+      1722384000,
+      3801.01,
+      4801.01
+     ],
+     [
+      1719705600,
+      3730.72,
+      4730.72
+     ],
+     [
+      1717113600,
+      3562.94,
+      4562.94
+     ],
+     [
+      1714435200,
+      3107.59,
+      4107.59
+     ],
+     [
+      1711843200,
+      3092.85,
+      4092.85
+     ],
+     [
+      1709164800,
+      3152.94,
+      4152.94
+     ],
+     [
+      1706659200,
+      2916.79,
+      3916.79
+     ],
+     [
+      1703980800,
+      2661.93,
+      3661.93
+     ],
+     [
+      1701302400,
+      2395.14,
+      3395.14
+     ],
+     [
+      1698710400,
+      2750.68,
+      3750.68
+     ],
+     [
+      1696032000,
+      2836.74,
+      3836.74
+     ],
+     [
+      1693440000,
+      2586.53,
+      3586.53
+     ],
+     [
+      1690761600,
+      2767.3,
+      3767.3
+     ],
+     [
+      1688083200,
+      2627.25,
+      3627.25
+     ],
+     [
+      1685491200,
+      2165.61,
+      3165.61
+     ],
+     [
+      1682812800,
+      2111.55,
+      3111.55
+     ],
+     [
+      1680220800,
+      1421.17,
+      2421.17
+     ],
+     [
+      1677542400,
+      1402.45,
+      2402.45
+     ],
+     [
+      1675123200,
+      1117.95,
+      2117.95
+     ],
+     [
+      1672444800,
+      900.53,
+      1900.53
+     ],
+     [
+      1669766400,
+      805.84,
+      1805.84
+     ],
+     [
+      1667174400,
+      854.41,
+      1854.41
+     ],
+     [
+      1664496000,
+      956.73,
+      1956.73
+     ],
+     [
+      1661904000,
+      708.34,
+      1708.34
+     ],
+     [
+      1659225600,
+      415.92,
+      1415.92
+     ],
+     [
+      1656547200,
+      427.83,
+      1427.83
+     ],
+     [
+      1653955200,
+      318.22,
+      1318.22
+     ],
+     [
+      1651276800,
+      315.58,
+      1315.58
+     ],
+     [
+      1648684800,
+      189.02,
+      1189.02
+     ],
+     [
+      1646006400,
+      178.84,
+      1178.84
+     ],
+     [
+      1643587200,
+      71.0,
+      1071.0
+     ],
+     [
+      1640995200,
+      0,
+      1000
+     ]
+    ],
+    "sharpe_ratio": "1.47",
+    "start_date": "2022-01-01",
+    "total_pnl": "13753.95",
+    "win_rate": "39.79"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/quant_alpha.jpg",
+    "name": "Quant Alpha"
+   },
+   "lead_trader_id": null
+  },
+  {
+   "id": 21,
+   "name": "ETH Momentum - 2X Leverage",
+   "description": "This momentum-driven approach is engineered to capitalize on sustained price strength and accelerating market trends. This strategy runs at 2X leverage which increases the returns at higher risk. To maximize results, the strategy should be allowed to run for at least 3 months as its success depends on unwavering consistency and discipline.",
+   "tags": [
+    "Futures",
+    "Directional",
+    "2x leverage",
+    "Reinvested",
+    "Hybrid Swing"
+   ],
+   "specs": {
+    "is_private?": false,
+    "launch_date": "2026-07-11",
+    "leg_1": {
+     "commission_rate": "0.0003",
+     "leverage": 2
+    },
+    "leg_keys": [
+     "leg_1"
+    ],
+    "max_copy_amount": "10000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "100000",
+    "max_non_rebalance_amount": "50000",
+    "max_subscribed_users": 1000,
+    "min_copy_amount": "50",
+    "no_of_legs": 1,
+    "settling_asset_id": 14,
+    "stop_method": "trailing"
+   },
+   "stats": {
+    "subscribers": 167,
+    "pnl": "6828.35",
+    "aum": "47677.53"
+   },
+   "positions": [
+    {
+     "id": 294966416,
+     "size": -4155,
+     "meta_data": {
+      "liquidation_price_updated_at": 1797182741574
+     },
+     "user_id": -1013,
+     "updated_at": "2026-12-13T17:25:41.574937Z",
+     "created_at": "2026-11-24T12:30:10.822921Z",
+     "entry_price": "1695.877077595982504455",
+     "realized_pnl": "2591.043925150000000000",
+     "margin": "352.318462330000000000",
+     "liquidation_price": "1700.116770270000000000",
+     "product_symbol": "ETHUSD",
+     "bankruptcy_price": "1704.356462970000000000",
+     "mark_price": "1435.43597753",
+     "product_id": 3136,
+     "margin_mode": "isolated",
+     "commission": "41.781446511478065000",
+     "auto_topup": false,
+     "last_fill_uuid": "f011ecdf41294a2f9bb7ae7cd6e7263c",
+     "realized_cashflow": "0.000000000000000000",
+     "realized_funding": "0.000000000000000000",
+     "realized_holding_cost": "0.000000000000000000",
+     "total_commission_paid": "0.000000000000000000",
+     "under_liquidation": false,
+     "unrealized_cashflow": "10821.32770774"
+    }
+   ],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "227.97",
+    "avg_loss_per_trade": "-1107.18",
+    "avg_profit_per_trade": "1577.86",
+    "drawdown": "57.16",
+    "end_date": "2026-03-05",
+    "initial_capital": "1000",
+    "no_of_trades": "624",
+    "pnl_chart": [
+     [
+      1772668800,
+      141484.78,
+      142484.78
+     ],
+     [
+      1772236800,
+      131674.27,
+      132674.27
+     ],
+     [
+      1769817600,
+      114636.51,
+      115636.51
+     ],
+     [
+      1767139200,
+      93373.8,
+      94373.8
+     ],
+     [
+      1764460800,
+      114004.88,
+      115004.88
+     ],
+     [
+      1761868800,
+      70497.45,
+      71497.45
+     ],
+     [
+      1759190400,
+      76288.08,
+      77288.08
+     ],
+     [
+      1756598400,
+      85606.44,
+      86606.44
+     ],
+     [
+      1753920000,
+      41620.46,
+      42620.46
+     ],
+     [
+      1751241600,
+      30136.28,
+      31136.28
+     ],
+     [
+      1748649600,
+      28878.13,
+      29878.13
+     ],
+     [
+      1745971200,
+      21762.22,
+      22762.22
+     ],
+     [
+      1743379200,
+      21550.89,
+      22550.89
+     ],
+     [
+      1740700800,
+      19240.44,
+      20240.44
+     ],
+     [
+      1738281600,
+      19775.99,
+      20775.99
+     ],
+     [
+      1735603200,
+      19012.28,
+      20012.28
+     ],
+     [
+      1732924800,
+      24539.63,
+      25539.63
+     ],
+     [
+      1730332800,
+      26397.25,
+      27397.25
+     ],
+     [
+      1727654400,
+      23003.2,
+      24003.2
+     ],
+     [
+      1725062400,
+      21835.73,
+      22835.73
+     ],
+     [
+      1722384000,
+      14895.05,
+      15895.05
+     ],
+     [
+      1719705600,
+      9383.29,
+      10383.29
+     ],
+     [
+      1717113600,
+      8659.67,
+      9659.67
+     ],
+     [
+      1714435200,
+      5248.5,
+      6248.5
+     ],
+     [
+      1711843200,
+      4719.23,
+      5719.23
+     ],
+     [
+      1709164800,
+      3272.56,
+      4272.56
+     ],
+     [
+      1706659200,
+      1541.09,
+      2541.09
+     ],
+     [
+      1703980800,
+      2129.24,
+      3129.24
+     ],
+     [
+      1701302400,
+      2622.23,
+      3622.23
+     ],
+     [
+      1698710400,
+      2215.83,
+      3215.83
+     ],
+     [
+      1696032000,
+      1833.12,
+      2833.12
+     ],
+     [
+      1693440000,
+      2221.0,
+      3221.0
+     ],
+     [
+      1690761600,
+      2072.34,
+      3072.34
+     ],
+     [
+      1688083200,
+      2385.61,
+      3385.61
+     ],
+     [
+      1685491200,
+      2427.07,
+      3427.07
+     ],
+     [
+      1682812800,
+      2251.77,
+      3251.77
+     ],
+     [
+      1680220800,
+      1785.38,
+      2785.38
+     ],
+     [
+      1677542400,
+      1355.36,
+      2355.36
+     ],
+     [
+      1675123200,
+      1144.47,
+      2144.47
+     ],
+     [
+      1672444800,
+      1349.16,
+      2349.16
+     ],
+     [
+      1669766400,
+      1610.08,
+      2610.08
+     ],
+     [
+      1667174400,
+      2516.19,
+      3516.19
+     ],
+     [
+      1664496000,
+      2287.95,
+      3287.95
+     ],
+     [
+      1661904000,
+      1805.93,
+      2805.93
+     ],
+     [
+      1659225600,
+      1894.88,
+      2894.88
+     ],
+     [
+      1656547200,
+      1067.05,
+      2067.05
+     ],
+     [
+      1653955200,
+      289.16,
+      1289.16
+     ],
+     [
+      1651276800,
+      -220.45,
+      779.55
+     ],
+     [
+      1648684800,
+      -77.71,
+      922.29
+     ],
+     [
+      1646006400,
+      -74.93,
+      925.07
+     ],
+     [
+      1643587200,
+      -312.32,
+      687.68
+     ],
+     [
+      1640995200,
+      0.0,
+      1000.0
+     ]
+    ],
+    "sharpe_ratio": "1.20",
+    "start_date": "2022-01-01",
+    "total_pnl": "141484.78",
+    "win_rate": "49.67"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/alpha-xtrades.jpg",
+    "name": "Alpha Xtrades"
+   },
+   "lead_trader_id": null
+  },
+  {
+   "id": 22,
+   "name": "BTC Adaptive Algo - 2X Leverage",
+   "description": "The algo self-adjusts to shifting market regimes, transitioning between trend-following and mean-reversion logic automatically. This strategy runs at 3X leverage which increases the returns at higher risk. To maximize results, the strategy should be allowed to run for at least 3 months.",
+   "tags": [
+    "Futures",
+    "Directional",
+    "2x leverage",
+    "Reinvested",
+    "Adaptive Algo"
+   ],
+   "specs": {
+    "is_private?": false,
+    "launch_date": "2026-07-11",
+    "leg_1": {
+     "commission_rate": "0.0003",
+     "leverage": 2
+    },
+    "leg_keys": [
+     "leg_1"
+    ],
+    "max_copy_amount": "10000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "100000",
+    "max_non_rebalance_amount": "50000",
+    "max_subscribed_users": 1000,
+    "min_copy_amount": "100",
+    "no_of_legs": 1,
+    "settling_asset_id": 14,
+    "stop_method": "trailing"
+   },
+   "stats": {
+    "subscribers": 24,
+    "pnl": "-507.01",
+    "aum": "9118.50"
+   },
+   "positions": [
+    {
+     "id": 310745546,
+     "size": -378,
+     "meta_data": {
+      "liquidation_price_updated_at": 1797274819705
+     },
+     "user_id": -1014,
+     "updated_at": "2026-12-14T19:00:19.795116Z",
+     "created_at": "2026-12-14T19:00:19.795116Z",
+     "entry_price": "46712.000000000000000000",
+     "realized_pnl": "0.000000000000000000",
+     "margin": "0.000000000000000000",
+     "liquidation_price": "46595.220000000000000000",
+     "product_symbol": "BTCUSD",
+     "bankruptcy_price": "46712.000000000000000000",
+     "mark_price": "46589.48651903",
+     "product_id": 27,
+     "margin_mode": "isolated",
+     "commission": "10.469798791200000000",
+     "auto_topup": false,
+     "last_fill_uuid": "5144dc6ee0ef429f8be732ee4583137c",
+     "realized_cashflow": "0.000000000000000000",
+     "realized_funding": "0.000000000000000000",
+     "realized_holding_cost": "0.000000000000000000",
+     "total_commission_paid": "0.000000000000000000",
+     "under_liquidation": false,
+     "unrealized_cashflow": "46.31009580"
+    }
+   ],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "155.16",
+    "avg_loss_per_trade": "-430.01",
+    "avg_profit_per_trade": "447.70",
+    "drawdown": "44.50",
+    "end_date": "2026-03-28",
+    "initial_capital": "1000",
+    "no_of_trades": "718",
+    "pnl_chart": [
+     [
+      1774656000,
+      51991.523,
+      52991.523
+     ],
+     [
+      1772236800,
+      40548.111,
+      41548.111
+     ],
+     [
+      1769817600,
+      30570.321,
+      31570.321
+     ],
+     [
+      1767139200,
+      34483.47,
+      35483.47
+     ],
+     [
+      1764460800,
+      47859.878,
+      48859.878
+     ],
+     [
+      1761868800,
+      43375.491,
+      44375.491
+     ],
+     [
+      1759190400,
+      30832.058,
+      31832.058
+     ],
+     [
+      1756598400,
+      31800.83,
+      32800.83
+     ],
+     [
+      1753920000,
+      27008.142,
+      28008.142
+     ],
+     [
+      1751241600,
+      27776.603,
+      28776.603
+     ],
+     [
+      1748649600,
+      27608.557,
+      28608.557
+     ],
+     [
+      1745971200,
+      27803.031,
+      28803.031
+     ],
+     [
+      1743379200,
+      19551.683,
+      20551.683
+     ],
+     [
+      1740700800,
+      18379.336,
+      19379.336
+     ],
+     [
+      1738281600,
+      15133.675,
+      16133.675
+     ],
+     [
+      1735603200,
+      17245.057,
+      18245.057
+     ],
+     [
+      1732924800,
+      19720.6,
+      20720.6
+     ],
+     [
+      1730332800,
+      17348.088,
+      18348.088
+     ],
+     [
+      1727654400,
+      13589.873,
+      14589.873
+     ],
+     [
+      1725062400,
+      10585.844,
+      11585.844
+     ],
+     [
+      1722384000,
+      7762.332,
+      8762.332
+     ],
+     [
+      1719705600,
+      6406.628,
+      7406.628
+     ],
+     [
+      1717113600,
+      6475.161,
+      7475.161
+     ],
+     [
+      1714435200,
+      5700.838,
+      6700.838
+     ],
+     [
+      1711843200,
+      7133.798,
+      8133.798
+     ],
+     [
+      1709164800,
+      3730.555,
+      4730.555
+     ],
+     [
+      1706659200,
+      3080.102,
+      4080.102
+     ],
+     [
+      1703980800,
+      3044.287,
+      4044.287
+     ],
+     [
+      1701302400,
+      3187.846,
+      4187.846
+     ],
+     [
+      1698710400,
+      3793.163,
+      4793.163
+     ],
+     [
+      1696032000,
+      2327.765,
+      3327.765
+     ],
+     [
+      1693440000,
+      2518.441,
+      3518.441
+     ],
+     [
+      1690761600,
+      2155.82,
+      3155.82
+     ],
+     [
+      1688083200,
+      2957.289,
+      3957.289
+     ],
+     [
+      1685491200,
+      2590.391,
+      3590.391
+     ],
+     [
+      1682812800,
+      4234.091,
+      5234.091
+     ],
+     [
+      1680220800,
+      3672.538,
+      4672.538
+     ],
+     [
+      1677542400,
+      1600.152,
+      2600.152
+     ],
+     [
+      1675123200,
+      1607.011,
+      2607.011
+     ],
+     [
+      1672444800,
+      1222.282,
+      2222.282
+     ],
+     [
+      1669766400,
+      1509.392,
+      2509.392
+     ],
+     [
+      1667174400,
+      1379.175,
+      2379.175
+     ],
+     [
+      1664496000,
+      2393.844,
+      3393.844
+     ],
+     [
+      1661904000,
+      1969.751,
+      2969.751
+     ],
+     [
+      1659225600,
+      1520.948,
+      2520.948
+     ],
+     [
+      1656547200,
+      723.1,
+      1723.1
+     ],
+     [
+      1653955200,
+      340.611,
+      1340.611
+     ],
+     [
+      1651276800,
+      360.303,
+      1360.303
+     ],
+     [
+      1648684800,
+      155.329,
+      1155.329
+     ],
+     [
+      1646006400,
+      -117.182,
+      882.818
+     ],
+     [
+      1643587200,
+      32.048,
+      1032.048
+     ],
+     [
+      1640995200,
+      0,
+      1000
+     ]
+    ],
+    "sharpe_ratio": "1.33",
+    "start_date": "2022-01-01",
+    "total_pnl": "51991.52",
+    "win_rate": "57.24"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/deep-data-algo.jpg",
+    "name": "Deep Data Algo"
+   },
+   "lead_trader_id": null
+  },
+  {
+   "id": 24,
+   "name": "BTC Smart Zones Pro",
+   "description": "This algo trades BTC Futures using a hybrid of AI-driven market analysis and a supply & demand model. Trades are taken when price reacts at institutional buy/sell zones, with predefined risk and position sizing. The strategy may hold cash in uncertain markets. Creator recommends subscribing for a minimum of 3 months to fully capture its intended performance.User discretion is advised while subscribing to any strategy on the Marketplace.",
+   "tags": [
+    "Demand Supply Zone",
+    "Futures",
+    "Medium Volatility",
+    "Reinvested",
+    "2x leverage"
+   ],
+   "specs": {
+    "is_private?": false,
+    "launch_date": "2026-07-15",
+    "leg_1": {
+     "commission_rate": "0.0003",
+     "leverage": 2
+    },
+    "leg_keys": [
+     "leg_1"
+    ],
+    "max_copy_amount": "1000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "50000",
+    "max_non_rebalance_amount": "10000",
+    "max_subscribed_users": 200,
+    "min_copy_amount": "100",
+    "no_of_legs": 1,
+    "settling_asset_id": 14,
+    "stop_method": "trailing"
+   },
+   "stats": {
+    "subscribers": 17,
+    "pnl": "-1225.62",
+    "aum": "2606.72"
+   },
+   "positions": [],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "197.97",
+    "avg_loss_per_trade": "-175.89",
+    "avg_profit_per_trade": "270.65",
+    "drawdown": "39.29",
+    "end_date": "2026-06-23",
+    "initial_capital": "1000",
+    "no_of_trades": "1700",
+    "pnl_chart": [
+     [
+      1782172800,
+      131003.87,
+      132003.87
+     ],
+     [
+      1780185600,
+      109919.71,
+      110919.71
+     ],
+     [
+      1777507200,
+      102970.98,
+      103970.98
+     ],
+     [
+      1774915200,
+      92418.36,
+      93418.36
+     ],
+     [
+      1772236800,
+      63617.77,
+      64617.77
+     ],
+     [
+      1769817600,
+      54008.06,
+      55008.06
+     ],
+     [
+      1767139200,
+      49905.16,
+      50905.16
+     ],
+     [
+      1764460800,
+      41317.95,
+      42317.95
+     ],
+     [
+      1761868800,
+      40032.55,
+      41032.55
+     ],
+     [
+      1759190400,
+      40562.93,
+      41562.93
+     ],
+     [
+      1756598400,
+      41079.29,
+      42079.29
+     ],
+     [
+      1753920000,
+      38166.93,
+      39166.93
+     ],
+     [
+      1751241600,
+      34511.43,
+      35511.43
+     ],
+     [
+      1748649600,
+      34286.93,
+      35286.93
+     ],
+     [
+      1745971200,
+      35279.31,
+      36279.31
+     ],
+     [
+      1743379200,
+      30843.89,
+      31843.89
+     ],
+     [
+      1740700800,
+      26952.62,
+      27952.62
+     ],
+     [
+      1738281600,
+      21726.84,
+      22726.84
+     ],
+     [
+      1735603200,
+      19305.32,
+      20305.32
+     ],
+     [
+      1732924800,
+      17462.98,
+      18462.98
+     ],
+     [
+      1730332800,
+      13949.17,
+      14949.17
+     ],
+     [
+      1727654400,
+      13931.82,
+      14931.82
+     ],
+     [
+      1725062400,
+      13355.48,
+      14355.48
+     ],
+     [
+      1722384000,
+      8609.51,
+      9609.51
+     ],
+     [
+      1719705600,
+      7681.9,
+      8681.9
+     ],
+     [
+      1717113600,
+      7104.64,
+      8104.64
+     ],
+     [
+      1714435200,
+      5892.48,
+      6892.48
+     ],
+     [
+      1711843200,
+      5879.06,
+      6879.06
+     ],
+     [
+      1709164800,
+      3929.53,
+      4929.53
+     ],
+     [
+      1706659200,
+      3609.02,
+      4609.02
+     ],
+     [
+      1703980800,
+      3929.83,
+      4929.83
+     ],
+     [
+      1701302400,
+      3367.35,
+      4367.35
+     ],
+     [
+      1698710400,
+      2686.97,
+      3686.97
+     ],
+     [
+      1696032000,
+      3089.71,
+      4089.71
+     ],
+     [
+      1693440000,
+      3214.25,
+      4214.25
+     ],
+     [
+      1690761600,
+      3622.42,
+      4622.42
+     ],
+     [
+      1688083200,
+      3581.45,
+      4581.45
+     ],
+     [
+      1685491200,
+      3674.35,
+      4674.35
+     ],
+     [
+      1682812800,
+      3582.62,
+      4582.62
+     ],
+     [
+      1680220800,
+      3954.62,
+      4954.62
+     ],
+     [
+      1677542400,
+      3716.53,
+      4716.53
+     ],
+     [
+      1675123200,
+      3717.18,
+      4717.18
+     ],
+     [
+      1672444800,
+      3776.04,
+      4776.04
+     ],
+     [
+      1669766400,
+      4420.57,
+      5420.57
+     ],
+     [
+      1667174400,
+      4003.4,
+      5003.4
+     ],
+     [
+      1664496000,
+      4152.82,
+      5152.82
+     ],
+     [
+      1661904000,
+      4367.67,
+      5367.67
+     ],
+     [
+      1659225600,
+      4307.99,
+      5307.99
+     ],
+     [
+      1656547200,
+      2240.6,
+      3240.6
+     ],
+     [
+      1653955200,
+      1454.69,
+      2454.69
+     ],
+     [
+      1651276800,
+      1118.4,
+      2118.4
+     ],
+     [
+      1648684800,
+      1233.28,
+      2233.28
+     ],
+     [
+      1646006400,
+      688.65,
+      1688.65
+     ],
+     [
+      1643587200,
+      461.45,
+      1461.45
+     ],
+     [
+      1640995200,
+      0,
+      1000
+     ]
+    ],
+    "sharpe_ratio": "3.08",
+    "start_date": "2022-01-01",
+    "total_pnl": "131003.87",
+    "win_rate": "56.64"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/algo-creator-l2-alpha.jpg",
+    "name": "L-Square Alpha"
+   },
+   "lead_trader_id": null
+  },
+  {
+   "id": 26,
+   "name": "Quant Gold Edge",
+   "description": "This strategy uses mathematical logic to make trade decisions on XAUTUSD. Every trade follows a mathematical model with strict, predefined rules, enabling disciplined, emotion-free, and fully automated execution with minimal screen time.For optimum result run the strategy for at least 3 months and let mathematics and a systematic approach guide the process.",
+   "tags": [
+    "Futures",
+    "Directional",
+    "Hybrid Swing",
+    "5x Leverage",
+    "Reinvested",
+    "Gold"
+   ],
+   "specs": {
+    "is_private?": false,
+    "launch_date": "2026-10-08",
+    "leg_1": {
+     "commission_rate": "0.0003",
+     "leverage": 5
+    },
+    "leg_keys": [
+     "leg_1"
+    ],
+    "max_copy_amount": "10000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "200000",
+    "max_non_rebalance_amount": "50000",
+    "max_subscribed_users": 1000,
+    "min_copy_amount": "50",
+    "no_of_legs": 1,
+    "settling_asset_id": 14,
+    "stop_method": "trailing"
+   },
+   "stats": {
+    "subscribers": 19,
+    "pnl": "-381.11",
+    "aum": "2989.36"
+   },
+   "positions": [],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "115.42",
+    "avg_loss_per_trade": "-74.44",
+    "avg_profit_per_trade": "235.15",
+    "drawdown": "27.61",
+    "end_date": "2026-06-18",
+    "initial_capital": "1000",
+    "no_of_trades": "416",
+    "pnl_chart": [
+     [
+      1781740800,
+      29402.27,
+      30402.27
+     ],
+     [
+      1780185600,
+      22528.46,
+      23528.46
+     ],
+     [
+      1777507200,
+      22443.26,
+      23443.26
+     ],
+     [
+      1774915200,
+      21741.56,
+      22741.56
+     ],
+     [
+      1772236800,
+      20064.56,
+      21064.56
+     ],
+     [
+      1769817600,
+      13786.91,
+      14786.91
+     ],
+     [
+      1767139200,
+      6113.45,
+      7113.45
+     ],
+     [
+      1764460800,
+      6552.43,
+      7552.43
+     ],
+     [
+      1761868800,
+      5747.21,
+      6747.21
+     ],
+     [
+      1759190400,
+      3722.28,
+      4722.28
+     ],
+     [
+      1756598400,
+      2870.12,
+      3870.12
+     ],
+     [
+      1753920000,
+      2893.61,
+      3893.61
+     ],
+     [
+      1751241600,
+      2879.88,
+      3879.88
+     ],
+     [
+      1748649600,
+      2410.04,
+      3410.04
+     ],
+     [
+      1745971200,
+      2157.58,
+      3157.58
+     ],
+     [
+      1743379200,
+      1629.76,
+      2629.76
+     ],
+     [
+      1740700800,
+      1425.17,
+      2425.17
+     ],
+     [
+      1738281600,
+      1332.24,
+      2332.24
+     ],
+     [
+      1735603200,
+      1042.11,
+      2042.11
+     ],
+     [
+      1732924800,
+      1156.41,
+      2156.41
+     ],
+     [
+      1730332800,
+      1109.74,
+      2109.74
+     ],
+     [
+      1727654400,
+      1111.35,
+      2111.35
+     ],
+     [
+      1725062400,
+      1120.82,
+      2120.82
+     ],
+     [
+      1722384000,
+      916.2,
+      1916.2
+     ],
+     [
+      1719705600,
+      864.17,
+      1864.17
+     ],
+     [
+      1717113600,
+      684.93,
+      1684.93
+     ],
+     [
+      1714435200,
+      549.74,
+      1549.74
+     ],
+     [
+      1711843200,
+      422.85,
+      1422.85
+     ],
+     [
+      1709164800,
+      194.47,
+      1194.47
+     ],
+     [
+      1706659200,
+      192.84,
+      1192.84
+     ],
+     [
+      1703980800,
+      192.18,
+      1192.18
+     ],
+     [
+      1701302400,
+      57.07,
+      1057.07
+     ],
+     [
+      1698710400,
+      42.35,
+      1042.35
+     ],
+     [
+      1696032000,
+      -37.8,
+      962.2
+     ],
+     [
+      1693440000,
+      -70.61,
+      929.39
+     ],
+     [
+      1690761600,
+      -0.68,
+      999.32
+     ],
+     [
+      1688083200,
+      62.48,
+      1062.48
+     ],
+     [
+      1685491200,
+      91.42,
+      1091.42
+     ],
+     [
+      1682812800,
+      135.77,
+      1135.77
+     ],
+     [
+      1680220800,
+      145.3,
+      1145.3
+     ],
+     [
+      1677542400,
+      146.41,
+      1146.41
+     ],
+     [
+      1675123200,
+      118.89,
+      1118.89
+     ],
+     [
+      1672444800,
+      121.95,
+      1121.95
+     ],
+     [
+      1669766400,
+      10.31,
+      1010.31
+     ],
+     [
+      1667174400,
+      6.2,
+      1006.2
+     ],
+     [
+      1664496000,
+      -18.58,
+      981.42
+     ],
+     [
+      1661904000,
+      -98.97,
+      901.03
+     ],
+     [
+      1659225600,
+      -85.43,
+      914.57
+     ],
+     [
+      1656547200,
+      -0.95,
+      999.05
+     ],
+     [
+      1653955200,
+      -21.27,
+      978.73
+     ],
+     [
+      1651276800,
+      7.07,
+      1007.07
+     ],
+     [
+      1648684800,
+      -31.54,
+      968.46
+     ],
+     [
+      1646006400,
+      87.2,
+      1087.2
+     ],
+     [
+      1643587200,
+      2.25,
+      1002.25
+     ],
+     [
+      1640995200,
+      0.0,
+      1000.0
+     ]
+    ],
+    "sharpe_ratio": "1.67",
+    "start_date": "2022-01-01",
+    "total_pnl": "29402.26",
+    "win_rate": "46.87"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/quantVol.jpg",
+    "name": "QuantVol"
+   },
+   "lead_trader_id": null
+  },
+  {
+   "id": 27,
+   "name": "ETH Night Premium Pro",
+   "description": "ETH Night Premium Pro is a systematic Ethereum options-selling strategy focused on late-session trading. It aims to capture option premium near expiry using predefined entry, risk-management, and position-management rules.",
+   "tags": [
+    "ETH Option Selling",
+    "Options",
+    "25x leverage",
+    "Night Session Focus",
+    "Theta Decay"
+   ],
+   "specs": {
+    "is_private?": false,
+    "is_rfq_enabled?": "true",
+    "launch_date": "2026-10-08",
+    "leg_1": {
+     "leverage": 25
+    },
+    "leg_2": {
+     "leverage": 25
+    },
+    "leg_keys": [
+     "leg_1",
+     "leg_2"
+    ],
+    "max_copy_amount": "5000",
+    "max_current_value": "500000",
+    "max_funds_deployed": "100000",
+    "max_subscribed_users": 1000,
+    "min_copy_amount": "50",
+    "no_of_legs": 2,
+    "rebalance_allowed": true,
+    "settling_asset_id": 14,
+    "stop_method": "agg_pnl"
+   },
+   "stats": {
+    "subscribers": 73,
+    "pnl": "-2177.73",
+    "aum": "16181.36"
+   },
+   "positions": [
+    {
+     "id": 310706258,
+     "size": -13354,
+     "meta_data": {
+      "liquidation_price_updated_at": 1797269701335
+     },
+     "user_id": -1019,
+     "updated_at": "2026-12-14T17:35:01.471044Z",
+     "created_at": "2026-12-14T17:35:01.471044Z",
+     "entry_price": "2.600000000000000000",
+     "realized_pnl": "0.000000000000000000",
+     "margin": "0.000000000000000000",
+     "liquidation_price": "0.000000000000000000",
+     "product_symbol": "P-ETH-1380-151226",
+     "bankruptcy_price": "0.000000000000000000",
+     "mark_price": "2.83279328",
+     "product_id": 171017,
+     "margin_mode": "isolated",
+     "commission": "22.802839034800000000",
+     "auto_topup": false,
+     "last_fill_uuid": "7880f14b2a814b06b26227b2276149ca",
+     "realized_cashflow": "347.204000000000000000",
+     "realized_funding": "0.000000000000000000",
+     "realized_holding_cost": "0.000000000000000000",
+     "total_commission_paid": "0.000000000000000000",
+     "under_liquidation": false,
+     "unrealized_cashflow": "378.29121461"
+    },
+    {
+     "id": 310706242,
+     "size": -13354,
+     "meta_data": {
+      "liquidation_price_updated_at": 1797269699992
+     },
+     "user_id": -1019,
+     "updated_at": "2026-12-14T17:35:00.126908Z",
+     "created_at": "2026-12-14T17:35:00.126908Z",
+     "entry_price": "3.300000000000000000",
+     "realized_pnl": "0.000000000000000000",
+     "margin": "0.000000000000000000",
+     "liquidation_price": "0.000000000000000000",
+     "product_symbol": "C-ETH-1480-151226",
+     "bankruptcy_price": "0.000000000000000000",
+     "mark_price": "1.50202553",
+     "product_id": 171022,
+     "margin_mode": "isolated",
+     "commission": "23.601470224068000000",
+     "auto_topup": false,
+     "last_fill_uuid": "dae0ac8e5b7b41938cf8fb051c86bc2c",
+     "realized_cashflow": "440.682000000000000000",
+     "realized_funding": "0.000000000000000000",
+     "realized_holding_cost": "0.000000000000000000",
+     "total_commission_paid": "0.000000000000000000",
+     "under_liquidation": false,
+     "unrealized_cashflow": "200.58048927"
+    }
+   ],
+   "short_description": null,
+   "backtest": {
+    "annualized_return": "93.11",
+    "avg_loss_per_trade": "-17.04",
+    "avg_profit_per_trade": "26.35",
+    "drawdown": "21.70",
+    "end_date": "2026-08-18",
+    "initial_capital": "1000",
+    "no_of_trades": "311",
+    "pnl_chart": [
+     [
+      1787011200,
+      1512.78,
+      2512.78
+     ],
+     [
+      1785456000,
+      1317.14,
+      2317.14
+     ],
+     [
+      1784073600,
+      1199.96,
+      2199.96
+     ],
+     [
+      1782777600,
+      1181.18,
+      2181.18
+     ],
+     [
+      1781481600,
+      1085.44,
+      2085.44
+     ],
+     [
+      1780185600,
+      1039.09,
+      2039.09
+     ],
+     [
+      1778803200,
+      1067.92,
+      2067.92
+     ],
+     [
+      1777507200,
+      1016.23,
+      2016.23
+     ],
+     [
+      1776211200,
+      964.17,
+      1964.17
+     ],
+     [
+      1774915200,
+      895.73,
+      1895.73
+     ],
+     [
+      1773532800,
+      885.23,
+      1885.23
+     ],
+     [
+      1772236800,
+      834.5,
+      1834.5
+     ],
+     [
+      1771113600,
+      806.69,
+      1806.69
+     ],
+     [
+      1769731200,
+      808.64,
+      1808.64
+     ],
+     [
+      1768435200,
+      838.35,
+      1838.35
+     ],
+     [
+      1767052800,
+      826.49,
+      1826.49
+     ],
+     [
+      1765756800,
+      712.21,
+      1712.21
+     ],
+     [
+      1764460800,
+      668.85,
+      1668.85
+     ],
+     [
+      1763164800,
+      709.11,
+      1709.11
+     ],
+     [
+      1761868800,
+      706.42,
+      1706.42
+     ],
+     [
+      1760486400,
+      785.49,
+      1785.49
+     ],
+     [
+      1759190400,
+      695.27,
+      1695.27
+     ],
+     [
+      1757894400,
+      543.16,
+      1543.16
+     ],
+     [
+      1756598400,
+      402.94,
+      1402.94
+     ],
+     [
+      1755216000,
+      333.75,
+      1333.75
+     ],
+     [
+      1753920000,
+      327.13,
+      1327.13
+     ],
+     [
+      1752537600,
+      342.8,
+      1342.8
+     ],
+     [
+      1751241600,
+      231.33,
+      1231.33
+     ],
+     [
+      1749945600,
+      195.73,
+      1195.73
+     ],
+     [
+      1748649600,
+      209.69,
+      1209.69
+     ],
+     [
+      1747267200,
+      214.74,
+      1214.74
+     ],
+     [
+      1745971200,
+      241.73,
+      1241.73
+     ],
+     [
+      1744675200,
+      136.38,
+      1136.38
+     ],
+     [
+      1743379200,
+      -7.85,
+      992.15
+     ],
+     [
+      1741996800,
+      -117.69,
+      882.31
+     ],
+     [
+      1740700800,
+      -124.36,
+      875.64
+     ],
+     [
+      1739577600,
+      -62.45,
+      937.55
+     ],
+     [
+      1738281600,
+      -14.49,
+      985.51
+     ],
+     [
+      1736899200,
+      -5.45,
+      994.55
+     ],
+     [
+      1735689600,
+      0.0,
+      1000.0
+     ]
+    ],
+    "sharpe_ratio": "3.35",
+    "start_date": "2025-01-01",
+    "total_pnl": "1512.78",
+    "win_rate": "50.48"
+   },
+   "creator_details": {
+    "img": "https://static.delta.exchange/algo-marketplace/india/wealth-creator.jpg",
+    "name": "Wealth Creator"
+   },
+   "lead_trader_id": 12341807
+  }
+ ]
+}
