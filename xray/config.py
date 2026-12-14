@@ -16,7 +16,11 @@ RESOLUTION_SECONDS = {"1m": 60, "5m": 300, "15m": 900, "1h": 3600, "1d": 86400}
 
 CRASH_THRESHOLD = 0.08
 CRASH_START = date(2024, 1, 1)
-CRASH_END = date(2026, 11, 30)
+CRASH_END = date(2026, 12, 14)  # deck said Nov 2026; extended to include the 4 Dec 2026 ETH loss
+
+# Delta's spot index (what options settle against); history from 18 Dec 2023
+SPOT_INDEX = {"BTC": ".DEXBTUSD", "ETH": ".DEETHUSD"}
+STRIKE_STEP = {"BTC": 200.0, "ETH": 10.0}
 
 EXPIRY_HOUR_UTC = 12  # daily options expire 17:30 IST
 TEMPLATE_LAST_N = 20

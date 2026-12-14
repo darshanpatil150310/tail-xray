@@ -34,6 +34,7 @@ class Trade:
     legs: list[Leg]
     pnl_pct: float  # % of strategy capital (Delta's trade "roi")
     closed_before_expiry: bool
+    fees_usd: float = 0.0  # sum of fill commissions (P&L is on $1,000 capital)
 
 
 @dataclass
@@ -100,6 +101,7 @@ def parse_trade(raw: dict, strategy_id: int) -> Trade | None:
         legs=legs,
         pnl_pct=float(raw["roi"]),
         closed_before_expiry=early,
+        fees_usd=sum(float(f.get("commission") or 0) for f in fills),
     )
 
 

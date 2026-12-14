@@ -154,6 +154,8 @@ Working demo 25 · Value for Delta 25 · Quality of the AI 15 · Trader experien
 
 Total: 468 closed options trades. Options AUM is $380,674 (the deck says $523k), and all 15 strategies hold $807,231.
 - **Strongest pitch evidence:** ETH Consistent Strangles showed a 1.9% drawdown on its card when the decks were written (28 Nov). It then lost **−34.7% in one trade on 4 Dec 2026**, after Round 1. A model trained only on data before 28 Nov that replays 4 Dec is a true out-of-sample test. Run it in Task 6.
+- **Crash days** (Delta spot index `.DEXBTUSD` / `.DEETHUSD`, 8%+ from the open, 1 Jan 2024 – 14 Dec 2026): **BTC 30, ETH 90**. The biggest BTC day of the whole period was **4 Dec 2026 (20.9%)**. The deck's 22/83 and the Round 1 figure of 87 are superseded.
+- **Replay engine check:** replaying the real 5 Feb legs on Delta's 1-minute marks gives **−45.90% at the real exit minute, against the real −44.42%**. P&L goes from −23.2% at 16:52 to −45.9% at 16:53 IST, and −71% at its worst. The price at minute t is the candle **open**; the close overstated the loss at −53%. Option marks for older days are sparse (5 Aug 2024 has about 300 of 720 minutes) and are forward-filled. No marks were found for early Jan 2024.
 - "Early exit" here means closing more than 60 s before the 12:00 UTC expiry. The deck's 62% early exits for the Scalper doesn't match our 93%, so use our number.
 - `GET https://api.india.delta.exchange/v2/history/candles?resolution=1m&symbol=MARK:P-BTC-71400-050226&start=…&end=…` returns expired-option 1-minute marks (164 candles around 5 Feb 2026). The replay data source works.
 
