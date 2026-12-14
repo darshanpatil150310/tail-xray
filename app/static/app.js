@@ -74,7 +74,9 @@ function trace(series, status) {
 async function select(id, scroll = true) {
   S.sel = id; S.day = null; S.size = 1; $("#vSize").value = 100; $("#vSizeOut").textContent = "100%";
   document.querySelectorAll(".plate").forEach((el) => el.setAttribute("aria-pressed", +el.dataset.id === id));
-  S.detail = await api(`/api/strategies/${id}`);
+  const detail = await api(`/api/strategies/${id}`);
+  if (S.sel !== id) return; // another plate was clicked while this one loaded
+  S.detail = detail;
   $("#viewer").classList.remove("hidden");
   $("#vName").textContent = S.detail.meta.name;
   $("#vDay").innerHTML = [...S.detail.days].sort((a, b) => a.bad_pct - b.bad_pct)
@@ -102,7 +104,8 @@ function learn() {
 async function check() {
   $("#vCheck").innerHTML = "Loading…";
   try {
-    const r = await api(`/api/strategies/${S.sel}/check`);
+    const sid = S.sel, r = await api(`/api/strategies/${sid}/check`);
+    if (sid !== S.sel) return;
     const c = r.check, o = r.out_of_sample, d = S.detail;
     $("#vCheck").innerHTML = `<div class="check">
       <p>Replayed on its own trades, X-ray tracks the real P&L with a correlation of <span class="num">${d.correlation}</span>. The real result was no worse than X-ray's bad case in <span class="num">${Math.round(d.share_real_ge_bad * 100)}%</span> of them.</p>
@@ -119,11 +122,13 @@ function days() {
   document.querySelectorAll("#vDays button").forEach((b) => (b.onclick = () => { S.day = b.dataset.date; $("#vDay").value = S.day; replay(); days(); }));
 }
 
+let replaySeq = 0;
 async function replay(animate = false) {
   const date = S.day || S.detail.worst.date; $("#vDay").value = date;
-  let r;
+  const seq = ++replaySeq; let r;
   try { r = await api(`/api/strategies/${S.sel}/replay?date=${date}&limit_pct=${S.limit}&size_frac=${S.size}`); }
-  catch (e) { $("#vChart").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  catch (e) { if (seq === replaySeq) $("#vChart").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  if (seq !== replaySeq) return; // a newer strategy/day/limit was chosen while this one loaded
   const d = r.day, s = r.series, ts = (iso) => Math.round(new Date(iso).getTime() / 1000);
   $("#vStory").innerHTML = r.story.map((x) => `<li>${esc(x)}</li>`).join("");
   $("#vFoot").textContent = `${day(d.date)}: ${S.detail.meta.underlying} moved ${d.move_pct}% from the open. Position opened ${istTime(d.entry)} IST, options expire ${istTime(d.expiry)} IST. Copy size ${Math.round(r.size_frac * 100)}%. Prices: Delta 1-minute marks.`;
