@@ -1,4 +1,3 @@
-import httpx
 """Tail X-ray web app: FastAPI backend + static frontend.
 
 Run: uvicorn app.main:app --reload
@@ -6,6 +5,8 @@ Live data: Delta public API (strategies, trade-log meta, tickers). Orders: Delta
 Library: data/store.json, data/models/*.pkl, data/paths/*.csv from scripts/build_library.py.
 """
 from __future__ import annotations
+
+import httpx
 
 import json
 import pickle
