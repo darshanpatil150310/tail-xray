@@ -27,7 +27,7 @@ from . import config
 class DeltaError(Exception):
     def __init__(self, status: int, body: str):
         self.status, self.body = status, body
-        super().__init__(f"Delta API {status}: {body}")
+        super().__init__(f"Delta API {status}: {body}" if status else f"Not sent: {body}")
 
 
 def sign(secret: str, method: str, timestamp: str, path: str, query: str, body: str) -> str:
@@ -50,7 +50,7 @@ class TestnetClient:
             pass
         key, secret = os.environ.get("DELTA_API_KEY"), os.environ.get("DELTA_API_SECRET")
         if not key or not secret:
-            raise DeltaError(0, "DELTA_API_KEY / DELTA_API_SECRET are not set (testnet key in .env)")
+            raise DeltaError(0, "no Delta testnet API key is set on this server, so the resized order was not sent. Set DELTA_API_KEY and DELTA_API_SECRET to enable it.")
         return cls(key, secret, os.environ.get("DELTA_TRADING_BASE", config.TESTNET_API))
 
     def request(self, method: str, path: str, params: dict | None = None, body: dict | None = None):
