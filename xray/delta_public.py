@@ -19,16 +19,26 @@ def _cache_path(url: str, params: dict | None) -> Path:
     return config.CACHE_DIR / (hashlib.sha256(key.encode()).hexdigest()[:24] + ".json")
 
 
-def get_json(url: str, params: dict | None = None, cache: bool = True, retries: int = 3) -> dict:
-    """GET a JSON document, reading/writing the disk cache. Retries HTTP 429 after X-RATE-LIMIT-RESET (ms)."""
+def get_json(url: str, params: dict | None = None, cache: bool = True, retries: int = 4) -> dict:
+    """GET a JSON document, reading/writing the disk cache. Retries HTTP 429 after X-RATE-LIMIT-RESET (ms),
+    and dropped connections / timeouts / 5xx with exponential backoff."""
     path = _cache_path(url, params)
     if cache and path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     for attempt in range(retries + 1):
-        resp = httpx.get(url, params=params, headers=_HEADERS, timeout=30)
+        try:
+            resp = httpx.get(url, params=params, headers=_HEADERS, timeout=30)
+        except httpx.TransportError:
+            if attempt >= retries:
+                raise
+            time.sleep(2**attempt)
+            continue
         if resp.status_code == 429 and attempt < retries:
             wait_ms = float(resp.headers.get("X-RATE-LIMIT-RESET", "1000"))
             time.sleep(min(wait_ms / 1000.0, 30))
+            continue
+        if resp.status_code >= 500 and attempt < retries:
+            time.sleep(2**attempt)
             continue
         resp.raise_for_status()
         data = resp.json()

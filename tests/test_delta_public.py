@@ -55,3 +55,17 @@ def test_429_retries_after_reset_header(monkeypatch):
     )
     assert delta_public.strategy_trades(9, cache=False)["meta"] == {"roi": "1"}
     assert route.call_count == 2
+
+
+@respx.mock
+def test_retries_dropped_connection_and_5xx(monkeypatch):
+    monkeypatch.setattr(delta_public.time, "sleep", lambda s: None)
+    route = respx.get(f"{config.PUBLIC_CDN}/v2/strategies").mock(
+        side_effect=[
+            httpx.RemoteProtocolError("Server disconnected without sending a response."),
+            httpx.Response(502),
+            httpx.Response(200, json={"result": [{"id": 9}]}),
+        ]
+    )
+    assert delta_public.list_strategies(cache=False) == [{"id": 9}]
+    assert route.call_count == 3
