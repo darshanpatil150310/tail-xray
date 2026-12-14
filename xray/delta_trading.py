@@ -50,7 +50,7 @@ class TestnetClient:
             pass
         key, secret = os.environ.get("DELTA_API_KEY"), os.environ.get("DELTA_API_SECRET")
         if not key or not secret:
-            raise DeltaError(0, "no Delta testnet API key is set on this server, so the resized order was not sent. Set DELTA_API_KEY and DELTA_API_SECRET to enable it.")
+            raise DeltaError(0, "no Delta testnet API key is set on this server, so the resized order was not sent. Set DELTA_API_KEY and DELTA_API_SECRET to enable it")
         return cls(key, secret, os.environ.get("DELTA_TRADING_BASE", config.TESTNET_API))
 
     def request(self, method: str, path: str, params: dict | None = None, body: dict | None = None):
