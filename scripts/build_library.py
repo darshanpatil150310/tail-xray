@@ -114,6 +114,8 @@ def build_strategy(meta, trades, crash_days) -> dict:
         "n_trades_learned": int(len(summary)),
         "n_training_rows": int(model.n_rows), "n_exits": int(model.n_exits),
         "early_exit_share": round(float(summary.early.mean()), 3),
+        "trades_per_day": round(float((pd.to_datetime(summary.day) >= pd.to_datetime(summary.day).max()
+                                       - pd.Timedelta(days=29)).sum()) / 30.0, 3),
         "correlation": round(corr, 3), "share_real_ge_bad": round(share, 3),
         "feature_importance": importances,
         "days": days, "days_tested": len(days), "days_skipped": skipped,
