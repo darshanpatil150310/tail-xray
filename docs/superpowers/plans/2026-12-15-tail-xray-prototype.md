@@ -75,6 +75,8 @@ README.md               run instructions; docs/SUBMISSION.md = 2-page README
 - [ ] **Whitelist test:** run `scripts/probe.py --auth` (Task 9 provides it; until then use a 10-line signed `GET /v2/positions/margined` call) from the laptop. Expected: HTTP 200. Then record whether the key's settings force an IP whitelist.
 - [ ] Decide hosting. If there's no forced whitelist, use Render. If there is one: Render for the app, plus the trading calls proxied through a machine with a whitelisted IP, or run the app on a laptop behind a Cloudflare tunnel. Record the decision in `CLAUDE.md`.
 
+> **Update (Task 1 done, 15 Dec):** `/v2/live_analytics` returns 404, so `live_analytics()` was dropped. `strategy_trades(id) -> dict` returns `{"meta": card stats, "result": trades}`, and `list_strategies()` carries subscribers and AUM in `stats`. Task 2's `parse_meta` takes `(strategies, trades_docs: dict[int, dict])`, and Task 10 uses these instead of live_analytics.
+
 ### Task 1: Public client with cache, and recorded fixtures
 
 **Files:** Create `xray/config.py`, `xray/delta_public.py`, `scripts/probe.py`, `tests/test_delta_public.py`, `tests/fixtures/*.json`

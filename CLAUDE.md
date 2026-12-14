@@ -139,7 +139,9 @@ Working demo 25 · Value for Delta 25 · Quality of the AI 15 · Trader experien
 - Never commit API keys. Keep them in `.env`, which is git-ignored.
 
 ### Verified on 15 Dec 2026 (public, no key)
-- `GET https://cdn.india.deltaex.org/v2/strategies` returns 15 strategies.
+- `GET https://cdn.india.deltaex.org/v2/strategies` returns 15 strategies with `stats` (subscribers, aum, pnl), `specs` and the open `positions`. The options strategies are IDs **9** (Scalper), **16** (BTC Strangles), **17** (Profit Engine), **18** (ETH Strangles) and **27** (ETH Night Premium Pro).
+- `GET …/v2/strategies/trades?strategy_id=N` returns `meta` (the card stats: roi, max_drawdown, no_of_trades, sharpe_ratio, win_rate; P&L is on $1,000 of capital) and `result` (trades with `fills`: product_symbol, side, size, price, mark_price, created_at, leg_key). On 15 Dec the Scalper showed roi 34.34%, drawdown 36.98% and 204 trades. Trade 27 has roi **−44.42**, and its put `P-BTC-71400-050226` was bought back at 2026-02-05 11:23 UTC.
+- `/v2/live_analytics`, as listed in the deck's Appendix B, returns **404**. Use the trades `meta` instead.
 - `GET https://api.india.delta.exchange/v2/history/candles?resolution=1m&symbol=MARK:P-BTC-71400-050226&start=…&end=…` returns expired-option 1-minute marks (164 candles around 5 Feb 2026). The replay data source works.
 
 ### This laptop (borrowed)
