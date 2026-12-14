@@ -1,3 +1,4 @@
+import httpx
 """Tail X-ray web app: FastAPI backend + static frontend.
 
 Run: uvicorn app.main:app --reload
@@ -276,6 +277,15 @@ def _sweep_demo_orders() -> None:
                   "action": f"testnet order {oid} cancelled"})
     except Exception:
         pass  # no key configured, or Delta unreachable: nothing to sweep
+
+
+@app.get("/api/egress-ip")
+def egress_ip():
+    """The public IP this server uses for outbound calls, i.e. the address Delta's key whitelist must allow."""
+    try:
+        return {"ip": httpx.get("https://api.ipify.org", timeout=10).text.strip()}
+    except Exception as e:
+        raise HTTPException(502, f"Could not look up the outbound IP: {e}")
 
 
 @app.get("/api/actions")
