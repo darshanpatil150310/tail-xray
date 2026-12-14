@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import pickle
-import threading
 import time
 from collections import deque
 from datetime import datetime, timezone
@@ -246,16 +245,15 @@ def copy(req: CopyRequest):
     if not 0 < fraction <= 1:
         raise HTTPException(422, "fraction must be between 0 and 1")
     results, error = [], None
+    _sweep_demo_orders()
     try:
         client = delta_trading.TestnetClient.from_env()
         chain = delta_trading.option_chain(s["meta"]["underlying"], base=client.base)
         orders = delta_trading.resized_copy_orders(s["template"], d.amount, fraction, chain)
         for o in orders:
             placed = client.place_limit(o["symbol"], "sell", o["size"], o["limit_price"], post_only=True,
-                                        client_order_id=f"xray-{req.strategy_id}-{int(time.time())}-{o['symbol'][0]}")
+                                        client_order_id=f"{'xkeep' if req.keep else 'xray'}-{req.strategy_id}-{int(time.time())}-{o['symbol'][0]}")
             results.append({**o, "order_id": placed.get("id"), "state": placed.get("state"), "venue": "Delta testnet"})
-            if not req.keep and placed.get("id"):
-                threading.Timer(60, _safe_cancel, args=(client, placed["id"], placed.get("product_id"))).start()
     except delta_trading.DeltaError as e:
         error = str(e)
     except Exception as e:  # network etc.: show it, never pretend
@@ -268,17 +266,21 @@ def copy(req: CopyRequest):
     return {"decision": d.__dict__, "fraction": fraction, "orders": results, "error": error, "action": act}
 
 
-def _safe_cancel(client, order_id, product_id):
+def _sweep_demo_orders() -> None:
+    """Cancel our testnet demo orders older than 60 s. Runs on every guard action and log refresh, because a
+    serverless host (Vercel) freezes the app between requests, so a background timer would never fire."""
     try:
-        client.cancel(order_id, product_id)
-        _log({"strategy": "-", "detected": "-", "decision": "-", "why": "demo orders are cancelled after 60 s",
-              "action": f"testnet order {order_id} cancelled"})
+        client = delta_trading.TestnetClient.from_env()
+        for oid in client.sweep_demo_orders(max_age_s=60):
+            _log({"strategy": "-", "detected": "-", "decision": "-", "why": "demo orders are cancelled after 60 s",
+                  "action": f"testnet order {oid} cancelled"})
     except Exception:
-        pass
+        pass  # no key configured, or Delta unreachable: nothing to sweep
 
 
 @app.get("/api/actions")
 def actions():
+    _sweep_demo_orders()
     return list(ACTIONS)
 
 

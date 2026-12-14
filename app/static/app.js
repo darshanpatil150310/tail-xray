@@ -224,4 +224,4 @@ $("#vSize").oninput = (e) => ($("#vSizeOut").textContent = e.target.value + "%")
 $("#vSize").onchange = (e) => { S.size = e.target.value / 100; replay(); };
 $("#vPlay").onclick = () => replay(true);
 $("#vCopy").onclick = () => copy(S.sel);
-loadMarket(); loadPlates(); loadActions(); setInterval(loadMarket, 30000);
+loadMarket(); loadPlates(); loadActions(); setInterval(loadMarket, 30000); setInterval(loadActions, 30000);

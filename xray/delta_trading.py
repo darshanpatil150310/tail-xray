@@ -77,6 +77,21 @@ class TestnetClient:
     def cancel(self, order_id: int, product_id: int):
         return self.request("DELETE", "/v2/orders", body={"id": int(order_id), "product_id": int(product_id)})
 
+    def open_orders(self) -> list[dict]:
+        return self.request("GET", "/v2/orders", params={"states": "open"}) or []
+
+    def sweep_demo_orders(self, max_age_s: int = 60, now: float | None = None) -> list[int]:
+        """Cancel this app's demo orders (client_order_id 'xray-<sid>-<unix ts>-..') older than max_age_s.
+        Serverless hosts freeze the process after each response, so a timer cannot do this reliably."""
+        now = time.time() if now is None else now
+        cancelled = []
+        for o in self.open_orders():
+            parts = (o.get("client_order_id") or "").split("-")
+            if len(parts) >= 3 and parts[0] == "xray" and parts[2].isdigit() and now - int(parts[2]) > max_age_s:
+                self.cancel(o["id"], o["product_id"])
+                cancelled.append(o["id"])
+        return cancelled
+
     def positions(self):
         return self.request("GET", "/v2/positions/margined")
 

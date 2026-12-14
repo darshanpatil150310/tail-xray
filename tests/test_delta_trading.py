@@ -72,3 +72,20 @@ def test_resized_orders_minimum_one_contract():
     t = {"put_dist_pct": -0.4, "call_dist_pct": 0.4, "size_mult": 12.5}
     out = resized_copy_orders(t, 1, 0.05, _chain(), datetime(2026, 12, 15, 20, tzinfo=timezone.utc))
     assert out[0]["size"] == 1
+
+
+@respx.mock
+def test_sweep_cancels_only_our_old_demo_orders():
+    now = 1_800_000_000
+    open_orders = [
+        {"id": 1, "product_id": 11, "client_order_id": f"xray-9-{now - 120}-P"},   # ours, old -> cancel
+        {"id": 2, "product_id": 12, "client_order_id": f"xray-9-{now - 10}-C"},    # ours, fresh -> keep
+        {"id": 3, "product_id": 13, "client_order_id": "manual-order"},           # not ours -> keep
+        {"id": 4, "product_id": 14, "client_order_id": None},
+    ]
+    respx.get(f"{BASE}/v2/orders").mock(return_value=httpx.Response(200, json={"result": open_orders}))
+    cancel = respx.delete(f"{BASE}/v2/orders").mock(return_value=httpx.Response(200, json={"result": {}}))
+    c = TestnetClient("k", "s", base=BASE)
+    assert c.sweep_demo_orders(max_age_s=60, now=now) == [1]
+    assert cancel.call_count == 1
+    assert json.loads(cancel.calls[0].request.content) == {"id": 1, "product_id": 11}
