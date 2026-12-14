@@ -11,10 +11,10 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.01em}
 
 /* bar: the instrument */
 .bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:28px;padding:10px 32px;background:rgba(228,236,240,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--box-2)}
-.mark{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:800;font-size:19px;font-variation-settings:"wdth" 112}
+.mark{display:flex;align-items:center;gap:8px;white-space:nowrap;flex:none;color:var(--ink);text-decoration:none;font-weight:800;font-size:19px;font-variation-settings:"wdth" 112}
 .mark-x{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--film);color:var(--breach);font-size:14px}
 .instrument{display:flex;align-items:center;gap:12px;margin-left:auto;background:var(--film);color:var(--bone);padding:8px 16px;border-radius:6px}
-.instrument label{font-size:13px;color:var(--bone-dim)}
+.instrument label{font-size:13px;color:var(--bone-dim);white-space:nowrap}
 .instrument output{font-weight:900;font-size:24px;min-width:62px;font-variation-settings:"wdth" 118;color:var(--bone)}
 .instrument input[type=range]{width:170px;accent-color:var(--caliper)}
 .amt{display:flex;align-items:center;gap:4px;border-left:1px solid var(--film-2);padding-left:14px}
@@ -36,7 +36,7 @@ main{max-width:1320px;margin:0 auto;padding:0 32px 48px}
 .plate:hover{border-color:var(--film-2)}
 .plate[aria-pressed=true]{border-color:var(--caliper)}
 .plate h2{font-size:15px;line-height:1.2;font-weight:700;min-height:36px}
-.plate .card{display:flex;gap:14px;font-size:12px;color:var(--bone-dim)}
+.plate .card{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--bone-dim);line-height:1.3}
 .plate .card b{display:block;color:var(--bone);font-size:14px;font-weight:600}
 .plate svg{display:block;width:100%;height:auto;margin:2px 0}
 .plate .worst{font-weight:900;font-size:38px;line-height:1;font-variation-settings:"wdth" 120;letter-spacing:-.02em}
@@ -108,6 +108,7 @@ dialog::backdrop{background:rgba(24,38,47,.6)}
 
 footer{max-width:1320px;margin:0 auto;padding:22px 32px 36px;color:var(--ink-2);font-size:12.5px}
 
+@media (max-width:1180px){.bar{flex-wrap:wrap;row-gap:8px}.instrument{margin-left:0}.market{text-align:left;min-width:0}}
 @media (max-width:1100px){.plates{grid-template-columns:repeat(3,minmax(0,1fr))}.viewer{grid-template-columns:1fr}.reading{grid-template-columns:1fr}}
 @media (max-width:640px){.bar{flex-wrap:wrap;padding:10px 16px}.instrument{width:100%;flex-wrap:wrap}.market{text-align:left}main{padding:0 16px 40px}.plates{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
