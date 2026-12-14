@@ -1,2 +1,55 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Tail X-ray</title></head><body>placeholder</body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tail X-ray · every strategy has a worst day</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">✕</span><div><b>Tail X-ray</b><small>Working prototype on Delta Exchange's APIs · Team TechMasters</small></div></div>
+  <div class="market" id="market">BTC … · ETH …</div>
+  <div class="controls">
+    <label>My loss limit per day
+      <input type="range" id="limit" min="1" max="100" value="20">
+      <output id="limitOut">20%</output>
+    </label>
+    <label>Amount to copy $<input type="number" id="amount" value="500" min="1" step="50"></label>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <p class="eyebrow">Algo Marketplace · the live options strategies, with X-ray</p>
+    <h1>Every strategy has a worst day. Here's each one's.</h1>
+    <p class="lede">Card numbers are Delta's live record. The X-ray line is ours: today's typical position, learned from each strategy's own trades, replayed through every BTC/ETH crash day since 2024 on Delta's 1-minute option prices, closed the way the model says it usually closes, and in the bad case, late or not at all.</p>
+    <p class="status" id="status"></p>
+  </section>
+
+  <section class="cards" id="cards"></section>
+
+  <section class="panel value" id="value"></section>
+
+  <section class="panel detail hidden" id="detail">
+    <div class="detail-head">
+      <div><p class="eyebrow" id="dEyebrow"></p><h2 id="dName"></h2></div>
+      <nav class="tabs" id="tabs">
+        <button data-tab="learn">1 Learn</button><button data-tab="check">2 Check</button>
+        <button data-tab="crash">3 Crash</button><button data-tab="replay">4 Replay</button>
+      </nav>
+    </div>
+    <div id="tabBody"></div>
+  </section>
+
+  <section class="panel activity">
+    <h3>What the system did</h3>
+    <ol id="actions"><li class="muted">Nothing yet. Try copying a strategy.</li></ol>
+  </section>
+</main>
+
+<dialog id="guard"><div id="guardBody"></div></dialog>
+<footer>Built on Delta Exchange public data and the Delta testnet API. Replays are estimates, not forecasts. The guard never closes positions; it pauses new copies and asks.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
