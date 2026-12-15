@@ -36,8 +36,8 @@ main{max-width:1320px;margin:0 auto;padding:0 32px 48px}
 .plate:hover{border-color:var(--film-2)}
 .plate[aria-pressed=true]{border-color:var(--caliper)}
 .plate h2{font-size:15px;line-height:1.2;font-weight:700;min-height:36px}
-.plate .card{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--bone-dim);line-height:1.3}
-.plate .card b{display:block;color:var(--bone);font-size:14px;font-weight:600}
+.plate .card{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 16px;margin:0;line-height:1.25}
+.plate .card dt{font-size:11.5px;color:var(--bone-dim)}.plate .card dd{margin:0;color:var(--bone);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 .plate svg{display:block;width:100%;height:auto;margin:2px 0}
 .plate .worst{font-weight:900;font-size:38px;line-height:1;font-variation-settings:"wdth" 120;letter-spacing:-.02em}
 .plate.breach .worst{color:#ff6a52}.plate.fits .worst{color:#7fd6b3}.plate.unscored .worst{color:var(--bone-dim);font-size:20px}
@@ -67,8 +67,8 @@ main{max-width:1320px;margin:0 auto;padding:0 32px 48px}
 .reading h3{font-size:16px;margin-bottom:10px}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0}
 .facts dt{font-size:12.5px;color:var(--ink-2)}.facts dd{margin:0;font-weight:800;font-size:20px;font-variation-settings:"wdth" 110}
-.why{margin-top:12px;font-size:12.5px;color:var(--ink-2)}
-.why div{display:flex;align-items:center;gap:8px;margin:3px 0}.why i{display:block;height:7px;background:var(--caliper);border-radius:2px}
+.why{margin-top:14px;padding-top:12px;border-top:1px solid var(--box-2);font-size:12.5px;color:var(--ink-2)}.why p{margin:0 0 8px}
+.why .fi{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:8px;margin:4px 0}.why .fi i{display:block;height:7px;background:var(--caliper);border-radius:2px}
 .check{font-size:14px}.check p{margin:0 0 10px}.check .num{font-weight:800;font-variation-settings:"wdth" 110}
 .days{max-height:300px;overflow:auto;font-size:13.5px}
 .days button{display:grid;grid-template-columns:1fr auto auto;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--box-2);padding:6px 2px;font:inherit;cursor:pointer;color:var(--ink)}

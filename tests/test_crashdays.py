@@ -33,3 +33,15 @@ def test_real_btc_5_aug_2024():
     days = {d.date: d for d in find_crash_days(df, "BTC")}
     assert date(2024, 8, 5) in days
     assert days[date(2024, 8, 5)].move_pct >= 0.15
+
+
+def test_replay_days_dedupes_overnight_expiries():
+    from datetime import date
+    from xray.crashdays import CrashDay, replay_days
+    cds = [CrashDay("ETH", date(2025, 2, 2), 0.2628), CrashDay("ETH", date(2025, 2, 3), 0.1189)]
+    # same-day strategy: each crash day once
+    assert [(d.isoformat(), c.date.isoformat()) for d, c in replay_days(cds, overnight=False)] == \
+        [("2025-02-02", "2025-02-02"), ("2025-02-03", "2025-02-03")]
+    # overnight: 2 Feb, 3 Feb (its own crash wins over "morning after 2 Feb"), 4 Feb; no date twice
+    got = [(d.isoformat(), c.date.isoformat()) for d, c in replay_days(cds, overnight=True)]
+    assert got == [("2025-02-02", "2025-02-02"), ("2025-02-03", "2025-02-03"), ("2025-02-04", "2025-02-03")]

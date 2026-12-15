@@ -19,7 +19,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from xray import config, delta_public  # noqa: E402
-from xray.crashdays import load_crash_days  # noqa: E402
+from xray.crashdays import replay_days, load_crash_days  # noqa: E402
 from xray.exit_model import features_from_path, train  # noqa: E402
 from xray.profile import template_from_trades  # noqa: E402
 from xray.replay import NoData, replay_path  # noqa: E402
@@ -84,27 +84,25 @@ def build_strategy(meta, trades, crash_days) -> dict:
     template = template_from_trades(trades)
     days, skipped = [], 0
     PATHS.mkdir(parents=True, exist_ok=True)
-    for cd in crash_days:
-        expiries = [cd.date] + ([cd.date + timedelta(days=1)] if template.entry_day_offset < 0 else [])
-        for exp_day in expiries:
-            try:
-                p = replay_path(template, exp_day)
-            except NoData:
-                skipped += 1
-                continue
-            f = features_from_path(p)
-            s = score_path(model, f, p.pnl_worst_pct)
-            p[["time", "spot", "pnl_pct", "pnl_worst_pct", "put_mark", "call_mark"]].round(4).to_csv(
-                PATHS / f"{sid}_{exp_day.isoformat()}.csv", index=False)
-            days.append({
-                "date": exp_day.isoformat(), "crash_date": cd.date.isoformat(), "move_pct": round(cd.move_pct * 100, 2),
-                "likely_pct": round(s.likely_pct, 2), "bad_pct": round(s.bad_pct, 2),
-                "likely_exit": iso(p.time.iloc[s.likely_idx]), "bad_exit": iso(p.time.iloc[s.bad_idx]),
-                "entry": iso(p.attrs["entry"]), "expiry": iso(p.attrs["expiry"]),
-                "put_symbol": p.attrs["put_symbol"], "call_symbol": p.attrs["call_symbol"],
-                "spot0": round(p.attrs["spot0"], 2), "premium_pct": round(p.attrs["premium_pct"], 3),
-                "min_pnl_pct": round(float(p.pnl_pct.min()), 2),
-            })
+    for exp_day, cd in replay_days(crash_days, overnight=template.entry_day_offset < 0):
+        try:
+            p = replay_path(template, exp_day)
+        except NoData:
+            skipped += 1
+            continue
+        f = features_from_path(p)
+        s = score_path(model, f, p.pnl_worst_pct)
+        p[["time", "spot", "pnl_pct", "pnl_worst_pct", "put_mark", "call_mark"]].round(4).to_csv(
+            PATHS / f"{sid}_{exp_day.isoformat()}.csv", index=False)
+        days.append({
+            "date": exp_day.isoformat(), "crash_date": cd.date.isoformat(), "move_pct": round(cd.move_pct * 100, 2),
+            "likely_pct": round(s.likely_pct, 2), "bad_pct": round(s.bad_pct, 2),
+            "likely_exit": iso(p.time.iloc[s.likely_idx]), "bad_exit": iso(p.time.iloc[s.bad_idx]),
+            "entry": iso(p.attrs["entry"]), "expiry": iso(p.attrs["expiry"]),
+            "put_symbol": p.attrs["put_symbol"], "call_symbol": p.attrs["call_symbol"],
+            "spot0": round(p.attrs["spot0"], 2), "premium_pct": round(p.attrs["premium_pct"], 3),
+            "min_pnl_pct": round(float(p.pnl_pct.min()), 2),
+        })
     worst = min(days, key=lambda d: d["bad_pct"]) if days else None
     worst_real_day = summary.sort_values("real_pnl_pct").day.iloc[0]
     return {

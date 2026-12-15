@@ -45,11 +45,11 @@ function drawPlates() {
   $("#plates").innerHTML = S.cards.map((c) => {
     const cls = { red: "breach", green: "fits", grey: "unscored" }[c.status];
     const verdict = c.status === "grey" ? "Too few trades to score yet."
-      : c.status === "red" ? `Breaks your <b>${S.limit}%</b> limit on <b>${c.days_over_limit} of ${c.days_tested}</b> crash days. Worst: ${day(c.worst_date)}.`
-      : `Fits your <b>${S.limit}%</b> limit on every one of <b>${c.days_tested}</b> crash days. Worst: ${day(c.worst_date)}.`;
+      : c.status === "red" ? `Breaks your <b>${S.limit}%</b> limit on <b>${c.days_over_limit} of ${c.days_tested}</b> replayed crash days. Worst on ${day(c.worst_date)}.`
+      : `Stays inside your <b>${S.limit}%</b> limit on all <b>${c.days_tested}</b> replayed crash days. Worst on ${day(c.worst_date)}.`;
     return `<button class="plate ${cls}" data-id="${c.id}" aria-pressed="${S.sel === c.id}">
       <h2>${esc(c.name)}</h2>
-      <div class="card"><span><b>${pc(c.card_return_pct, 2)}</b>card return</span><span><b>${c.card_drawdown_pct.toFixed(2)}%</b>card drawdown</span><span><b>${c.leverage}x</b>leverage</span></div>
+      <dl class="card"><div><dt>Card return</dt><dd>${pc(c.card_return_pct, 1)}</dd></div><div><dt>Card drawdown</dt><dd>${c.card_drawdown_pct.toFixed(1)}%</dd></div><div><dt>Leverage</dt><dd>${c.leverage}x</dd></div></dl>
       ${trace(S.traces[c.id], c.status)}
       <div class="worst">${c.status === "grey" ? "Not scored" : pc(c.worst_bad_pct, 0)}</div>
       <p class="verdict">${verdict}</p></button>`;
@@ -97,8 +97,8 @@ function learn() {
       <div><dt>Size per leg today</dt><dd>${t.size_mult.toFixed(1)}× capital</dd></div>
       <div><dt>Closes before expiry</dt><dd>${Math.round(d.early_exit_share * 100)}% of trades</dd></div>
     </dl>
-    <p class="why">Learned from ${d.n_trades_learned} real trades (${d.n_training_rows.toLocaleString()} trade-minutes, ${d.n_exits} exits). What the exit model weighs most:
-    ${fi.slice(0, 4).map(([k, v]) => `<div><span style="width:120px">${names[k] || k}</span><i style="width:${(140 * v) / max}px"></i></div>`).join("")}</p>`;
+    <div class="why"><p>Learned from ${d.n_trades_learned} real trades (${d.n_training_rows.toLocaleString()} trade-minutes, ${d.n_exits} exits). What its exit model weighs most:</p>
+    ${fi.slice(0, 4).map(([k, v]) => `<div class="fi"><span>${names[k] || k}</span><i style="width:${Math.max(4, Math.round((100 * v) / max))}%"></i></div>`).join("")}</div>`;
 }
 
 async function check() {
@@ -110,14 +110,16 @@ async function check() {
     $("#vCheck").innerHTML = `<div class="check">
       <p>Replayed on its own trades, X-ray tracks the real P&L with a correlation of <span class="num">${d.correlation}</span>. The real result was no worse than X-ray's bad case in <span class="num">${Math.round(d.share_real_ge_bad * 100)}%</span> of them.</p>
       <p>Its worst real trade, <span class="num">${pc(c.real_pct, 2)}</span> on ${day(c.day)}, with that day hidden from the model: likely <span class="num">${pc(c.likely_pct)}</span>, bad case <span class="num">${pc(c.bad_pct)}</span>, a <span class="num">${c.gap_bad_pts}</span> point gap.</p>
-      ${o && o.day ? `<p>Trained only on days before ${day(o.cutoff)}, then tested on ${day(o.day)}: real <span class="num">${pc(o.real_pct, 2)}</span>, bad case <span class="num">${pc(o.bad_pct)}</span>, gap <span class="num">${o.gap_bad_pts}</span> points.</p>` : ""}</div>`;
+      ${!o || !o.day ? "" : o.day === c.day
+        ? `<p>That trade came after ${day(o.cutoff)}, when the decks were written, so it is also a true out-of-sample test: the model never saw anything from that week.</p>`
+        : `<p>Trained only on days before ${day(o.cutoff)}, then tested on ${day(o.day)}: real <span class="num">${pc(o.real_pct, 2)}</span>, bad case <span class="num">${pc(o.bad_pct)}</span>, gap <span class="num">${o.gap_bad_pts}</span> points.</p>`}</div>`;
   } catch (e) { $("#vCheck").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 
 function days() {
   const list = [...S.detail.days].sort((a, b) => a.bad_pct - b.bad_pct);
   $("#vDays").innerHTML = list.map((d) => `<button data-date="${d.date}" aria-current="${d.date === (S.day || S.detail.worst.date)}">
-    <span>${day(d.date)} <span class="m">${d.move_pct}% move</span></span>
+    <span>${day(d.date)} <span class="m">${d.crash_date === d.date ? `${d.move_pct}% move` : `after the ${day(d.crash_date).slice(0, -5)} crash`}</span></span>
     <span class="m">likely ${pc(d.likely_pct, 0)}</span><span class="b ${d.bad_pct < -S.limit ? "over" : "in"}">${pc(d.bad_pct, 0)}</span></button>`).join("");
   document.querySelectorAll("#vDays button").forEach((b) => (b.onclick = () => { S.day = b.dataset.date; $("#vDay").value = S.day; replay(); days(); }));
 }

@@ -5,10 +5,10 @@ Built 2026-12-14T21:31:16+00:00 from Delta public data. Today's typical position
 | Strategy | Lev | Card return | Card DD | Worst replayed (bad) | Likely | Date | Days tested | Trades | Corr | Real >= bad |
 |---|---|---|---|---|---|---|---|---|---|---|
 | BTC Intraday Option Scalper | 25x | +34.34% | 36.98% | -50.34% | -1.27% | 2026-12-05 | 30 (+0 no data) | 204 | 0.892 | 100% |
-| BTC Consistent Strangles | 15x | +29.58% | 5.64% | -86.38% | -5.62% | 2026-12-05 | 57 (+3 no data) | 66 | 0.756 | 100% |
+| BTC Consistent Strangles | 15x | +29.58% | 5.64% | -86.38% | -5.62% | 2026-12-05 | 50 (+3 no data) | 66 | 0.756 | 100% |
 | BTC Profit Engine | 25x | -4.61% | 12.72% | -58.41% | -0.49% | 2026-12-03 | 30 (+0 no data) | 119 | 0.375 | 100% |
-| ETH Consistent Strangles | 10x | -4.14% | 26.58% | -100.0% | -61.94% | 2025-02-03 | 175 (+5 no data) | 49 | 0.995 | 100% |
-| ETH Night Premium Pro | 25x | +4.81% | 13.93% | -100.0% | -100.0% | 2024-05-21 | 175 (+5 no data) | 30 | 0.835 | 93% |
+| ETH Consistent Strangles | 10x | -4.14% | 26.58% | -100.0% | -61.94% | 2025-02-03 | 155 (+5 no data) | 49 | 0.995 | 100% |
+| ETH Night Premium Pro | 25x | +4.81% | 13.93% | -100.0% | -100.0% | 2024-05-21 | 155 (+5 no data) | 30 | 0.835 | 93% |
 
 ## Hidden-day check: worst real trade, model trained without that day
 
