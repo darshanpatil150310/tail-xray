@@ -39,9 +39,13 @@ def explain(name: str, day: dict, path: pd.DataFrame, limit_pct: float) -> list[
         crossings.append((int(below.time.iloc[0]), f"{und} fell through the {put_k:,.0f} put strike"))
     if len(above):
         crossings.append((int(above.time.iloc[0]), f"{und} rose through the {call_k:,.0f} call strike"))
+    crossings.sort()
     if crossings:
-        t, what = min(crossings)
+        t, what = crossings[0]
         out.append(f"At {_ist(t)} {what}; from here every move against it costs more than the premium earned.")
+    if len(crossings) > 1:
+        t, what = crossings[1]
+        out.append(f"At {_ist(t)} it swung the other way: {what}.")
     breach = path[path.pnl_pct <= -limit_pct]
     if len(breach):
         r = breach.iloc[0]

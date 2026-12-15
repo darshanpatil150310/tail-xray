@@ -34,3 +34,9 @@ def test_story_when_limit_never_breached():
     p = _path([0, -1, -2, -3], [71600] * 4, [240] * 4)
     s = " ".join(explain("X", DAY | {"likely_pct": -2.0, "bad_pct": -3.0}, p, limit_pct=20))
     assert "stays inside your 20% limit" in s
+
+
+def test_story_mentions_both_crossings_in_order():
+    p = _path([0, -1, -3, -30], [71600, 71900, 71600, 71000], [240, 150, 240, 900])
+    s = " ".join(explain("X", DAY, p, limit_pct=20))
+    assert s.index("rose through the 71,800 call strike") < s.index("swung the other way: BTC fell through the 71,400 put strike")
