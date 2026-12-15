@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Tail X-ray: Round 2 submission</title><style>
+@page { size: A4; margin: 12mm 13mm; }
+body { font: 9pt/1.38 Arial, Helvetica, sans-serif; color: #14212a; margin: 0; }
+h1 { font-size: 16pt; margin: 0 0 4px; }
+h2 { font-size: 11pt; margin: 10px 0 3px; color: #18262f; }
+p { margin: 0 0 5px; }
+ol, ul { margin: 2px 0 5px; padding-left: 17px; }
+li { margin: 0 0 3px; }
+table { width: 100%; border-collapse: collapse; margin: 3px 0 5px; font-size: 8.3pt; }
+th, td { text-align: left; padding: 3px 5px; border-bottom: 1px solid #c9d5db; vertical-align: top; }
+th { background: #18262f; color: #ecede6; }
+pre { background: #eef3f5; padding: 5px 8px; border-radius: 3px; font-size: 8pt; margin: 3px 0; white-space: pre-wrap; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 8.3pt; }
+a { color: #14212a; }
+</style></head><body><h1>Tail X-ray: crash-test a strategy before you copy it</h1>
+<p><strong>Team TechMasters</strong> (TM-6106BB56F7E): Ojas, Darshan, Devansh, Siddhant. Delta Exchange × Techfest IIT Bombay, Algo Trading Innovation Challenge, Round 2.
+<strong>Live app:</strong> https://tail-xray.vercel.app  <strong>Code:</strong> https://github.com/darshanpatil150310/tail-xray  <strong>AlgoHub features:</strong> Algo Marketplace, using Trade Data.</p>
+<h2>The gap</h2>
+<p>An Algo Marketplace card shows a strategy's last seven days: return, drawdown, Sharpe. Copiers lose money on crash days, and a crash day is rarely in that window. On 5 Feb 2026 one copied trade of the <strong>BTC Intraday Option Scalper lost −44.42%</strong>. Its card today still shows <strong>+34.34%</strong>. The five live options strategies sell short-dated options at 10–25× leverage, and about <strong>$379k from 979 traders</strong> is copied into them (live figures, 15 Dec 2026). The card can't show the day that would break the copier.</p>
+<h2>What Tail X-ray does</h2>
+<ol>
+<li><strong>Learn.</strong> From each strategy's public trade log (468 closed trades across the five), it learns today's typical position (entry time, strikes and size of the last 20 trades) and the strategy's exit behaviour. A gradient-boosted tree model per strategy scores every minute of a trade on six inputs (P&amp;L, loss vs premium, minutes held, minutes to expiry, spot move, distance to the nearest strike) and outputs the chance it closes in that minute.</li>
+<li><strong>Crash.</strong> It replays that position through <strong>120 real crash days</strong> (30 BTC, 90 ETH: the high or low moved 8%+ from the open, 1 Jan 2024 to 14 Dec 2026), minute by minute on Delta's own 1-minute option mark prices, expired options included.</li>
+<li><strong>Show.</strong> One line on the card: the worst replayed day, as a <em>likely</em> case (it exits the way it usually does) and a <em>bad</em> case (the stop fills a minute late at that minute's worst price, or never fires). A plain-language replay explains each day: when it sold, which strike broke, when the trader's limit was crossed.</li>
+<li><strong>Guard.</strong> The trader sets one daily loss limit. If a strategy can break it, the copy is <strong>paused and no order is sent</strong>; the guard explains why and offers the largest size that stays inside the limit on every replayed day. If the trader accepts, the <strong>resized order is placed through Delta's order API</strong> (testnet: signed requests, post-only limit sells, cancelled after 60 s). It never closes positions; the trader decides.</li>
+</ol>
+<h2>The user journey (works end to end in the live app)</h2>
+<p>Riya has $500 and a 15% daily limit. All five plates turn red. She opens the Scalper: card +34.34%, X-ray <strong>−50.34% on 5 Dec 2026</strong>. She plays the day: it sells a 44,200 put and 44,600 call at 15:25 IST; BTC rises through the call, then at 16:00 swings back through the put, and at 16:01 her 15% limit is crossed. She clicks Copy: <strong>paused, no order sent</strong>, breached on 3 of 30 crash days. The guard offers <strong>$125 (25%)</strong>, which keeps that day at −12.6%. She accepts and the resized strangle goes to Delta's order API; the guard log records what was detected, the decision, why, and the action. Judges can change the limit, amount, strategy, crash day and copy size; every output is recomputed by the backend.</p>
+<h2>Does the AI work? Results computed by the app</h2>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Lev</th>
+<th>Card drawdown</th>
+<th>Worst replayed (bad / likely)</th>
+<th>Replay vs real P&amp;L corr.</th>
+<th>Worst real trade, day hidden: real vs bad case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BTC Intraday Option Scalper</td>
+<td>25×</td>
+<td>36.98%</td>
+<td>−50.34% / −1.27% (5 Dec 2026)</td>
+<td>0.89</td>
+<td>−44.42% vs −41.95% (2.5 pts)</td>
+</tr>
+<tr>
+<td>BTC Consistent Strangles</td>
+<td>15×</td>
+<td>5.64%</td>
+<td>−86.38% / −5.62% (5 Dec 2026)</td>
+<td>0.76</td>
+<td>−6.51% vs −19.85%</td>
+</tr>
+<tr>
+<td>BTC Profit Engine</td>
+<td>25×</td>
+<td>12.72%</td>
+<td>−58.41% / −0.49% (3 Dec 2026)</td>
+<td>0.38</td>
+<td>−2.77% vs −4.23%</td>
+</tr>
+<tr>
+<td>ETH Consistent Strangles</td>
+<td>10×</td>
+<td>26.58%</td>
+<td>−100% / −61.94% (3 Feb 2025)</td>
+<td>0.99</td>
+<td>−34.70% vs −43.45%</td>
+</tr>
+<tr>
+<td>ETH Night Premium Pro</td>
+<td>25×</td>
+<td>13.93%</td>
+<td>−100% / −100% (21 May 2024)</td>
+<td>0.83</td>
+<td>−8.01% vs −9.23%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Hidden-day test:</strong> with the Scalper's worst real day (5 Feb 2026) removed from training, the bad case was −41.95% against the real −44.42%: <strong>2.5 points</strong>, inside the ≤5 points promised in Round 1.</li>
+<li><strong>True out-of-sample:</strong> trained only on days before 28 Nov 2026, ETH Consistent Strangles' bad case for 5 Dec 2026 was −43.45%; the real trade lost −34.70%.</li>
+<li><strong>Weak spots, stated up front:</strong> Profit Engine's replays track its real trades loosely (corr. 0.38); the bad case is deliberately cautious and can sit far below the real loss (BTC Strangles out of sample: −58.84% vs −6.49% real).</li>
+</ul>
+<h2>The case for Delta (numbers from the app's <code>/api/value</code>, $500 copier, 15% limit)</h2>
+<ul>
+<li><strong>$378,920</strong> of copied capital sits in strategies whose worst replayed day breaks a 15% limit: 100% of the options capital scored.</li>
+<li><strong>5 of 5</strong> paused strategies stay copyable at a smaller size (15–25%), so the copier keeps trading instead of skipping the strategy or leaving after an 86% day.</li>
+<li><strong>$2.76/day</strong> in fees (0.03% of notional per fill, at each strategy's 30-day trade rate) is still earned from one $500 copier at the resized sizes, against $0 if they leave.</li>
+<li><strong>What we'd measure with Delta:</strong> copiers still active 30 days after a crash day with the guard on vs off; copied volume kept; creators earning a "crash-tested" line on their card. We don't claim a revenue total we haven't measured.</li>
+</ul>
+<h2>Could Delta ship it?</h2>
+<p>It uses only Delta's public endpoints (<code>/v2/strategies</code>, <code>/v2/strategies/trades</code>, <code>/v2/history/candles</code> with <code>MARK:</code> symbols, <code>/v2/tickers</code>) plus the authenticated order API. Each model is a small tree ensemble written in numpy, with no GPU and no heavy infrastructure. The crash library rebuilds nightly (about 15 min) and a strategy is re-scored when it opens a position. Today it runs as one FastAPI app with a plain JS/SVG frontend in Vercel's Mumbai region; 66 automated tests.</p>
+<h2>Honest limits and next steps</h2>
+<p>The learned model imitates the creator's exits; it is not their code. 1-minute marks only approximate slippage, and older option marks are sparse (missing minutes are carried forward; days with no marks are skipped and counted). Strategies with under 30 trades are marked "not enough data". Options strategies only. Delta's testnet accepts orders only from whitelisted IPs and Vercel's outbound IP changes per request, so the hosted app shows the decision and Delta's refusal; the live order runs from a whitelisted machine. <strong>Next:</strong> futures strategies with margin and liquidation, a crash generator harsher than history, and Telegram alerts for the guard.</p>
+<h2>Run it</h2>
+<pre><code>python -m venv .venv &amp;&amp; .venv\Scripts\activate
+pip install -r requirements-dev.txt
+copy .env.example .env                 # Delta testnet key: DELTA_API_KEY, DELTA_API_SECRET
+uvicorn app.main:app                   # http://127.0.0.1:8000
+python scripts/fetch_training.py       # optional: rebuild the crash library from live Delta data
+python scripts/build_library.py        #   (about 15 min, then restart the app)
+</code></pre></body></html>
