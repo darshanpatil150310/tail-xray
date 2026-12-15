@@ -59,9 +59,12 @@ Team TechMasters, ID TM-6106BB56F7E. Members: Ojas, Darshan, Devansh, Siddhant.
 
 Promised in Round 1 but missing from the Round 2 deck: the crash generator, margin/liquidation/fee rules, futures strategies, the explainer, and confidence levels. Judges may ask about these. Mention the generator and futures as next steps.
 
-### ⚠️ Build status (15 Dec 2026): starting from scratch
-The user says nothing is deployed and the code doesn't exist yet. **The Round 2 deck and guide quote results that have not been produced yet:** 456 trades, 105 crash days, 0.92 correlation, −41.3% bad case, 3.1 pts, and the table below. Treat every one as a **target until our code reproduces it**, then update the slides to match whatever the code actually outputs. Never present a number to the judges that the app didn't compute.
-Numbers that are inconsistent and need reconciling: Round 1 says 23 BTC crash days and "87 days" in total, while Round 2 says 22 BTC + 83 ETH = 105.
+### ✅ Build status (end of 15 Dec 2026): built, deployed, submission-ready
+- **Live:** https://tail-xray.vercel.app (Vercel, FastAPI preset, root `index.py`, region `bom1`; deploys on every push to `main`). **Repo (public):** github.com/darshanpatil150310/tail-xray. Commit as the GitHub no-reply address `369162342+darshanpatil150310@users.noreply.github.com` or Vercel blocks the deploy.
+- **Deliverables in `docs/`:** `TailXray-Round2-Final-Deck.pptx` (7 slides, built by `scripts/make_deck.py` from live data), `TailXray-Round2-Script-Guide.pdf` (from `script-guide.html`), `TailXray-Round2-Submission.pdf` (2 pages, from `SUBMISSION.md` via `scripts/render_submission.py` + headless Chrome), `RESULTS.md`.
+- **Real results (these replace the old deck numbers below):** 468 trades, 120 crash days (30 BTC, 90 ETH). Scalper worst replayed −50.34% bad / −1.27% likely (5 Dec 2026); hidden 5 Feb day: bad −41.95% vs real −44.42% (**2.5 pts**, meets ≤5). ETH Strangles out-of-sample (trained before 28 Nov): bad −43.45% vs real −34.70%. Weak: Profit Engine corr 0.375; BTC Strangles out-of-sample bad case 52 pts too cautious. Guard at 15%/$500: Scalper paused, offers $125 (25%). Value: $378,920 at risk, 5/5 kept by resize, $2.76/day fees per copier.
+- **Testnet key** is in Vercel env (`DELTA_API_KEY`, `DELTA_API_KEY_SECRET`; the app accepts either secret name). Delta accepts the key but refuses orders with `ip_not_whitelisted_for_api_key`: Vercel's outbound IP rotates (27 IPs in 40 calls), so **the hosted app cannot place orders**. ⚠️ **Open must-have: no testnet order has ever succeeded.** Fix: whitelist the presenting machine's IP on demo.delta.exchange (the user does it), user types key/secret into local `.env`, run `uvicorn app.main:app`, click through to "2 testnet orders placed". Repeat with the campus IP on 17–18 Dec.
+- Never type API keys/secrets or passwords for the user, even from a screenshot.
 
 ### Key numbers from the Round 2 deck: targets, not yet verified
 - −44.42%: BTC Intraday Option Scalper lost this in one trade on 5 Feb 2026, while its card shows +37.31% all-time.
