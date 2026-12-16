@@ -1,7 +1,8 @@
 // Tail X-ray frontend. Every number shown comes from the API (live Delta data + the replay library).
 const $ = (s) => document.querySelector(s);
-const S = { limit: 20, amount: 500, cards: [], traces: {}, sel: null, detail: null, day: null, size: 1 };
-const COLORS = { bone: "#ecede6", dim: "#9fb0b9", breach: "#ff6a52", fits: "#7fd6b3", caliper: "#c79a2b", grid: "#22343f" };
+const S = { limit: 20, amount: 500, cards: [], traces: {}, sel: null, detail: null, day: null, size: 1, log: [] };
+const COLORS = { bone: "#0a0a0a", dim: "#5f5f5f", breach: "#e10600", fits: "#0a7d45", caliper: "#0a0a0a", grid: "#e4e4e0" };
+const step = (n) => document.querySelectorAll("#journey li").forEach((li) => li.classList.toggle("on", +li.dataset.step <= n));
 const istTime = (t) => new Date(typeof t === "number" ? t * 1000 : t).toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
 const day = (iso) => new Date(iso.slice(0, 10) + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const pc = (v, d = 1) => (v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}%`);
@@ -51,10 +52,11 @@ function drawPlates() {
       <h2>${esc(c.name)}</h2>
       <dl class="card"><div><dt>Card return</dt><dd>${pc(c.card_return_pct, 1)}</dd></div><div><dt>Card drawdown</dt><dd>${c.card_drawdown_pct.toFixed(1)}%</dd></div><div><dt>Leverage</dt><dd>${c.leverage}x</dd></div></dl>
       ${trace(S.traces[c.id], c.status)}
+      <div class="xl">Worst replayed crash day</div>
       <div class="worst">${c.status === "grey" ? "Not scored" : pc(c.worst_bad_pct, 0)}</div>
       <p class="verdict">${verdict}</p></button>`;
   }).join("");
-  document.querySelectorAll(".plate").forEach((el) => (el.onclick = () => select(+el.dataset.id)));
+  document.querySelectorAll(".plate").forEach((el) => (el.onclick = () => { step(2); select(+el.dataset.id); }));
 }
 
 function trace(series, status) {
@@ -66,7 +68,7 @@ function trace(series, status) {
   return `<svg viewBox="0 0 220 70" aria-hidden="true">
     <line x1="0" x2="220" y1="${y(0)}" y2="${y(0)}" stroke="${COLORS.grid}"/>
     <line x1="0" x2="220" y1="${y(-S.limit)}" y2="${y(-S.limit)}" stroke="${COLORS.caliper}" stroke-dasharray="4 3"/>
-    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="5" opacity=".18"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="6" opacity=".22"/>
     <polyline points="${pts}" fill="none" stroke="${COLORS.bone}" stroke-width="1.6"/></svg>`;
 }
 
@@ -134,12 +136,13 @@ async function replay(animate = false) {
   const d = r.day, s = r.series, ts = (iso) => Math.round(new Date(iso).getTime() / 1000);
   $("#vStory").innerHTML = r.story.map((x) => `<li>${esc(x)}</li>`).join("");
   $("#vFoot").textContent = `${day(d.date)}: ${S.detail.meta.underlying} moved ${d.move_pct}% from the open. Position opened ${istTime(d.entry)} IST, options expire ${istTime(d.expiry)} IST. Copy size ${Math.round(r.size_frac * 100)}%. Prices: Delta 1-minute marks.`;
-  const marks = [{ t: ts(d.likely_exit), c: COLORS.caliper, l: `usual exit ${pc(d.likely_pct)}` }, { t: ts(d.bad_exit), c: COLORS.breach, l: `bad case ${pc(d.bad_pct)}` }];
-  if (r.breach_time) marks.push({ t: r.breach_time, c: COLORS.bone, l: "your limit breaks" });
+  const marks = [{ t: ts(d.likely_exit), c: COLORS.fits, l: `usual exit ${pc(d.likely_pct)}` }, { t: ts(d.bad_exit), c: COLORS.breach, l: `bad case ${pc(d.bad_pct)}` }];
+  if (r.breach_time) marks.push({ t: r.breach_time, c: COLORS.bone, l: `your limit breaks, ${istTime(r.breach_time)}` });
+  if (animate) step(3);
   const draw = (n) => {
     $("#vChart").innerHTML =
       chart(s.time, s.spot.slice(0, n), 170, [{ y: r.strikes.put, c: COLORS.breach, l: `put sold ${r.strikes.put.toLocaleString()}` }, { y: r.strikes.call, c: COLORS.caliper, l: `call sold ${r.strikes.call.toLocaleString()}` }], [], "spot") +
-      chart(s.time, s.pnl_pct.slice(0, n), 250, [{ y: -r.limit_pct, c: COLORS.caliper, l: `your limit −${r.limit_pct}%` }, { y: 0, c: COLORS.grid, l: "" }], marks, "P&L % of copy");
+      chart(s.time, s.pnl_pct.slice(0, n), 250, [{ y: -r.limit_pct, c: COLORS.breach, l: `your limit −${r.limit_pct}%` }, { y: 0, c: COLORS.grid, l: "" }], marks, "P&L % of copy");
   };
   if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return draw(s.time.length);
   let n = 2; const step = Math.max(1, Math.round(s.time.length / 140));
@@ -159,7 +162,7 @@ function chart(times, vals, H, hl, marks, label) {
   for (let i = 0; i <= 4; i++) { const t = t0 + ((t1 - t0) * i) / 4; g += `<text x="${xt(t)}" y="${H - 5}" text-anchor="middle">${istTime(t)}</text>`; }
   hl.forEach((h) => { if (h.y < lo || h.y > hi) return; g += `<line x1="${L}" x2="${W - R}" y1="${y(h.y)}" y2="${y(h.y)}" stroke="${h.c}" stroke-dasharray="6 4"/>${h.l ? `<text x="${W - R + 8}" y="${y(h.y) + 4}" style="fill:${h.c}">${h.l}</text>` : ""}`; });
   const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-  g += `<polyline points="${pts}" fill="none" stroke="${COLORS.breach}" stroke-width="7" opacity=".16"/><polyline points="${pts}" fill="none" stroke="${COLORS.bone}" stroke-width="1.8"/>`;
+  g += `<polyline points="${pts}" fill="none" stroke="${COLORS.bone}" stroke-width="2"/>`;
   marks.forEach((m, i) => { if (m.t < t0 || m.t > t1) return; g += `<line x1="${xt(m.t)}" x2="${xt(m.t)}" y1="${T + 8}" y2="${H - B}" stroke="${m.c}" stroke-dasharray="2 3"/><text x="${xt(m.t) + 5}" y="${T + 22 + i * 15}" style="fill:${m.c};font-weight:600">${m.l}</text>`; });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label} chart">${g}</svg>`;
 }
@@ -168,10 +171,13 @@ function chart(times, vals, H, hl, marks, label) {
 async function loadValue() {
   try {
     const v = await api(`/api/value?limit_pct=${S.limit}&amount=${S.amount}`);
-    $("#value").innerHTML = `<h3>What this means for Delta, at a ${v.limit_pct}% limit</h3>
-      <p><strong>${usd(v.capital_over_limit_usd)}</strong> of copied capital (${Math.round(v.share_over_limit * 100)}% of the scored total) sits in strategies whose worst replayed day breaks this limit. Today those traders find out on the crash day.</p>
-      <p><strong>${v.strategies_paused}</strong> of ${v.rows.length} strategies would be paused for this trader, and <strong>${v.strategies_kept_by_resize}</strong> of those stay copyable at a smaller size, so the trader keeps trading instead of skipping the strategy or leaving after a loss.</p>
-      <p>Those resized copies of ${usd(v.amount)} still earn Delta <strong>$${v.fee_per_day_kept_usd.toFixed(2)}</strong> a day in fees from this one trader.</p>
+    $("#value").innerHTML = `<h3>What this means for Delta, at a ${v.limit_pct}% limit and ${usd(v.amount)}</h3>
+      <div class="nums">
+        <div><strong>${usd(v.capital_over_limit_usd)}</strong><span>copied capital (${Math.round(v.share_over_limit * 100)}%) in strategies whose worst replayed day breaks this limit. Today those traders find out on the crash day.</span></div>
+        <div><strong>${v.strategies_paused} of ${v.rows.length}</strong><span>strategies the guard would pause for this trader.</span></div>
+        <div><strong>${v.strategies_kept_by_resize} of ${v.strategies_paused}</strong><span>stay copyable at a smaller size, so the trader keeps trading instead of leaving after a loss.</span></div>
+        <div><strong>$${v.fee_per_day_kept_usd.toFixed(2)}</strong><span>a day in fees Delta still earns from this one trader at the resized sizes, against $0 if they leave.</span></div>
+      </div>
       <p class="fine">Fees: 0.03% of notional per fill, open and close, both legs, at each strategy's trade rate over the last 30 days. Capital: Delta's live AUM per strategy.</p>`;
   } catch (e) { $("#value").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
@@ -185,9 +191,11 @@ async function copy(id, extra = {}) {
   try { r = await api("/api/copy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ strategy_id: id, amount: S.amount, limit_pct: S.limit, ...extra }) }); }
   catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p><div class="choices"><button class="quiet" data-close>Close</button></div>`; bindClose(); return; }
   const d = r.decision;
+  if (r.action) { S.log.unshift(r.action); renderLog(); }
+  step(d.action === "pause" && !extra.fraction && !extra.go_anyway ? 4 : 5);
   if (d.action === "pause" && !extra.fraction && !extra.go_anyway) {
     out.innerHTML = `<h3 id="gTitle">${esc(card.name)}</h3><span class="decision pause">Copy paused, no order sent</span>
-      <ul>${d.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${five(r.action, d)}
       <div class="choices">
         ${d.suggested_fraction > 0 ? `<button class="primary" id="gResize">Copy ${usd(d.suggested_amount)} instead</button>` : ""}
         <button class="quiet" id="gWatch">Watch the replay</button>
@@ -202,28 +210,56 @@ async function copy(id, extra = {}) {
       ? `<div class="orders"><b>Sent to Delta testnet</b>${r.orders.map((o) => `<div>Order ${o.order_id}: sell ${o.size} × ${o.symbol} at ${o.limit_price}, post-only, ${o.state}. Notional ${usd(o.notional_usd)}.</div>`).join("")}<div class="sub">Demo orders are cancelled after 60 seconds.</div></div>` : "";
     out.innerHTML = `<h3 id="gTitle">${esc(card.name)}</h3>
       <span class="decision ${r.error ? "pause" : d.action === "allow" ? "allow" : "done"}">${r.error ? "Order not placed" : extra.go_anyway ? "Copied at full size" : extra.fraction ? `Copied at ${Math.round(r.fraction * 100)}%` : "Fits your limit, copied"}</span>
-      <ul>${d.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${orders}${r.error ? `<p class="err">${esc(r.error)}</p>` : ""}
+      ${five(r.action, d)}${orders}${r.error ? `<p class="err">${esc(r.error)}</p>` : ""}
       <div class="choices"><button class="quiet" data-close>Close</button></div>`;
   }
   bindClose(); loadActions();
 }
 function bindClose() { document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => $("#guard").close())); }
 
+// The five things the guidelines ask the page to show, for one decision.
+function five(a, d) {
+  if (!a) return `<ul>${d.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  return `<dl class="five">
+    <dt>You did</dt><dd>${esc(a.trader)}</dd>
+    <dt>X-ray detected</dt><dd>${esc(a.detected)}</dd>
+    <dt>Decision</dt><dd><b>${esc(a.decision)}</b></dd>
+    <dt>Why</dt><dd><ul>${d.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></dd>
+    <dt>Action</dt><dd><b>${esc(a.action)}</b></dd></dl>`;
+}
+
+// The record merges this browser's own decisions with the server's log, because a serverless host can answer
+// the next request from a fresh instance that never saw the copy.
+function renderLog() {
+  const seen = new Set(), rows = S.log.filter((x) => { const k = `${x.at}|${x.strategy}|${x.action}`; if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 30);
+  S.log = rows;
+  if (!rows.length) return;
+  $("#actions").innerHTML = rows.map((x) => `<tr class="${x.action === "blocked" ? "blocked" : /placed/.test(x.action) ? "placed" : ""}">
+    <td class="t">${istTime(x.at)}</td><td>${esc(x.strategy)}</td><td>${esc(x.trader || "-")}</td><td>${esc(x.detected)}</td>
+    <td>${esc(x.decision)}</td><td>${esc(x.why)}</td><td class="a">${esc(x.action)}</td></tr>`).join("");
+}
+
 async function loadActions() {
   const a = await api("/api/actions").catch(() => []);
-  if (!a.length) return;
-  $("#actions").innerHTML = a.map((x) => `<li class="${x.action === "blocked" ? "blocked" : /placed/.test(x.action) ? "placed" : ""}">
-    <div class="when">${istTime(x.at)} IST, ${esc(x.strategy)}</div>
-    <div>Saw ${esc(x.detected)}. Decided: ${esc(x.decision)}. Action: <b>${esc(x.action)}</b>.</div></li>`).join("");
+  S.log = S.log.concat(a); renderLog();
+}
+
+async function loadAlerts() {
+  try {
+    const a = await api("/api/alerts");
+    $("#alertsChip").className = "chip" + (a.telegram ? " on" : "");
+    $("#alertsChip").innerHTML = a.telegram ? "Telegram alerts: <b>on</b>. Every decision is also sent to the trader's Telegram." : "Telegram alerts: <b>off</b> on this server.";
+  } catch {}
 }
 
 // ---------------------------------------------------------------- wiring
 const refresh = debounce(() => { loadPlates(); if (S.sel) { days(); replay(); } }, 180);
-$("#limit").oninput = (e) => { S.limit = +e.target.value; $("#limitOut").textContent = S.limit + "%"; drawPlates(); refresh(); };
+$("#limit").oninput = (e) => { step(1); S.limit = +e.target.value; $("#limitOut").textContent = S.limit + "%"; drawPlates(); refresh(); };
 $("#amount").onchange = (e) => { const v = +e.target.value; if (v > 0 && v <= 1e7) { S.amount = v; refresh(); } else e.target.value = S.amount; };
 $("#vDay").onchange = (e) => { S.day = e.target.value; replay(); days(); };
 $("#vSize").oninput = (e) => ($("#vSizeOut").textContent = e.target.value + "%");
 $("#vSize").onchange = (e) => { S.size = e.target.value / 100; replay(); };
 $("#vPlay").onclick = () => replay(true);
 $("#vCopy").onclick = () => copy(S.sel);
-loadMarket(); loadPlates(); loadActions(); setInterval(loadMarket, 30000); setInterval(loadActions, 30000);
+loadMarket(); loadPlates(); loadActions(); loadAlerts(); setInterval(loadMarket, 30000); setInterval(loadActions, 30000);
