@@ -21,7 +21,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from xray import config, delta_public, delta_trading
+from xray import config, delta_public, delta_trading, notify
 from xray.exit_model import features_from_path
 from xray.explain import explain
 from xray.guard import check, validate
@@ -222,8 +222,12 @@ class CopyRequest(BaseModel):
     keep: bool = False
 
 
-def _log(entry: dict) -> dict:
+def _log(entry: dict, alert: bool = False) -> dict:
+    """Record one guard decision: what the trader did, what was detected, the decision, why, and the action."""
+    entry.setdefault("trader", "-")
     entry["at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    if alert:
+        entry["alerted"] = notify.send(notify.format_alert(entry))
     ACTIONS.appendleft(entry)
     return entry
 
@@ -237,15 +241,20 @@ def copy(req: CopyRequest):
         raise HTTPException(422, str(e))
     name = s["meta"]["name"]
     if d.action == "not_scored":
-        return {"decision": d.__dict__, "action": _log({"strategy": name, "detected": "not enough data",
-                                                       "decision": "not scored", "why": d.reasons[0], "action": "none"})}
+        return {"decision": d.__dict__, "action": _log({
+            "strategy": name, "trader": f"tried to copy ${d.amount:,.0f} at a {d.limit_pct:.0f}% daily limit",
+            "detected": "not enough data", "decision": "not scored", "why": d.reasons[0], "action": "none"})}
     if d.action == "pause" and req.fraction is None and not req.go_anyway:
         return {"decision": d.__dict__, "orders": [], "action": _log({
-            "strategy": name, "detected": f"worst replayed day {d.worst_bad_pct:.1f}% vs limit {d.limit_pct:.0f}%",
-            "decision": "paused: copy blocked, no order sent", "why": d.reasons[0], "action": "blocked"})}
+            "strategy": name, "trader": f"tried to copy ${d.amount:,.0f} at a {d.limit_pct:.0f}% daily limit",
+            "detected": f"worst replayed day {d.worst_bad_pct:.1f}% vs limit {d.limit_pct:.0f}%",
+            "decision": "paused: copy blocked, no order sent", "why": d.reasons[0], "action": "blocked"}, alert=True)}
     fraction = 1.0 if (d.action == "allow" or req.go_anyway) and req.fraction is None else float(req.fraction or 0)
     if not 0 < fraction <= 1:
         raise HTTPException(422, "fraction must be between 0 and 1")
+    trader = (f"chose the full ${d.amount:,.0f} anyway" if req.go_anyway
+              else f"accepted ${d.amount * fraction:,.0f} ({fraction:.0%} of ${d.amount:,.0f})" if req.fraction is not None
+              else f"copied ${d.amount:,.0f} at a {d.limit_pct:.0f}% daily limit")
     results, error = [], None
     _sweep_demo_orders()
     try:
@@ -265,10 +274,11 @@ def copy(req: CopyRequest):
     except Exception as e:  # network etc.: show it, never pretend
         error = f"Order placement failed: {e}"
     label = "go anyway (full size)" if req.go_anyway else f"copy at {fraction:.0%}"
-    act = _log({"strategy": name,
+    act = _log({"strategy": name, "trader": trader,
                 "detected": f"worst replayed day {d.worst_bad_pct:.1f}% vs limit {d.limit_pct:.0f}%",
                 "decision": label, "why": d.reasons[-1],
-                "action": (f"{len(results)} testnet orders placed" if results and not error else f"order error: {error}")})
+                "action": (f"{len(results)} testnet orders placed" if results and not error else f"order error: {error}")},
+               alert=True)
     return {"decision": d.__dict__, "fraction": fraction, "orders": results, "error": error, "action": act}
 
 
@@ -291,6 +301,19 @@ def egress_ip():
         return {"ip": httpx.get("https://api.ipify.org", timeout=10).text.strip()}
     except Exception as e:
         raise HTTPException(502, f"Could not look up the outbound IP: {e}")
+
+
+@app.get("/api/alerts")
+def alerts_status():
+    """Whether Telegram alerts are configured on this server (never returns the token or chat id)."""
+    return {"telegram": notify.enabled()}
+
+
+@app.post("/api/alerts/test")
+def alerts_test():
+    if not notify.enabled():
+        raise HTTPException(409, "Telegram alerts are off: set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID")
+    return {"sent": notify.send("Tail X-ray: test alert from the web app. Guard decisions will arrive here.")}
 
 
 @app.get("/api/actions")
