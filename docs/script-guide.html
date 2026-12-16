@@ -2,185 +2,200 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Tail X-ray: Round 2 final, script and demo guide</title>
+<title>Tail X-ray: Round 2 final, script and demo guide (v2)</title>
 <style>
-  @page { size: A4; margin: 16mm 16mm 16mm 16mm; }
-  :root { --film:#18262f; --ink:#14212a; --ink2:#4a5a63; --rule:#c9d5db; --panel:#eef3f5; --breach:#d4432e; --caliper:#9a7418; --fits:#2d8a6b; }
+  @page { size: A4; margin: 15mm 15mm 15mm 15mm; }
+  :root { --film:#18262f; --ink:#14212a; --ink2:#4a5a63; --rule:#c9d5db; --panel:#eef3f5; --breach:#d4432e; --caliper:#9a7418; --fits:#2d8a6b; --new:#fff4d6; }
   body { font: 10.5pt/1.45 Arial, Helvetica, sans-serif; color: var(--ink); margin: 0; }
   h1 { font-size: 22pt; margin: 0 0 4px; }
-  h2 { font-size: 14pt; margin: 22px 0 8px; padding-top: 4px; break-after: avoid; }
+  h2 { font-size: 14pt; margin: 20px 0 8px; padding-top: 4px; break-after: avoid; }
   h3 { font-size: 11.5pt; margin: 14px 0 4px; break-after: avoid; }
   p { margin: 0 0 7px; }
-  .sub { color: var(--ink2); margin-bottom: 14px; }
+  .sub { color: var(--ink2); margin-bottom: 12px; }
   table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; break-inside: avoid; }
   th, td { text-align: left; vertical-align: top; padding: 5px 7px; border-bottom: 1px solid var(--rule); }
   th { background: var(--film); color: #ecede6; font-weight: 700; font-size: 9.5pt; }
   td.t { white-space: nowrap; font-weight: 700; width: 78px; }
   .say { background: var(--panel); border-radius: 4px; padding: 8px 11px; margin: 6px 0 10px; break-inside: avoid; }
   .say::before { content: "Say"; display: block; font-size: 8.5pt; font-weight: 700; color: var(--ink2); margin-bottom: 2px; }
-  .do { border: 1px solid var(--rule); border-radius: 4px; padding: 8px 11px; margin: 6px 0 10px; break-inside: avoid; }
-  .do::before { content: "Do"; display: block; font-size: 8.5pt; font-weight: 700; color: var(--ink2); margin-bottom: 2px; }
+  .do { border: 1px solid var(--rule); border-radius: 4px; padding: 6px 11px; margin: 6px 0 8px; break-inside: avoid; font-size: 9.5pt; }
+  .do::before { content: "Click"; display: block; font-size: 8.5pt; font-weight: 700; color: var(--caliper); margin-bottom: 2px; }
+  mark { background: var(--new); padding: 0 2px; }
+  .who { display:inline-block; font-size: 9pt; font-weight:700; color:#fff; background: var(--film); border-radius: 10px; padding: 1px 8px; margin-right: 6px; }
   .warn { color: var(--breach); font-weight: 700; }
   .ok { color: var(--fits); font-weight: 700; }
   ol, ul { margin: 2px 0 8px; padding-left: 20px; }
   li { margin: 0 0 4px; }
-  .qa h3 { margin-top: 12px; }
-  .qa p { margin-left: 0; }
-  .names td { height: 22px; }
   .page { break-before: page; }
   code { font: 9.5pt Consolas, "Courier New", monospace; background: var(--panel); padding: 1px 4px; border-radius: 3px; }
   .small { font-size: 9pt; color: var(--ink2); }
+  .pause { font-weight:700; color: var(--breach); }
 </style>
 </head>
 <body>
 
 <h1>Tail X-ray: Round 2 final, script and demo guide</h1>
-<p class="sub">Team TechMasters (TM-6106BB56F7E). Final on 18 Dec 2026 at IIT Bombay: a 7-minute demo-led pitch, then 3 minutes of Q&amp;A. Deck: <code>docs/TailXray-Round2-Final-Deck.pptx</code>. Live app: <code>tail-xray.vercel.app</code>. Every number in this guide was produced by the app on 15 Dec 2026. Live card stats (return, money copied, traders) can move by the day, so read them off the screen, not from here.</p>
+<p class="sub">Team TechMasters (TM-6106BB56F7E): Ojas, Darshan, Devansh, Siddhant. 17 Dec: judges review all 50 prototypes and shortlist 10. 18 Dec: <b>7 minutes, demo-led, then 3 minutes of Q&amp;A</b>. Deck: <code>docs/TailXray-Round2-Final-Deck.pptx</code> (7 slides). Live app: <code>tail-xray.vercel.app</code>.<br>
+Version 2 keeps the same four speakers and the same order as the guide you learned. <mark>Highlighted</mark> lines are new or changed. Every number comes from the app (15 Dec build). Live card stats move daily: if the screen differs, say what the screen shows.</p>
 
-<h2>1. Who does what</h2>
-<p>Fill in names before the hackathon. One person speaks at a time; the driver never talks over the speaker.</p>
-<table class="names">
-  <tr><th style="width:23%">Role</th><th style="width:22%">Name</th><th>Owns</th></tr>
-  <tr><td>Lead</td><td></td><td>Slides 1–3 and 7, the time check, and passing Q&amp;A questions to the right owner</td></tr>
-  <tr><td>Driver</td><td></td><td>The laptop during the demo; narrates what each click does</td></tr>
-  <tr><td>Model owner</td><td></td><td>Slide 5 and every question about the model, accuracy and data</td></tr>
-  <tr><td>Delta owner</td><td></td><td>Slide 6 and every question about value, revenue, shipping and orders</td></tr>
+<h2>1. What changed from the guide you learned</h2>
+<table>
+  <tr><th style="width:36%">Old guide (10 min, offline demo)</th><th>Now (7 min, live app, real API)</th></tr>
+  <tr><td>10-minute pitch, 12-slide deck, ~2 min demo</td><td>7 minutes total, 7-slide deck, <b>3 minutes of live demo</b> in the middle. The app is the main event.</td></tr>
+  <tr><td><code>xray-demo/index.html</code>, offline, no server</td><td><code>tail-xray.vercel.app</code> (FastAPI backend, live Delta data). For a real testnet order, the same app runs on the laptop.</td></tr>
+  <tr><td>456 trades, 105 crash days (22 BTC + 83 ETH)</td><td><b>468 trades, 120 crash days (30 BTC + 90 ETH)</b></td></tr>
+  <tr><td>Hidden 5 Feb: bad −41.3%, gap 3.1 pts; corr 0.92</td><td>Hidden 5 Feb: <b>bad −41.95%, gap 2.5 pts</b>; Scalper corr <b>0.89</b></td></tr>
+  <tr><td>$523k copied; card +37%</td><td><b>$378,920</b> copied by <b>979</b> traders; Scalper card <b>+34.34%</b></td></tr>
+  <tr><td>Scalper worst replayed −16.9% (5 Aug 2024); 62% early exits</td><td>Scalper worst replayed <b>−50.34% (5 Dec 2026)</b>; BTC Strangles <b>−86.38%</b></td></tr>
+  <tr><td>Guard "offers a size", no order</td><td>Guard pauses, offers <b>$125</b>, and sends the <b>resized order to Delta's testnet order API</b></td></tr>
 </table>
+<p class="small">Never say the old numbers on stage. A judge who opens the app will see the new ones.</p>
 
 <h2>2. Run of show (7:00)</h2>
 <table>
-  <tr><th style="width:78px">Time</th><th style="width:120px">On screen</th><th>Who, and the one point to land</th></tr>
-  <tr><td class="t">0:00–0:30</td><td>Slide 1</td><td>Lead. The card shows last week; a copier loses money on the crash day.</td></tr>
-  <tr><td class="t">0:30–1:10</td><td>Slide 2</td><td>Lead. Every options strategy's worst replayed day is far beyond its card drawdown.</td></tr>
-  <tr><td class="t">1:10–1:40</td><td>Slide 3</td><td>Lead. Four verbs: learn, crash, show, guard. Not backtesting, not price prediction.</td></tr>
-  <tr><td class="t">1:40–5:00</td><td>Live app</td><td>Driver, with Lead narrating Riya. The guard pauses the copy, offers a size that fits, and sends the order.</td></tr>
-  <tr><td class="t">5:00–5:45</td><td>Slide 5</td><td>Model owner. Hidden day: 2.5 points off the real −44.42%. Say the weak spots first.</td></tr>
-  <tr><td class="t">5:45–6:30</td><td>Slide 6</td><td>Delta owner. The copier stays at a size that survives, and Delta keeps the fees.</td></tr>
-  <tr><td class="t">6:30–7:00</td><td>Slide 7</td><td>Lead. Light to ship; honest limits; close.</td></tr>
+  <tr><th style="width:78px">Time</th><th style="width:72px">Who</th><th style="width:105px">On screen</th><th>The one point to land</th></tr>
+  <tr><td class="t">0:00–0:30</td><td>Ojas</td><td>Slide 1</td><td>Delta's own question; −44.42% vs a card at +34%.</td></tr>
+  <tr><td class="t">0:30–1:40</td><td>Darshan</td><td>Slides 2, 3</td><td>The card can't see crash days. Learn it, crash it, show it, guard it.</td></tr>
+  <tr><td class="t">1:40–4:40</td><td>Devansh</td><td>Live app</td><td>Riya's journey: limit → X-ray → replay → guard pauses → resized order to Delta.</td></tr>
+  <tr><td class="t">4:40–5:20</td><td>Devansh</td><td>Slide 5</td><td>We hid the worst day: 2.5 points off. Weak spots said first.</td></tr>
+  <tr><td class="t">5:20–6:40</td><td>Siddhant</td><td>Slides 6, 7</td><td>The copier stays, Delta keeps the fees. Light to ship. Honest limits.</td></tr>
+  <tr><td class="t">6:40–7:00</td><td>Ojas</td><td>Slide 7 / app</td><td>Callback close. Hand the keyboard to the judges.</td></tr>
 </table>
-<p class="small">If you are behind at 5:00, cut slide 6's table talk to one sentence and skip slide 7's left column. Never cut the honest-limits line.</p>
+<p class="small">Running late at 5:20? Siddhant says slide 6 in two sentences and skips slide 7's left column. Never cut the honest limits.</p>
+<p><b>Rules for all four</b> (same as before): say the hand-off name at the end of your part; speak to the judges, not the screen; numbers exactly as written; never overclaim (it's a prototype on Delta's public data and testnet, replays are estimates, not forecasts). Times on screen are IST.</p>
 
-<h2>3. The script</h2>
+<h2 class="page">3. The script</h2>
 
-<h3>Slide 1: Tail X-ray (Lead, 30 s)</h3>
-<div class="say">On Delta's Algo Marketplace, a copier picks a strategy from a card that shows the last seven days. On 5 February 2026, one copied trade of the BTC Intraday Option Scalper lost 44.42 percent. Its card today still shows plus 34 percent. The card can't show the day that loses the money. Tail X-ray shows that day, before you copy.</div>
+<h3><span class="who">Ojas</span>Opening · slide 1 · 0:00–0:30</h3>
+<div class="say">Good morning. We're Team TechMasters, and this is Tail X-ray.<br>
+<mark>Delta's problem statement asks: what if a bot could sense that conditions had changed <b>before</b> its strategy started losing money? Here's our answer.</mark><br>
+One number: <b>minus forty-four point four two percent</b>. One copied trade of a live strategy on Delta lost that on 5 February. <mark>Its card today still shows <b>plus thirty-four percent</b>. The card shows last week. Tail X-ray shows the day it has to survive.</mark> Darshan.</div>
 
-<h3>Slide 2: the gap (Lead, 40 s)</h3>
-<div class="say">Grey is the drawdown on Delta's card. Red is today's position of the same strategy, replayed through every crash day since January 2024 on Delta's own one-minute option prices. Look at BTC Consistent Strangles: it holds the most copied money, its card shows a 5.6 percent drawdown, and its worst replayed day is minus 86. Across these five options strategies, about 379 thousand dollars is copied by close to a thousand traders, and all five break a 15 percent daily limit on at least one crash day.</div>
-<p class="small">Read the dollar and trader figures off the slide: rebuilding the deck refreshes them from live data.</p>
+<h3><span class="who">Darshan</span>Slides 2 → 3 · 0:30–1:40</h3>
+<div class="say"><b>Slide 2.</b> Thanks, Ojas. On the Algo Marketplace a trader picks a card that shows recent return, drawdown and Sharpe, and every trade is mirrored with the <b>whole allocation</b>. All of those numbers come from the strategy's own short history. If no crash happened while it was live, <b>no number on the card can show crash risk</b>.<br>
+<mark>So we replayed them. <b>378,920 dollars</b> is copied into these five options strategies today, by <b>979 traders</b>. We found <b>120 real crash days</b> since January 2024. And <b>all five</b> strategies break a 15 percent daily limit on at least one of them.</mark></div>
+<div class="say"><b>Slide 3.</b> So Tail X-ray does four things: <b>learn it, crash it, show it, guard it.</b><br>
+Learn: <mark>we read <b>468 real copied trades</b></mark> and train a gradient-boosted exit model per strategy. Every minute it looks at P&amp;L, time left, distance to the strike, and gives the chance the strategy closes now.<br>
+Crash: we replay today's position through every real crash day, on Delta's own one-minute option prices.<br>
+Show: one line on the card, the worst replayed day. Guard: you set one daily loss limit; if a strategy can breach it, the copy <b>pauses and asks you</b>. You decide, never the AI. <mark>Not backtesting, not price prediction. Devansh, show them.</mark></div>
 
-<h3>Slide 3: how it works (Lead, 30 s)</h3>
-<div class="say">Four steps. Learn: we read 468 real copied trades and train an exit model per strategy that scores every minute of a trade. Crash: we replay today's position through 120 real crash days with those learned exits. Show: one line on the card, the worst replayed day. Guard: the trader sets one daily loss limit; if a strategy can break it, the copy pauses and we offer a size that fits. We don't write strategies, backtest ideas or predict prices. Let's show you.</div>
+<h3><span class="who">Devansh</span>Live demo · 1:40–4:40</h3>
+<div class="do">Switch to the app tab. It was refreshed before going on: limit 20%, amount 500, scrolled to the top.</div>
+<div class="say"><mark>This is live. The prices in the top bar and every card number are coming from Delta's API right now.</mark> Meet Riya. She has <b>500 dollars</b>.</div>
 
-<h3>Live demo (Driver clicks, Lead narrates Riya, 3 min 20 s)</h3>
-<div class="do">Before you start: the app is open at full screen, scrolled to the top, limit at 20% and amount $500 (the defaults after a refresh).</div>
+<div class="do">1. Drag <i>Daily loss limit</i> to <b>15%</b>. Leave <i>Copy amount</i> at 500.</div>
+<div class="say">She won't lose more than <b>15 percent in a day</b>. She sets that once. <mark>Watch the plates. <span class="pause">[pause]</span> Every one goes red.</mark> Each breaks her limit on at least one real crash day.</div>
+
+<div class="do">2. Click the <i>BTC Intraday Option Scalper</i> plate.</div>
+<div class="say">The card says <b>plus 34 percent</b>. The X-ray says <b>minus 50</b>, on <b>5 December 2026</b>. <mark>Not ancient history: less than two weeks ago.</mark></div>
+
+<div class="do">3. Click <i>Play the day</i>. Let it run; point at the line as it moves.</div>
+<div class="say">At 15:25 it sells a 44,200 put and a 44,600 call. BTC runs up through the call… then swings back through the put. <mark><span class="pause">[let it play]</span> 16:00… <b>16:01. There. Riya's 15 percent is gone in one minute.</b></mark><br>
+Its usual exit, learned from its own trades, gets out early at about minus 1. But if the stop fills late, the bad case is <b>minus 50</b>. <mark>On the worst day, a stop is not a promise.</mark></div>
+
+<div class="do">4. Click <i>Copy this strategy</i>. The dialog shows <b>Copy paused, no order sent</b>.</div>
+<div class="say">She clicks copy, and the guard <b>stops</b> her. It says why: minus 50 is beyond her 15, on 3 of 30 crash days. <mark>But it doesn't just say no. It says: <b>copy 125 dollars instead</b>. A quarter of her budget. That same day becomes about minus 12.6. Inside her limit.</mark></div>
+
+<div class="do">5. Click <i>Copy $125 instead</i>. Scroll to <i>Guard log</i>.</div>
+<div class="say">Now the resized order goes to <b>Delta's order API</b> on testnet: two post-only limit sells, the put and the call, at the smaller size. <mark>Signed with our own key.</mark> The guard log records what she did, what we detected, the decision, why, and the action.</div>
+<p class="small"><b>If the log says <span class="ok">2 testnet orders placed</span></b> (laptop run with whitelisted IP), add: <i>"Those are real order IDs from Delta's testnet. They cancel themselves in 60 seconds."</i><br>
+<b>If it says <span class="warn">Order not placed</span>: ip_not_whitelisted</b> (hosted site), say: <i>"And that's Delta's own server refusing us, because our hosted IP isn't whitelisted. The request is real, the refusal is real, and from a whitelisted machine it goes through."</i> Then move on.</p>
+
+<div class="do">6. Drag the limit to <b>60%</b>.</div>
+<div class="say"><mark>And it's not a script. Move the limit and everything is recomputed. At 60 percent, the Scalper and the Profit Engine fit.</mark> Judges, after this, it's yours: any limit, amount, strategy or crash day.</div>
+
+<h3><span class="who">Devansh</span>Slide 5 · does it work · 4:40–5:20</h3>
+<div class="say">In Round 1 we promised one test: replay 5 February and land within five points of the real loss. We <b>hid that day</b> from the model and replayed it. <mark>Bad case: <b>minus 41.95</b>. Real: <b>minus 44.42</b>. <b>2.5 points.</b> Promise kept.</mark><br>
+<mark>And a true out-of-sample test: ETH Consistent Strangles, trained only on days before 28 November. For 5 December it said minus 43.45. The real trade lost 34.70.</mark><br>
+Weak spots, up front: the Profit Engine's replays track it loosely, correlation 0.38. And the bad case is deliberately cautious. Siddhant.</div>
+
+<h3><span class="who">Siddhant</span>Slides 6 → 7 · 5:20–6:40</h3>
+<div class="say"><b>Slide 6.</b> Thanks, Devansh. For Delta this is about <b>keeping the copier</b>. Today a trader who copies BTC Strangles at full size and meets an 86 percent day <b>leaves</b>. <mark>With the guard, <b>all five</b> strategies stay copyable at a size that fits. Riya stays, and Delta still earns <b>2.76 dollars a day</b> in fees from her 500 dollars. The alternative isn't a bigger order. It's zero.</mark><br>
+In a pilot we'd measure copiers still active 30 days after a crash day, guard on versus off. And creators with robust exits get a <b>crash-tested</b> line: a reason to list on Delta.</div>
+<div class="say"><b>Slide 7.</b> Could Delta ship it? It uses only Delta's public Marketplace, trade-log and candle endpoints, plus the order API. One small tree model per strategy, no GPU, a nightly rebuild, one FastAPI service. <mark>It hits all three stretch goals in the brief: one flow across Marketplace and Trade Data; a guardrail that never trades for you; and a replay you can watch, so you can verify why.</mark><br>
+And the limits, straight: the model imitates the creator's exits, not their code. One-minute prices approximate slippage. Options only; futures and a crash generator are next. Ojas.</div>
+
+<h3><span class="who">Ojas</span>Close · 6:40–7:00</h3>
+<div class="say"><mark>Riya didn't need a prediction. She needed to see the worst day before it happened to her.</mark> Every strategy has a worst day. <b>Tail X-ray lets you know it before it happens to you.</b><br>
+Thank you. <mark>The app is live, and the keyboard is yours.</mark></div>
+
+<h2 class="page">4. Before you walk on</h2>
+<h3>Owners</h3>
+<ul>
+  <li><b>Devansh:</b> the laptop, the app tab, the deck tab, the reset.</li>
+  <li><b>Darshan:</b> the testnet order setup (IP whitelist and <code>.env</code>), the morning of the final.</li>
+  <li><b>Ojas:</b> time check (hold up fingers at 1:40, 4:40 and 6:40) and Q&amp;A routing.</li>
+</ul>
+<h3>Morning of 18 Dec (and before the 17 Dec judging round)</h3>
 <ol>
-  <li><b>Set the limit.</b> Drag <i>Daily loss limit</i> in the top bar to <b>15%</b>; leave <i>Copy amount</i> at <b>500</b>.
-    <div class="say">Riya has 500 dollars and won't lose more than 15 percent in a day. She sets that once. Every plate goes red: each strategy breaks her limit on at least one replayed crash day.</div></li>
-  <li><b>Open the Scalper.</b> Click the <i>BTC Intraday Option Scalper</i> plate.
-    <div class="say">The card says plus 34 percent. The X-ray says minus 50 on 5 December 2026: a 10 percent BTC day, and only 10 days ago.</div></li>
-  <li><b>Play the day.</b> Click <i>Play the day</i> and let it run. Point at the Findings list as it reads.
-    <div class="say">At 15:25 it sells a 44,200 put and a 44,600 call. BTC first rises through the call, then at 16:00 swings back through the put. At 16:01 the loss passes her 15 percent limit. Its usual exit, learned from its own trades, is out early at about minus 1. If the stop fills late, the bad case is minus 50, and by then the put costs ten times what it was sold for.</div></li>
-  <li><b>Copy.</b> Click <i>Copy this strategy</i>. The dialog shows <b>Copy paused, no order sent</b>.
-    <div class="say">No order went out. The guard says why: minus 50 on 5 December is beyond her 15 percent; it breached on 3 of 30 crash days. It doesn't just say no. It offers 125 dollars, a quarter of her budget, which keeps that same day at about minus 12.6.</div></li>
-  <li><b>Accept the size.</b> Click <i>Copy $125 instead</i>.
-    <div class="say">Now the resized order goes to Delta's order API on testnet: two post-only limit sells, the put and the call, at the smaller size. The guard log at the bottom records what was detected, the decision and why.</div>
-    <p class="small">Scroll to <i>Guard log</i> to show the entry. Demo orders are cancelled automatically after 60 seconds.</p></li>
-  <li><b>Hand over.</b> Drag the limit to <b>60%</b>.
-    <div class="say">Your turn. Move the limit, the amount or the copy size, pick any strategy or crash day: everything is recomputed live. At 60 percent the Scalper and the Profit Engine fit.</div></li>
-</ol>
-
-<h3>Slide 5: does it work (Model owner, 45 s)</h3>
-<div class="say">We hid the Scalper's worst real day, 5 February, from the model and replayed it. The bad case came out at minus 41.95 against the real minus 44.42: 2.5 points apart, and in Round 1 we promised within 5. ETH Consistent Strangles is a true out-of-sample test: trained only on days before 28 November, it put the bad case for 5 December at minus 43.45, and the real trade lost 34.70. Two weak spots, up front: the Profit Engine's replays track its real trades loosely, correlation 0.38; and the bad case is deliberately cautious, so for BTC Strangles it sits far below the real loss.</div>
-
-<h3>Slide 6: value for Delta (Delta owner, 45 s)</h3>
-<div class="say">For Delta this is about keeping the copier. Today a trader who copies BTC Strangles at full size and meets an 86 percent day leaves. With the guard, all five paused strategies stay copyable at a size that fits, so Riya stays, and Delta still earns 2.76 dollars a day in fees from her 500 dollars at the resized sizes, against zero if she leaves. With Delta's data we'd measure copiers still active 30 days after a crash day, guard on versus off, and give creators a crash-tested line on their card.</div>
-
-<h3>Slide 7: close (Lead, 30 s)</h3>
-<div class="say">It's light to ship: Delta's public endpoints, a small tree model per strategy, a nightly rebuild, one FastAPI service. What it doesn't do yet: it imitates the creator's exits rather than running their code; one-minute prices approximate slippage; it covers options strategies only, with futures and a crash generator next. One line on the card, one limit, and the copier stays. Thank you.</div>
-
-<h2>4. Before you walk on</h2>
-<h3>The morning of 18 Dec</h3>
-<ol>
-  <li><b>Decide where orders come from.</b> Delta testnet only accepts orders from whitelisted IPs. Vercel's IP changes every request, so the hosted site shows the guard decision and Delta's refusal reason, but places no order. For a real order on stage, run the app on the laptop:
+  <li><b>Real testnet order (the one open must-have).</b> On the laptop and network you'll present from:
     <ul>
-      <li>Find the venue IP: open <code>https://api.ipify.org</code> on the laptop, on the Wi-Fi or hotspot you will use on stage.</li>
-      <li>On demo.delta.exchange, add that IP to the API key's whitelist. Wait about 5 minutes for it to apply.</li>
-      <li>Put the key and secret in <code>.env</code> in the project folder (copy <code>.env.example</code>; the person who owns the key types them).</li>
-      <li>Run <code>.venv\Scripts\uvicorn app.main:app</code> and open <code>http://127.0.0.1:8000</code>.</li>
-      <li>Do one full rehearsal click of <i>Copy $125 instead</i> and confirm the guard log says <span class="ok">2 testnet orders placed</span>.</li>
+      <li>Open <code>https://api.ipify.org</code>, note the IP.</li>
+      <li>On demo.delta.exchange → API keys, add that IP to the key's whitelist. Wait ~5 minutes.</li>
+      <li>The key owner types key and secret into <code>.env</code> (copy from <code>.env.example</code>). Nobody else types them.</li>
+      <li>Run <code>.venv\Scripts\uvicorn app.main:app</code>, open <code>http://127.0.0.1:8000</code>.</li>
+      <li>Rehearse once: 15% → $500 → Scalper → Copy → <i>Copy $125 instead</i>. The guard log must say <span class="ok">2 testnet orders placed</span>.</li>
+      <li>If the venue Wi-Fi IP changes, repeat the whitelist step. A phone hotspot gives a stable IP.</li>
     </ul></li>
-  <li><b>Warm the hosted site</b> 2 minutes before: open <code>tail-xray.vercel.app</code> and click one plate. The first request after idling takes 5–8 seconds.</li>
-  <li><b>Open both tabs</b>: the app and the deck. Turn off notifications. Zoom the browser so all five plates fit on the projector.</li>
-  <li><b>Check the live numbers</b> on the Scalper: if the worst day, the limit breach count or the $125 offer differs from this script, say what the screen shows.</li>
+  <li><b>Warm the hosted site</b> 2 minutes before: open <code>tail-xray.vercel.app</code>, click one plate. The first request after idling takes 5–8 s.</li>
+  <li><b>Tabs:</b> app (local if the order works, else hosted) and deck. Notifications off. Zoom so all five plates fit on the projector.</li>
+  <li><b>Reset:</b> refresh the app (limit back to 20%, amount 500), scroll to the top.</li>
+  <li><b>Read the live numbers</b> on the Scalper plate. If the worst day, breach count or $125 differs from this script, say the screen's number.</li>
 </ol>
 
 <h3>If something breaks</h3>
 <table>
   <tr><th style="width:34%">What happens</th><th>What to do and say</th></tr>
-  <tr><td>Wi-Fi is down</td><td>Switch to a phone hotspot. If there's still nothing, run the local app (it reads the replay library from disk; live card stats will be missing). Last resort: present slide 4 as the walkthrough and say plainly the network is down.</td></tr>
-  <tr><td>Page is slow to load</td><td>Keep talking over slide 3 while it warms. Don't refresh repeatedly.</td></tr>
-  <tr><td>Order shows <span class="warn">Order not placed</span></td><td>Read the reason aloud. If it's the IP whitelist: "Delta's testnet only takes orders from whitelisted IPs; the decision and the resized order are computed, and this is Delta refusing our hosted server, as it should." Then move on.</td></tr>
-  <tr><td>A judge asks for an input we haven't tried</td><td>Let them. Every slider and strategy is recomputed by the backend. If a strategy is grey, it has under 30 trades and is honestly marked "not enough data".</td></tr>
+  <tr><td>Wi-Fi down</td><td>Phone hotspot. Still nothing: the local app (replay library is on disk; live card stats missing). Last resort: slide 4 is the walkthrough. Say plainly the network is down.</td></tr>
+  <tr><td>Page slow</td><td>Darshan keeps talking on slide 3 while it warms. Don't refresh repeatedly.</td></tr>
+  <tr><td><span class="warn">Order not placed</span></td><td>Read the reason aloud (line in section 3, step 5) and move on. Never debug on stage.</td></tr>
+  <tr><td>Judge tries an input we haven't</td><td>Let them. Everything is recomputed by the backend. A grey strategy has under 30 trades and is marked "not enough data".</td></tr>
 </table>
 
 <h3>Numbers to have in your head</h3>
 <table>
   <tr><th style="width:52%">Fact</th><th>Number</th></tr>
-  <tr><td>Scalper's worst real trade (5 Feb 2026)</td><td>−44.42%</td></tr>
-  <tr><td>Same day hidden from the model: bad case / likely</td><td>−41.95% / −14.35% (gap 2.5 pts, promised ≤5)</td></tr>
-  <tr><td>Scalper's worst replayed day (5 Dec 2026)</td><td>−50.34% bad, −1.27% likely; breaches 15% on 3 of 30 days</td></tr>
-  <tr><td>Guard offer at 15% and $500</td><td>$125 (25%), keeps that day at −12.6%</td></tr>
-  <tr><td>BTC Strangles</td><td>card DD 5.64%, worst replayed −86.38%</td></tr>
+  <tr><td>Scalper's worst real trade (5 Feb 2026)</td><td>−44.42%; card today +34.34%</td></tr>
+  <tr><td>Same day hidden from the model: bad / likely</td><td>−41.95% / −14.35% (gap 2.5 pts, promised ≤5)</td></tr>
+  <tr><td>Scalper worst replayed day (5 Dec 2026)</td><td>−50.34% bad, −1.27% likely; breaks 15% on 3 of 30 days</td></tr>
+  <tr><td>Guard offer at 15% and $500</td><td>$125 (25%); that day becomes about −12.6%</td></tr>
+  <tr><td>BTC Strangles (most copied money)</td><td>card DD 5.64%, worst replayed −86.38%</td></tr>
   <tr><td>ETH Strangles out-of-sample (5 Dec 2026)</td><td>real −34.70%, bad −43.45%, trained before 28 Nov</td></tr>
   <tr><td>Trades learned / crash days</td><td>468 trades; 120 days (30 BTC, 90 ETH), 8%+ from the open since 1 Jan 2024</td></tr>
-  <tr><td>Correlation, replay vs real P&amp;L</td><td>0.38 (Profit Engine) to 0.99 (ETH Strangles)</td></tr>
-  <tr><td>Fee assumption</td><td>0.03% of notional per fill</td></tr>
+  <tr><td>Correlation, replay vs real P&amp;L</td><td>0.38 (Profit Engine) · 0.76 · 0.83 · 0.89 (Scalper) · 0.99 (ETH Strangles)</td></tr>
+  <tr><td>Money copied / traders (live, deck refresh)</td><td>$378,920 / 979</td></tr>
+  <tr><td>Fees Delta keeps from one $500 copier, resized</td><td>$2.76 a day (fee 0.03% of notional per fill)</td></tr>
+  <tr><td>SEBI FY26</td><td>87.7% of individual F&amp;O traders lost money</td></tr>
 </table>
 
-<h2>5. Q&amp;A bank (3 min)</h2>
-<p>Answer in two or three sentences, then stop. The Lead passes each question to its owner.</p>
-<div class="qa">
-<h3>"Isn't this backtesting? Delta is already building that." (Model owner)</h3>
-<p>No. Backtesting runs the trader's own idea over history. We take someone else's live strategy, learn how it actually exits from its public trades, and stress today's position on real crash days. The output is one line on a Marketplace card and a guard on the copy button.</p>
+<h2 class="page">5. Q&amp;A bank (3 min)</h2>
+<p>Ojas passes each question to its owner by name. Owner answers in two or three sentences, then stops. Nobody knows? "We haven't tested that yet; here's how we would."</p>
+<table>
+  <tr><th style="width:34%">Question</th><th>Answer</th></tr>
+  <tr><td><b>Darshan</b> Isn't this backtesting? Delta is already building that.</td><td>Backtesting runs your own idea over history. We take someone else's live strategy without its code, learn how it actually exits from its public trades, and stress today's position on real crash days. The output is one line on a card and a guard on the copy button.</td></tr>
+  <tr><td><b>Darshan</b> Is this really AI?</td><td>The exit model is gradient-boosted trees trained per strategy on six minute-level inputs; it gives the chance the strategy closes each minute. That's what decides the likely case, and it's applied to days the strategy never traded.</td></tr>
+  <tr><td><b>Darshan</b> How is this different from the trailing stop?</td><td>The stop reacts after the loss; on 5 Feb it still filled at −44%. X-ray shows the loss before you copy, so you choose the size.</td></tr>
+  <tr><td><b>Darshan</b> Where does the data come from?</td><td>Delta's public Marketplace API (strategies, card stats, full trade logs) and history candles: one-minute marks, expired options included. Orders go to Delta's testnet order API with our own key.</td></tr>
+  <tr><td><b>Devansh</b> How accurate is it really?</td><td>Hidden 5 Feb: 2.5 points from the real loss. True out-of-sample on 5 Dec: −43.45% against −34.70%. For BTC Strangles out of sample it was far more cautious than reality. It's a cautious floor, not a forecast.</td></tr>
+  <tr><td><b>Devansh</b> Isn't that overfitting to one day?</td><td>The model was trained without 5 Feb, and "the stop may fill late" is a rule, not a fitted number. Across every real trade, the real result was no worse than our bad case in 93–100% of trades.</td></tr>
+  <tr><td><b>Devansh</b> You said 120 crash days, the plate says 155.</td><td>120 distinct days. Strategies that enter the evening before expiry are replayed on the crash day and the morning after, so ETH strategies get 155 replays.</td></tr>
+  <tr><td><b>Devansh</b> −100% looks alarmist.</td><td>It's the bad case, capped at 100% of the copied amount: the stop fills late or never. We always show the likely case beside it. At 25x on a 20% ETH day, that's what the position does.</td></tr>
+  <tr><td><b>Devansh</b> Why 8% for a crash day?</td><td>High or low 8%+ from the open on Delta's spot index: 120 days since Jan 2024, enough to cover every regime. It's one setting if Delta prefers another.</td></tr>
+  <tr><td><b>Siddhant</b> Why would Delta want smaller orders?</td><td>The alternative to a smaller copy is no copy, or a trader who quits after an 86% day. The guard keeps them copying at a size that fits; Delta keeps $2.76 a day from one $500 copier instead of zero.</td></tr>
+  <tr><td><b>Siddhant</b> Are the orders real?</td><td>Yes, on Delta's testnet with our own key: signed requests, two post-only limit sells at the resized size, cancelled after 60 s. No real funds, as the rules allow. The hosted copy can't place them because Delta needs a whitelisted IP, so we run that click from the laptop.</td></tr>
+  <tr><td><b>Siddhant</b> Could Delta ship it?</td><td>Only Delta's public endpoints plus the order API. A small tree model per strategy, numpy only. Nightly rebuild, re-score when a position opens. Runs today as one FastAPI service; it scales with strategies, not traders.</td></tr>
+  <tr><td><b>Siddhant</b> Won't creators hate a scary number?</td><td>Robust creators get a "crash-tested" line, a reason to list on Delta. A creator can share rules for an exact replay instead of our learned one.</td></tr>
+  <tr><td><b>Siddhant</b> Will the guard annoy users?</td><td>It never closes a position or trades for you. It pauses new copies only when your own limit could break, and offers a size. Pilot: opt-in.</td></tr>
+  <tr><td><b>Ojas → Siddhant</b> Round 1 promised a crash generator, margin rules, futures.</td><td>We built what a judge can use live first: learned exits, the real crash library, the guard with real orders. Generator, margin and futures are next; the bad case is our cautious stand-in.</td></tr>
+  <tr><td><b>Devansh</b> Very few trades?</td><td>Under 30 closed trades: "not enough data", not scored. ETH Night Premium Pro sits at 30, so we show its accuracy too.</td></tr>
+</table>
 
-<h3>"You don't have the creator's code. How can you replay it?" (Model owner)</h3>
-<p>Right, and we say so. We learn its entry time, strikes, size and exit behaviour from 468 public trades. We check that the imitation holds: replayed P&amp;L correlates 0.76 to 0.99 with real P&amp;L for four of five strategies, and we show the weak one, Profit Engine at 0.38, on the screen.</p>
-
-<h3>"Minus 100 percent looks alarmist." (Model owner)</h3>
-<p>It's capped at 100 percent of the copied amount and it's the bad case: the stop fills late or never fires. We always show the likely case beside it. ETH Night Premium Pro sells options at 25x; on its worst replayed days even the usual exit loses everything, so the number is what the position does, not a scare figure.</p>
-
-<h3>"How accurate is it really?" (Model owner)</h3>
-<p>On the hidden 5 February day, 2.5 points from the real loss. The true out-of-sample test on 5 December, trained only on data before 28 November: bad case −43.45% against a real −34.70%. And for BTC Strangles out of sample the bad case was far more cautious than reality. It's a cautious floor, not a forecast.</p>
-
-<h3>"Why would Delta want fewer orders?" (Delta owner)</h3>
-<p>The alternative to a smaller copy is no copy, or a trader who quits after an 86 percent day. The guard keeps the trader copying at a size that fits; the slide shows the fees Delta still earns from that trader. The metric we'd test with Delta is 30-day retention after a crash day, guard on versus off.</p>
-
-<h3>"Are the orders real?" (Delta owner)</h3>
-<p>Yes, on Delta's testnet with our own API key: signed requests to the order API, two post-only limit sells at the resized size, cancelled after 60 seconds. No real funds, as the rules allow. The hosted copy can't place them because Delta requires a whitelisted IP, so we run that click from the laptop.</p>
-
-<h3>"Could Delta actually ship this?" (Delta owner)</h3>
-<p>It uses only Delta's public Marketplace, trade-log and candle endpoints plus the order API. The model is a small tree ensemble per strategy, numpy only. The library rebuilds nightly and a strategy is re-scored when it opens a position. It runs today as one FastAPI service.</p>
-
-<h3>"In Round 1 you promised a crash generator, margin and liquidation rules, futures." (Lead)</h3>
-<p>We prioritised the parts a judge can use live: the learned exits, the real crash library and the guard with real orders. The generator, margin and liquidation, and futures strategies are next; the bad case is our cautious stand-in until then.</p>
-
-<h3>"What if a strategy has very few trades?" (Model owner)</h3>
-<p>Under 30 closed trades it's marked "not enough data" and isn't scored. ETH Night Premium Pro sits right at 30, which is why we show its accuracy numbers too.</p>
-
-<h3>"How good is the price data?" (Model owner)</h3>
-<p>Delta's one-minute mark prices, including expired options. Older options trade thinly, so some minutes are missing and carried forward; days with no marks at all are skipped and counted on screen. One-minute marks only approximate slippage, which is one reason the bad case fills a minute late at that minute's worst price.</p>
-
-<h3>"Why 8 percent for a crash day?" (Model owner)</h3>
-<p>A day whose high or low moved 8 percent or more from the open on Delta's spot index. It gives 120 days since January 2024, enough to cover every regime, and it's one setting if Delta prefers another threshold.</p>
-</div>
-
-<h2>6. Don't say</h2>
+<h3>Don't say</h3>
 <ul>
-  <li>Any number from the Round 1 or old Round 2 decks (−41.3%, 3.1 pts, 0.92, 22/83 days, $523k). The app's numbers replaced them.</li>
-  <li>"It predicts crashes" or "it predicts prices". It replays real crash days.</li>
-  <li>"It closes positions" or "it trades for you". It pauses new copies and offers a size; the trader decides.</li>
-  <li>A revenue total for Delta. We haven't measured one; we show per-trader fees kept and what we'd measure.</li>
+  <li>Old numbers: 456, 105, 22/83, −41.3%, 3.1 pts, 0.92, $523k, +37%, −16.9%, −63.7%, 62% early exits.</li>
+  <li>"It predicts crashes / prices." It replays real crash days.</li>
+  <li>"It closes positions / trades for you." It pauses new copies and offers a size; the trader decides.</li>
+  <li>A total revenue figure for Delta. We show fees kept per copier and what we'd measure.</li>
 </ul>
 
 </body>

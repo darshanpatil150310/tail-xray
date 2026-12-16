@@ -25,7 +25,7 @@ a { color: #14212a; }
 <li><strong>Guard.</strong> The trader sets one daily loss limit. If a strategy can break it, the copy is <strong>paused and no order is sent</strong>; the guard explains why and offers the largest size that stays inside the limit on every replayed day. If the trader accepts, the <strong>resized order is placed through Delta's order API</strong> (testnet: signed requests, post-only limit sells, cancelled after 60 s). It never closes positions; the trader decides.</li>
 </ol>
 <h2>The user journey (works end to end in the live app)</h2>
-<p>Riya has $500 and a 15% daily limit. All five plates turn red. She opens the Scalper: card +34.34%, X-ray <strong>−50.34% on 5 Dec 2026</strong>. She plays the day: it sells a 44,200 put and 44,600 call at 15:25 IST; BTC rises through the call, then at 16:00 swings back through the put, and at 16:01 her 15% limit is crossed. She clicks Copy: <strong>paused, no order sent</strong>, breached on 3 of 30 crash days. The guard offers <strong>$125 (25%)</strong>, which keeps that day at −12.6%. She accepts and the resized strangle goes to Delta's order API; the guard log records what was detected, the decision, why, and the action. Judges can change the limit, amount, strategy, crash day and copy size; every output is recomputed by the backend.</p>
+<p>Riya has $500 and a 15% daily limit. All five plates turn red. She opens the Scalper: card +34.34%, X-ray <strong>−50.34% on 5 Dec 2026</strong>. She plays the day: it sells a 44,200 put and 44,600 call at 15:25 IST; BTC rises through the call, then at 16:00 swings back through the put, and at 16:01 her 15% limit is crossed. She clicks Copy: <strong>paused, no order sent</strong>, breached on 3 of 30 crash days. The guard offers <strong>$125 (25%)</strong>, which keeps that day at −12.6%. She accepts and the resized strangle goes to Delta's order API. Every decision is written to a <strong>decision record</strong> with the five things the guidelines ask for (what the trader did, what X-ray detected, the decision, why, the action taken) and, when a bot is configured, sent to the trader's <strong>Telegram</strong>. Judges can change the limit, amount, strategy, crash day and copy size; every output is recomputed by the backend.</p>
 <h2>Does the AI work? Results computed by the app</h2>
 <table>
 <thead>
@@ -94,14 +94,41 @@ a { color: #14212a; }
 <li><strong>What we'd measure with Delta:</strong> copiers still active 30 days after a crash day with the guard on vs off; copied volume kept; creators earning a "crash-tested" line on their card. We don't claim a revenue total we haven't measured.</li>
 </ul>
 <h2>Could Delta ship it?</h2>
-<p>It uses only Delta's public endpoints (<code>/v2/strategies</code>, <code>/v2/strategies/trades</code>, <code>/v2/history/candles</code> with <code>MARK:</code> symbols, <code>/v2/tickers</code>) plus the authenticated order API. Each model is a small tree ensemble written in numpy, with no GPU and no heavy infrastructure. The crash library rebuilds nightly (about 15 min) and a strategy is re-scored when it opens a position. Today it runs as one FastAPI app with a plain JS/SVG frontend in Vercel's Mumbai region; 66 automated tests.</p>
+<p>It uses only Delta's public endpoints (<code>/v2/strategies</code>, <code>/v2/strategies/trades</code>, <code>/v2/history/candles</code> with <code>MARK:</code> symbols, <code>/v2/tickers</code>) plus the authenticated order API. Each model is a small tree ensemble written in numpy, with no GPU and no heavy infrastructure. The crash library rebuilds nightly (about 15 min) and a strategy is re-scored when it opens a position. Today it runs as one FastAPI app with a plain JS/SVG frontend in Vercel's Mumbai region; 68 automated tests. Telegram alerts use the Bot API with two environment variables.</p>
 <h2>Honest limits and next steps</h2>
-<p>The learned model imitates the creator's exits; it is not their code. 1-minute marks only approximate slippage, and older option marks are sparse (missing minutes are carried forward; days with no marks are skipped and counted). Strategies with under 30 trades are marked "not enough data". Options strategies only. Delta's testnet accepts orders only from whitelisted IPs and Vercel's outbound IP changes per request, so the hosted app shows the decision and Delta's refusal; the live order runs from a whitelisted machine. <strong>Next:</strong> futures strategies with margin and liquidation, a crash generator harsher than history, and Telegram alerts for the guard.</p>
-<h2>Run it</h2>
-<pre><code>python -m venv .venv &amp;&amp; .venv\Scripts\activate
-pip install -r requirements-dev.txt
-copy .env.example .env                 # Delta testnet key: DELTA_API_KEY, DELTA_API_SECRET
-uvicorn app.main:app                   # http://127.0.0.1:8000
-python scripts/fetch_training.py       # optional: rebuild the crash library from live Delta data
-python scripts/build_library.py        #   (about 15 min, then restart the app)
-</code></pre></body></html>
+<p>The learned model imitates the creator's exits; it is not their code. 1-minute marks only approximate slippage, and older option marks are sparse (missing minutes are carried forward; days with no marks are skipped and counted). Strategies with under 30 trades are marked "not enough data". Options strategies only. Delta's testnet accepts orders only from whitelisted IPs and Vercel's outbound IP changes per request, so the hosted app shows the decision and Delta's refusal; the live order runs from a whitelisted machine. <strong>Next:</strong> futures strategies with margin and liquidation, a crash generator harsher than history, and the guard checking each new position of an active copy.</p>
+<h2>Against the six must-haves</h2>
+<table>
+<thead>
+<tr>
+<th>Must-have</th>
+<th>Where it is in the app</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Delta's real APIs, own key</td>
+<td>Live card stats and prices from Delta's public API; resized orders signed with our testnet key to <code>POST /v2/orders</code></td>
+</tr>
+<tr>
+<td>One journey end to end</td>
+<td>Set limit → X-ray → play the crash day → Copy → paused → resized order → decision record</td>
+</tr>
+<tr>
+<td>The AI really works</td>
+<td>Per-strategy exit model scores every minute of each replay on request; outputs change with every input</td>
+</tr>
+<tr>
+<td>Interactive</td>
+<td>Limit, amount, strategy, crash day and copy size are all live inputs</td>
+</tr>
+<tr>
+<td>Case for Delta</td>
+<td><code>/api/value</code>: capital at risk, strategies kept by resizing, fees kept per copier, recomputed for each limit and amount</td>
+</tr>
+<tr>
+<td>Code and backup</td>
+<td>Public repo with a run README (Python 3.12, <code>uvicorn app.main:app</code>) and 68 tests</td>
+</tr>
+</tbody>
+</table></body></html>
