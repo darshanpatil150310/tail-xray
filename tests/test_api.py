@@ -10,6 +10,7 @@ from xray import config, delta_public, delta_trading
 from xray.exit_model import ExitModel
 
 T0 = int(datetime(2024, 8, 5, 10, tzinfo=timezone.utc).timestamp())
+SENT: list[str] = []  # Telegram alerts captured instead of sent
 
 
 def _strategy(sid, bad, aum=100000.0, enough=True):
@@ -50,6 +51,10 @@ def client(tmp_path, monkeypatch):
         raise ConnectionError("Delta unreachable")
 
     monkeypatch.setattr(delta_public, "list_strategies", offline)
+    from xray import notify
+
+    SENT.clear()
+    monkeypatch.setattr(notify, "send", lambda text, timeout=4.0: SENT.append(text) or True)
     from app import main
 
     main._cache.clear()
@@ -126,6 +131,23 @@ def test_order_error_is_shown_not_hidden(client, monkeypatch):
     monkeypatch.setattr(delta_trading.TestnetClient, "from_env", classmethod(denied))
     r = client.post("/api/copy", json={"strategy_id": 1, "amount": 500, "limit_pct": 20, "fraction": 0.3}).json()
     assert "ip_not_whitelisted" in r["error"] and r["orders"] == []
+
+
+def test_blocked_copy_records_all_five_fields_and_alerts(client):
+    r = client.post("/api/copy", json={"strategy_id": 1, "amount": 500, "limit_pct": 20}).json()
+    a = r["action"]
+    for k in ("trader", "detected", "decision", "why", "action"):
+        assert a[k] and a[k] != "-", k
+    assert "$500" in a["trader"] and "20%" in a["trader"]
+    assert len(SENT) == 1 and "Copy paused" in SENT[0] and "Why:" in SENT[0]
+
+
+def test_alert_format_has_five_fields():
+    from xray import notify
+
+    text = notify.format_alert({"strategy": "S", "trader": "t", "detected": "d", "decision": "x", "why": "w",
+                                "action": "2 testnet orders placed"})
+    assert all(f"{k}:" in text for k in ("Trader", "Detected", "Decision", "Why", "Action"))
 
 
 def test_value_endpoint(client):
