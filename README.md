@@ -34,7 +34,14 @@ pytest                             # tests
 | Score | `xray/scorer.py` | Likely = median learned exit. Bad case = worst exit in the 5–95% window filled a minute late at the worst price, or never exiting |
 | Show and guard | `xray/guard.py`, `xray/explain.py`, `xray/value.py` | Card line, plain-language replay story, pause plus resize against the trader's limit, value-for-Delta numbers |
 | Act | `xray/delta_trading.py` | Signed (HMAC-SHA256) Delta testnet client: places the resized strangle as post-only limit orders, cancels after 60 s |
-| App | `app/main.py`, `app/static/` | FastAPI + plain JS/SVG frontend |
+| Alert | `xray/notify.py` | Optional Telegram alert for every guard decision (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) |
+| App | `app/main.py`, `app/static/` | FastAPI + plain JS/SVG frontend; decision record with what the trader did, what was detected, the decision, why and the action |
+
+## Telegram alerts (optional)
+
+1. Create a bot with @BotFather and put its token in `.env` as `TELEGRAM_BOT_TOKEN`.
+2. Send the bot any message, then run `python -m xray.notify --chat-id` and put the number in `TELEGRAM_CHAT_ID`.
+3. `python -m xray.notify --test` sends a test alert. On Vercel, add the same two variables in Project Settings → Environment Variables.
 
 Results: [docs/RESULTS.md](docs/RESULTS.md). Submission write-up: [docs/SUBMISSION.md](docs/SUBMISSION.md).
 
