@@ -205,7 +205,8 @@ def build(store, cards, value, limit, amount, base):
     n_traders = sum(C[i]["traders"] for i in order)
     cd = store["crash_days"]
     n_btc, n_eth = len(cd["BTC"]), len(cd["ETH"])
-    url = base.replace("https://", "")
+    # The slide always shows the public link, even when the numbers were pulled from a local copy of the app.
+    url = "tail-xray.vercel.app" if "localhost" in base or "127.0.0.1" in base else base.replace("https://", "")
 
     prs = Presentation()
     prs.slide_width, prs.slide_height = W, H
@@ -367,9 +368,11 @@ def build(store, cards, value, limit, amount, base):
         f"Clicks Copy. The guard pauses it and offers {usd(amount * frac)} ({frac:.0%} of her budget), "
         "which stays inside her limit on every crash day.",
         "Accepts. The resized order goes to Delta's testnet order API and the guard log records why.",
+        "Her phone buzzes: the same decision arrives in her own Telegram, linked to her account. "
+        "/disconnect stops it.",
     ]
     for k, t in enumerate(demo):
-        y = Inches(1.65) + Inches(0.98) * k
+        y = Inches(1.6) + Inches(0.83) * k
         circ = s.shapes.add_shape(MSO_SHAPE.OVAL, M, y, Inches(0.46), Inches(0.46))
         circ.fill.solid()
         circ.fill.fore_color.rgb = rgb(FILM)
@@ -380,7 +383,7 @@ def build(store, cards, value, limit, amount, base):
         r = p.add_run()
         r.text = str(k + 1)
         r.font.name, r.font.size, r.font.bold, r.font.color.rgb = FONT, Pt(15), True, rgb(CALIPER)
-        text(s, M + Inches(0.7), y + Inches(0.02), Inches(6.5), Inches(0.9), t, size=16, color=INK, line=1.05)
+        text(s, M + Inches(0.7), y + Inches(0.02), Inches(6.5), Inches(0.8), t, size=15, color=INK, line=1.02)
     px, py, pw, ph = Inches(8.35), Inches(1.65), Inches(4.38), Inches(4.85)
     box(s, px, py, pw, ph, FILM, radius=0.03, name="Try it plate")
     text(s, px + Inches(0.35), py + Inches(0.35), pw - Inches(0.7), Inches(0.4), "Open it now", size=14,
@@ -394,14 +397,16 @@ def build(store, cards, value, limit, amount, base):
           [("Copy amount", {"bold": True, "color": BONE})],
           [("Strategy and crash day", {"bold": True, "color": BONE})],
           [("Copy size", {"bold": True, "color": BONE})],
-          [("Market prices and card stats are fetched live from Delta.", {"color": BONE_DIM, "size": 13})]],
+          [("Works on a phone, tablet or laptop. Prices and card stats are live from Delta.",
+            {"color": BONE_DIM, "size": 13})]],
          size=17, space_after=8)
     footer(s, 4)
     notes(s, "~3.5 min, in the app, not on this slide. Keep this slide up only as the fallback if Wi-Fi fails. "
-             "Order step: Delta testnet only accepts orders from whitelisted IPs, so run the app on the laptop "
-             "with the venue IP whitelisted for the order click. The hosted site shows the guard decision and "
-             "Delta's refusal reason honestly. Invite a judge to drag the limit to 60%: the Scalper and Profit "
-             "Engine plates turn green.")
+             "Order step: Delta testnet only accepts orders from whitelisted IPs, so click Copy on the laptop "
+             "running the app locally with the venue IP whitelisted; it places two real testnet orders (proved "
+             "on 17 Dec: orders 2182423365 and 2182423367) and cancels them after 60 s. The hosted site shows the "
+             "same decision. Log in first so the Telegram alert lands on the phone you hold up. Invite a judge to "
+             "drag the limit to 60%, or open the link on their own phone.")
 
     # 5 — accuracy
     s = prs.slides.add_slide(blank)
@@ -486,22 +491,23 @@ def build(store, cards, value, limit, amount, base):
             "Uses Delta's public Marketplace, trade-log and candle endpoints, plus the order API",
             "Models are small: one tree model per strategy, numpy only, no GPU",
             "Library rebuilds nightly; a strategy is re-scored when its position opens",
-            "Deployed today as one FastAPI app in Vercel's Mumbai region",
+            "One FastAPI app in Vercel's Mumbai region, Postgres for accounts, one Telegram bot for every trader",
+            "Already tested end to end: two orders placed and cancelled on Delta testnet",
         ]),
         ("Honest limits", [
             "The learned model imitates the creator's exits; it is not their code",
             "1-minute marks only approximate slippage; older option marks are sparse",
             "Options strategies only. Next: futures, a crash generator harsher than history, "
             "and a plain-language explainer for each replay",
-            "Testnet orders need a whitelisted IP, so the hosted copy shows the decision, not the fill",
+            "Testnet orders need a whitelisted IP, so the hosted site shows the decision and the laptop sends the order",
         ]),
     ]):
         x = M + (colw + Inches(0.43)) * k
         box(s, x, Inches(1.6), colw, Inches(4.9), FILM2, radius=0.03, name=head)
         text(s, x + Inches(0.4), Inches(1.9), colw - Inches(0.8), Inches(0.5), head, size=22, bold=True,
              color=CALIPER)
-        tb = text(s, x + Inches(0.4), Inches(2.6), colw - Inches(0.8), Inches(3.7), items, size=15, color=BONE,
-                  space_after=12, line=1.05)
+        tb = text(s, x + Inches(0.4), Inches(2.5), colw - Inches(0.8), Inches(3.9), items, size=14, color=BONE,
+                  space_after=9, line=1.03)
         for p in tb.text_frame.paragraphs:
             pPr = p._p.get_or_add_pPr()
             pPr.set("marL", str(Emu(Inches(0.25))))
