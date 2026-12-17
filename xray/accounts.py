@@ -239,6 +239,46 @@ def start_link(user_id: int) -> dict:
 _last_check = [0.0]
 
 
+def handle_update(u: dict) -> int:
+    """One message to the bot (from the webhook or from polling): link '/start <code>' (or a bare code) to its
+    user, or unlink the chat on '/disconnect'. Returns 1 if it linked an account."""
+    msg = u.get("message") or {}
+    text = (msg.get("text") or "").strip().lower()
+    chat = msg.get("chat") or {}
+    chat_id = str(chat.get("id", ""))
+    if not chat_id:
+        return 0
+    if text.startswith("/disconnect"):
+        gone = _q("SELECT email FROM users WHERE chat_id = ?", (chat_id,))
+        _q("UPDATE users SET chat_id = NULL, tg_name = NULL WHERE chat_id = ?", (chat_id,), write=True)
+        notify.send(("Disconnected: " + ", ".join(g["email"] for g in gone) + " will no longer get alerts here.")
+                    if gone else "This chat is not connected to any Tail X-ray account.", chat=chat_id)
+        return 0
+    # "/start <code>" from the deep link, or the code typed as a plain message (if the Start button didn't send it)
+    m = re.search(r"\b([0-9a-f]{8})\b", text)
+    if not m:
+        if text:
+            notify.send("To connect, use Connect Telegram on the Tail X-ray site and send me the code it shows. "
+                        "Send /disconnect to stop alerts.", chat=chat_id)
+        return 0
+    user = _q("SELECT * FROM users WHERE link_code = ?", (m.group(1),), one=True)
+    if not user or time.time() - (user.get("link_code_at") or 0) > CODE_TTL_S:
+        notify.send("That code has expired or is wrong. Press Connect Telegram on the site again for a new one.", chat=chat_id)
+        return 0
+    name = chat.get("username") or chat.get("first_name") or ""
+    _q("UPDATE users SET chat_id = ?, tg_name = ?, link_code = NULL WHERE id = ?", (chat_id, name, user["id"]), write=True)
+    notify.send(f"Connected: Tail X-ray guard alerts for {user['email']} will arrive here. "
+                "Send /disconnect any time to stop them.", chat=chat_id)
+    return 1
+
+
+def webhook_secret() -> str | None:
+    """The secret Telegram sends back in X-Telegram-Bot-Api-Secret-Token, derived from the bot token so no extra
+    setting is needed. Only Telegram (which we gave it to in setWebhook) and this server know it."""
+    token, _ = notify._env()
+    return hmac.new(token.encode(), b"tail-xray-webhook", hashlib.sha256).hexdigest()[:48] if token else None
+
+
 def check_telegram_links(min_gap_s: float = 0) -> int:
     """Read the bot's pending messages: link any '/start <code>' (or a bare code) to its user, and unlink the chat
     on '/disconnect'. Returns how many were linked. min_gap_s skips the call if one ran that recently."""
@@ -252,35 +292,13 @@ def check_telegram_links(min_gap_s: float = 0) -> int:
         r = httpx.get(notify.API.format(token=token, method="getUpdates"), params={"timeout": 0}, timeout=8).json()
     except Exception:
         return 0
+    if not r.get("ok"):  # 409: a webhook is set, so Telegram pushes updates to /api/telegram/webhook instead
+        _last_check[0] = time.time() + 600
+        return 0
     updates, linked, last = r.get("result", []), 0, None
     for u in updates:
         last = u.get("update_id", last)
-        msg = u.get("message") or {}
-        text = (msg.get("text") or "").strip().lower()
-        chat_id = str((msg.get("chat") or {}).get("id", ""))
-        if text.startswith("/disconnect") and chat_id:
-            gone = _q("SELECT email FROM users WHERE chat_id = ?", (chat_id,))
-            _q("UPDATE users SET chat_id = NULL, tg_name = NULL WHERE chat_id = ?", (chat_id,), write=True)
-            notify.send(("Disconnected: " + ", ".join(g["email"] for g in gone) + " will no longer get alerts here.")
-                        if gone else "This chat is not connected to any Tail X-ray account.", chat=chat_id)
-            continue
-        # "/start <code>" from the deep link, or the code typed as a plain message (if the Start button didn't send it)
-        m = re.search(r"\b([0-9a-f]{8})\b", text)
-        if not m:
-            if chat_id and text:
-                notify.send("To connect, use Connect Telegram on the Tail X-ray site and send me the code it shows. "
-                            "Send /disconnect to stop alerts.", chat=chat_id)
-            continue
-        user = _q("SELECT * FROM users WHERE link_code = ?", (m.group(1),), one=True)
-        if not user or time.time() - (user.get("link_code_at") or 0) > CODE_TTL_S:
-            continue
-        chat = msg.get("chat") or {}
-        name = chat.get("username") or chat.get("first_name") or ""
-        _q("UPDATE users SET chat_id = ?, tg_name = ?, link_code = NULL WHERE id = ?",
-           (str(chat.get("id")), name, user["id"]), write=True)
-        notify.send(f"Connected: Tail X-ray guard alerts for {user['email']} will arrive here. "
-                    "Send /disconnect any time to stop them.", chat=str(chat.get("id")))
-        linked += 1
+        linked += handle_update(u)
     if last is not None:  # mark these updates as read so they are not processed twice
         try:
             httpx.get(notify.API.format(token=token, method="getUpdates"), params={"offset": last + 1, "timeout": 0}, timeout=8)
