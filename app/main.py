@@ -318,6 +318,9 @@ def status():
     relay = os.environ.get("DELTA_RELAY_URL")
     has_key = bool(os.environ.get("DELTA_API_KEY")) or relay
     orders = {"mode": "relay" if relay else "direct" if has_key else "off"}
+    if orders["mode"] == "direct" and os.environ.get("VERCEL"):
+        # hosted without the relay: Vercel's outbound IP changes on every call, so Delta's whitelist refuses orders
+        orders.update(ok=False, needs_relay=True)
     if relay:
         try:
             h = _ttl("relay_health", 30, lambda: httpx.get(relay.rstrip("/") + "/health", timeout=4).json())
