@@ -193,7 +193,9 @@ function mindmap() {
 async function strip() {
   let s;
   try { s = await api("/api/status"); } catch { $("#strip").innerHTML = `<span class="dot bad"></span>Server unreachable`; return; }
-  const ord = s.orders.mode === "off" ? `<span class="dot bad"></span>Orders off` : s.orders.ok === false ? `<span class="dot bad"></span>Order relay down`
+  const ord = s.orders.mode === "off" ? `<span class="dot bad"></span>Orders off`
+    : s.orders.needs_relay ? `<span class="dot warn"></span>Orders need the relay · guard decisions still live`
+    : s.orders.ok === false ? `<span class="dot bad"></span>Order relay down`
     : `<span class="dot ok"></span>Orders ready${s.orders.mode === "relay" ? " via fixed-IP relay" : ""}`;
   $("#strip").innerHTML = `<span>${s.delta.ok ? `<span class="dot ok"></span>Delta live · ${s.delta.ms} ms` : `<span class="dot bad"></span>Delta unreachable`}</span>
     <span>${ord}</span>${s.orders.last ? `<span>Last order ${istTime(s.orders.last.at)} · ${s.orders.last.ok ? "placed" : "refused"}</span>` : ""}
