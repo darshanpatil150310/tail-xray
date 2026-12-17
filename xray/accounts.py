@@ -15,6 +15,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
+import json
 import os
 import re
 import secrets
@@ -66,6 +67,14 @@ def _connect():
         conn.execute(f"""CREATE TABLE IF NOT EXISTS users (
             id {id_col}, email TEXT UNIQUE NOT NULL, pw_hash TEXT NOT NULL, chat_id TEXT,
             tg_name TEXT, link_code TEXT, link_code_at BIGINT, created_at BIGINT NOT NULL)""")
+        # A trader's own data: their strategies (spec + last replay summary), their settings, their decisions.
+        conn.execute(f"""CREATE TABLE IF NOT EXISTS strategies (
+            id {id_col}, user_id INTEGER NOT NULL, name TEXT NOT NULL, spec TEXT NOT NULL, summary TEXT,
+            created_at BIGINT NOT NULL, updated_at BIGINT NOT NULL)""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS prefs (
+            user_id INTEGER PRIMARY KEY, limit_pct DOUBLE PRECISION, amount DOUBLE PRECISION)""")
+        conn.execute(f"""CREATE TABLE IF NOT EXISTS decisions (
+            id {id_col}, user_id INTEGER, entry TEXT NOT NULL, at BIGINT NOT NULL)""")
         conn.commit()
         _ready.add(key)
     return conn, pg
@@ -167,6 +176,34 @@ def log_in(email: str, password: str) -> dict:
     return user
 
 
+JUDGE_EMAIL = "judge@tailxray.app"
+JUDGE_SEED = [
+    {"name": "BTC short strangle", "underlying": "BTC", "leverage": 10, "entry_ist": "10:00", "stop_loss_pct": 15,
+     "take_profit_pct": 0, "legs": [{"kind": "put", "side": "sell", "dist_pct": -3}, {"kind": "call", "side": "sell", "dist_pct": 3}]},
+    {"name": "ETH iron condor", "underlying": "ETH", "leverage": 8, "entry_ist": "09:30", "stop_loss_pct": 0,
+     "take_profit_pct": 0, "legs": [{"kind": "put", "side": "sell", "dist_pct": -2}, {"kind": "put", "side": "buy", "dist_pct": -5},
+                                    {"kind": "call", "side": "sell", "dist_pct": 2}, {"kind": "call", "side": "buy", "dist_pct": 5}]},
+]
+
+
+def judge_user() -> dict:
+    """One shared demo account for judges: no sign-up, two saved strategies and a 15% limit ready to try.
+    Its password is random and never shown: the only way in is the Judge mode button."""
+    import secrets
+
+    user = _q("SELECT * FROM users WHERE email = ?", (JUDGE_EMAIL,), one=True)
+    if not user:
+        _q("INSERT INTO users (email, pw_hash, created_at) VALUES (?, ?, ?)",
+           (JUDGE_EMAIL, hash_password(secrets.token_urlsafe(24)), int(time.time())), write=True)
+        user = _q("SELECT * FROM users WHERE email = ?", (JUDGE_EMAIL,), one=True)
+    if not list_strategies(user["id"]):
+        for spec in JUDGE_SEED:
+            save_strategy(user["id"], spec, None)
+    if not get_prefs(user["id"]):
+        save_prefs(user["id"], 15, 500)
+    return user
+
+
 def get_user(user_id: int | None) -> dict | None:
     if not user_id:
         return None
@@ -254,3 +291,62 @@ def check_telegram_links(min_gap_s: float = 0) -> int:
 
 def unlink(user_id: int) -> None:
     _q("UPDATE users SET chat_id = NULL, tg_name = NULL WHERE id = ?", (user_id,), write=True)
+
+
+# ---------------------------------------------------------------- the trader's own data ------------------------
+MAX_STRATEGIES = 50
+
+
+def _strategy_row(r: dict) -> dict:
+    return {"id": r["id"], "name": r["name"], "spec": json.loads(r["spec"]),
+            "summary": json.loads(r["summary"]) if r.get("summary") else None,
+            "created_at": r["created_at"], "updated_at": r["updated_at"]}
+
+
+def list_strategies(user_id: int) -> list[dict]:
+    rows = _q("SELECT * FROM strategies WHERE user_id = ? ORDER BY updated_at DESC", (user_id,))
+    return [_strategy_row(r) for r in rows]
+
+
+def save_strategy(user_id: int, spec: dict, summary: dict | None, strategy_id: int | None = None) -> dict:
+    now, name = int(time.time()), spec.get("name") or "My strategy"
+    if strategy_id:
+        if not _q("SELECT id FROM strategies WHERE id = ? AND user_id = ?", (strategy_id, user_id), one=True):
+            raise AccountError(404, "That strategy is not in your account.")
+        _q("UPDATE strategies SET name = ?, spec = ?, summary = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+           (name, json.dumps(spec), json.dumps(summary) if summary else None, now, strategy_id, user_id), write=True)
+        sid = strategy_id
+    else:
+        n = _q("SELECT COUNT(*) AS n FROM strategies WHERE user_id = ?", (user_id,), one=True)
+        if n and n["n"] >= MAX_STRATEGIES:
+            raise AccountError(409, f"You can keep up to {MAX_STRATEGIES} strategies. Delete one first.")
+        _q("INSERT INTO strategies (user_id, name, spec, summary, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+           (user_id, name, json.dumps(spec), json.dumps(summary) if summary else None, now, now), write=True)
+        sid = _q("SELECT id FROM strategies WHERE user_id = ? AND created_at = ? ORDER BY id DESC",
+                 (user_id, now), one=True)["id"]
+    return _strategy_row(_q("SELECT * FROM strategies WHERE id = ?", (sid,), one=True))
+
+
+def delete_strategy(user_id: int, strategy_id: int) -> None:
+    _q("DELETE FROM strategies WHERE id = ? AND user_id = ?", (strategy_id, user_id), write=True)
+
+
+def get_prefs(user_id: int) -> dict | None:
+    r = _q("SELECT limit_pct, amount FROM prefs WHERE user_id = ?", (user_id,), one=True)
+    return {"limit_pct": r["limit_pct"], "amount": r["amount"]} if r else None
+
+
+def save_prefs(user_id: int, limit_pct: float, amount: float) -> None:
+    _q("DELETE FROM prefs WHERE user_id = ?", (user_id,), write=True)
+    _q("INSERT INTO prefs (user_id, limit_pct, amount) VALUES (?, ?, ?)", (user_id, limit_pct, amount), write=True)
+
+
+def log_decision(user_id: int | None, entry: dict) -> None:
+    _q("INSERT INTO decisions (user_id, entry, at) VALUES (?, ?, ?)", (user_id, json.dumps(entry), int(time.time())),
+       write=True)
+
+
+def recent_decisions(user_id: int | None, limit: int = 30) -> list[dict]:
+    rows = (_q("SELECT entry FROM decisions WHERE user_id = ? ORDER BY id DESC LIMIT ?", (user_id, limit)) if user_id
+            else _q("SELECT entry FROM decisions WHERE user_id IS NULL ORDER BY id DESC LIMIT ?", (limit,)))
+    return [json.loads(r["entry"]) for r in rows]

@@ -20,6 +20,46 @@ def fee_per_day(amount: float, size_mult: float, trades_per_day: float) -> float
     return amount * size_mult * LEGS * FILLS_PER_TRADE * config.FEE_RATE * trades_per_day
 
 
+def calculator(summary: dict, strategies: list[dict], traders: int, quit_pct: float) -> dict:
+    """Delta's side, for `traders` copiers who each put `amount` into these strategies (spread like today's real
+    copiers: by each strategy's live subscriber count). Every rate comes from the library; quit_pct (how many
+    traders leave after a loss beyond their own limit) is the one assumption, and it is a slider.
+
+    - at_risk: copiers whose strategy's worst replayed day breaks their limit.
+    - kept_by_guard: of those, the ones who would have quit after that day and instead stay, because the guard
+      sized them down before it (only where a size fits).
+    - fees: 0.03% of notional per fill (Delta's fee), from each strategy's real trades per day and size.
+    """
+    rows = {r["id"]: r for r in summary["rows"]}
+    subs = {s["meta"]["id"]: max(0, int(s["meta"].get("traders") or 0)) for s in strategies}
+    total = sum(subs.values()) or len(subs) or 1
+    at_risk = kept = fee_kept_day = fee_all_day = fee_guard_day = 0.0
+    for sid, n in subs.items():
+        share = (n if sum(subs.values()) else 1) / total
+        r, cnt = rows[sid], traders * share
+        full = r["fee_per_day_full_usd"]
+        fee_all_day += cnt * full
+        if r["action"] == "pause":
+            at_risk += cnt
+            if r["fraction"]:
+                k = cnt * quit_pct / 100
+                kept += k
+                fee_kept_day += k * full  # a kept trader keeps trading at full size the next month
+                fee_guard_day += cnt * (r["fee_per_day_resized_usd"] or 0)
+            else:
+                fee_guard_day += 0
+        else:
+            fee_guard_day += cnt * full
+    return {
+        "traders": traders, "quit_pct": quit_pct,
+        "at_risk_traders": round(at_risk), "kept_traders": round(kept),
+        "fees_per_month_usd": round(fee_all_day * 30, 2),
+        "fees_per_month_with_guard_usd": round(fee_guard_day * 30, 2),
+        "fees_saved_per_year_usd": round(fee_kept_day * 365, 2),
+        "volume_per_month_usd": round(fee_all_day * 30 / config.FEE_RATE, 0),
+    }
+
+
 def value_summary(strategies: list[dict], limit_pct: float, amount: float = 500.0) -> dict:
     rows, over_cap, scored_cap, paused, kept = [], 0.0, 0.0, 0, 0
     for s in strategies:

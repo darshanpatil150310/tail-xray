@@ -48,6 +48,13 @@ class TestnetClient:
             load_dotenv(config.ROOT / ".env")
         except ImportError:
             pass
+        relay = os.environ.get("DELTA_RELAY_URL")
+        if relay:  # orders go through the relay on a whitelisted IP; the key lives there, not here
+            if not os.environ.get("RELAY_TOKEN"):
+                raise DeltaError(0, "DELTA_RELAY_URL is set but RELAY_TOKEN is missing, so the order was not sent")
+            c = cls("", "", os.environ.get("DELTA_TRADING_BASE", config.TESTNET_API))
+            c.relay, c.relay_token = relay.rstrip("/"), os.environ["RELAY_TOKEN"]
+            return c
         key = os.environ.get("DELTA_API_KEY")
         secret = os.environ.get("DELTA_API_SECRET") or os.environ.get("DELTA_API_KEY_SECRET")
         if not key or not secret:
@@ -58,10 +65,32 @@ class TestnetClient:
     # clock has drifted gets "expired_signature"; Delta's reply carries its server_time, which we learn from.
     clock_offset = 0
     timeout = 10  # seconds per Delta call
+    relay: str | None = None
+    relay_token: str | None = None
+
+    def _via_relay(self, method: str, path: str, query: str, payload: str):
+        """Send the call to the relay (relay/relay.py), which signs it with the key and forwards it from its
+        whitelisted IP. The relay request itself is signed with RELAY_TOKEN; the token is never sent."""
+        ts = str(int(time.time()))
+        sig = hmac.new(self.relay_token.encode(), (ts + method + path + query + payload).encode(), hashlib.sha256).hexdigest()
+        try:
+            r = httpx.post(self.relay + "/delta", json={"method": method, "path": path, "query": query, "body": payload},
+                           headers={"X-Relay-Ts": ts, "X-Relay-Sig": sig, "User-Agent": config.USER_AGENT},
+                           timeout=self.timeout + 5)
+        except httpx.HTTPError as e:
+            raise DeltaError(0, f"the order relay at {self.relay} did not answer ({type(e).__name__}), so nothing was sent")
+        if r.status_code != 200:
+            raise DeltaError(0, f"the order relay refused the call ({r.status_code}: {r.text[:200]})")
+        out = r.json()
+        if out["status"] >= 400:
+            raise DeltaError(out["status"], out["body"][:500])
+        return json.loads(out["body"]).get("result")
 
     def request(self, method: str, path: str, params: dict | None = None, body: dict | None = None):
         query = ("?" + urlencode(params)) if params else ""
         payload = json.dumps(body, separators=(",", ":")) if body is not None else ""
+        if self.relay:
+            return self._via_relay(method, path, query, payload)
         for attempt in range(2):
             ts = str(int(time.time()) + TestnetClient.clock_offset)
             headers = {
