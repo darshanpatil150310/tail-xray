@@ -10,15 +10,15 @@
 <meta name="format-detection" content="telephone=no">
 <title>Tail X-ray</title>
 <meta name="description" content="Tail X-ray: see a copy-trading strategy's worst real crash day before you copy it. Built on Delta Exchange's API.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=14">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Cpath d='M16 5v5M16 19v9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M16 19v9' stroke='%23ff3b30' stroke-width='2.4' stroke-linecap='round'/%3E%3Crect x='11.5' y='10' width='9' height='9' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="/static/app.js?v=17" as="script">
+<link rel="preload" href="/static/extras.js?v=17" as="script">
+<link rel="stylesheet" href="/static/style.css?v=17">
 </head>
 <body>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <header class="bar">
-  <a class="mark" href="#top" aria-label="Tail X-ray home"><span class="mark-x" aria-hidden="true">✕</span>Tail X-ray</a>
+  <a class="mark" href="#top" aria-label="Tail X-ray home"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1d1d1f"/><path d="M16 5v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="11.5" y="10" width="9" height="9" rx="2" fill="#fff"/><path d="M16 19v9" stroke="#ff3b30" stroke-width="2.4" stroke-linecap="round"/></svg>Tail X-ray</a>
   <div class="instrument">
     <label for="limit">Daily loss limit</label>
     <input type="range" id="limit" min="1" max="100" value="20" aria-describedby="limitOut">
@@ -203,7 +203,7 @@
 
 <dialog id="guard" aria-labelledby="gTitle"><div id="guardBody"></div></dialog>
 <footer>Team TechMasters · Delta Exchange × Techfest IIT Bombay · Delta public API + testnet orders · Replays are estimates, not forecasts. The guard never closes positions.</footer>
-<script src="/static/app.js?v=14"></script>
-<script src="/static/extras.js?v=14"></script>
+<script src="/static/app.js?v=17" defer></script>
+<script src="/static/extras.js?v=17" defer></script>
 </body>
 </html>
