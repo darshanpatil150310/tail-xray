@@ -163,6 +163,12 @@ def test_status_reports_order_route(client, monkeypatch):  # noqa: F811
     monkeypatch.delenv("DELTA_API_KEY", raising=False)
     s = client.get("/api/status").json()
     assert s["orders"]["mode"] == "off" and s["storage"] == "sqlite"
+    monkeypatch.setenv("DELTA_API_KEY", "k")
+    monkeypatch.setenv("VERCEL", "1")
+    hosted = client.get("/api/status").json()["orders"]
+    assert hosted["mode"] == "direct" and hosted["needs_relay"] and hosted["ok"] is False
+    monkeypatch.delenv("VERCEL")
+    assert "needs_relay" not in client.get("/api/status").json()["orders"]
 
 
 def test_post_only_prices_rest_on_the_book():
