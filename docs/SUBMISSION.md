@@ -12,7 +12,11 @@ An Algo Marketplace card shows a strategy's last seven days: return, drawdown, S
 1. **Learn.** From each strategy's public trade log (468 closed trades across the five), it learns today's typical position (entry time, strikes and size of the last 20 trades) and the strategy's exit behaviour. A gradient-boosted tree model per strategy scores every minute of a trade on six inputs (P&L, loss vs premium, minutes held, minutes to expiry, spot move, distance to the nearest strike) and outputs the chance it closes in that minute.
 2. **Crash.** It replays that position through **120 real crash days** (30 BTC, 90 ETH: the high or low moved 8%+ from the open, 1 Jan 2024 to 14 Dec 2026), minute by minute on Delta's own 1-minute option mark prices, expired options included.
 3. **Show.** One line on the card: the worst replayed day, as a *likely* case (it exits the way it usually does) and a *bad* case (the stop fills a minute late at that minute's worst price, or never fires). A plain-language replay explains each day: when it sold, which strike broke, when the trader's limit was crossed.
-4. **Guard.** The trader sets one daily loss limit. If a strategy can break it, the copy is **paused and no order is sent**; the guard explains why and offers the largest size that stays inside the limit on every replayed day. If the trader accepts, the **resized order is placed through Delta's order API** (testnet: signed requests, post-only limit sells, cancelled after 60 s). It never closes positions; the trader decides.
+4. **Guard.** The trader sets one daily loss limit. If a strategy can break it, the copy is **paused and no order is sent**; the guard explains why and offers the largest size that stays inside the limit on every replayed day. If the trader accepts, the **resized order is placed through Delta's order API** (testnet: signed requests, post-only limit sells, cancelled after 60 s). The guard can also **hedge**: it buys protective options so the copy stays inside the limit (BTC Consistent Strangles at $500 and 15%: worst day −87% → −31% with the hedge, copied at 45% size). It never closes positions; the trader decides.
+
+## Also in the live app
+
+**Judge mode** (one click opens a ready demo account) · **confidence level** on every X-ray (from trade count and replay accuracy) · **stress test** (crash moves worse than history) · **live watch** of open positions against the limit · **money calculator** for Delta · real **accounts** saved in Postgres · **run your own strategy** through the crash library · **Telegram alerts** via webhook (`/disconnect` unlinks) · a 10-slide pitch at **tail-xray.vercel.app/deck**, all numbers live.
 
 ## The user journey (works end to end in the live app)
 
@@ -37,11 +41,12 @@ Riya has $500 and a 15% daily limit. All five plates turn red. She opens the Sca
 - **$378,920** of copied capital sits in strategies whose worst replayed day breaks a 15% limit: 100% of the options capital scored.
 - **5 of 5** paused strategies stay copyable at a smaller size (15–25%), so the copier keeps trading instead of skipping the strategy or leaving after an 86% day.
 - **$2.76/day** in fees (0.03% of notional per fill, at each strategy's 30-day trade rate) is still earned from one $500 copier at the resized sizes, against $0 if they leave.
+- **Retention value** (`/api/value`, 1,000 copiers, 30% would quit after a crash day): about **$208,663/yr** in fees kept by keeping 300 copiers trading.
 - **What we'd measure with Delta:** copiers still active 30 days after a crash day with the guard on vs off; copied volume kept; creators earning a "crash-tested" line on their card. We don't claim a revenue total we haven't measured.
 
 ## Could Delta ship it?
 
-It uses only Delta's public endpoints (`/v2/strategies`, `/v2/strategies/trades`, `/v2/history/candles` with `MARK:` symbols, `/v2/tickers`) plus the authenticated order API. Each model is a small tree ensemble written in numpy, with no GPU and no heavy infrastructure. The crash library rebuilds nightly (about 15 min) and a strategy is re-scored when it opens a position. Today it runs as one FastAPI app with a plain JS/SVG frontend in Vercel's Mumbai region; 68 automated tests. Telegram alerts use the Bot API with two environment variables.
+It uses only Delta's public endpoints (`/v2/strategies`, `/v2/strategies/trades`, `/v2/history/candles` with `MARK:` symbols, `/v2/tickers`) plus the authenticated order API. Each model is a small tree ensemble written in numpy, with no GPU and no heavy infrastructure. The crash library rebuilds nightly (about 15 min) and a strategy is re-scored when it opens a position. Today it runs as one FastAPI app with a plain JS/SVG frontend in Vercel's Mumbai region; 103 automated tests. Telegram alerts use a signed Bot API webhook. For live orders from the cloud, a small relay (``relay/``) on a fixed Indian IP forwards signed orders, since Delta requires whitelisted IPs.
 
 ## Honest limits and next steps
 
@@ -56,4 +61,5 @@ The learned model imitates the creator's exits; it is not their code. 1-minute m
 | The AI really works | Per-strategy exit model scores every minute of each replay on request; outputs change with every input |
 | Interactive | Limit, amount, strategy, crash day and copy size are all live inputs |
 | Case for Delta | `/api/value`: capital at risk, strategies kept by resizing, fees kept per copier, recomputed for each limit and amount |
-| Code and backup | Public repo with a run README (Python 3.12, `uvicorn app.main:app`) and 68 tests |
+| Block / resize / hedge | Each decision sends its order to Delta and writes a decision record |
+| Code and backup | Public repo with a run README (Python 3.12, `uvicorn app.main:app`) and 103 tests |
