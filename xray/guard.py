@@ -39,7 +39,7 @@ def validate(amount, limit_pct) -> tuple[float, float]:
         amount, limit = float(amount), float(limit_pct)
     except (TypeError, ValueError):
         raise ValueError("Amount and loss limit must be numbers.")
-    if math.isnan(amount) or amount <= 0 or amount > MAX_AMOUNT:
+    if math.isnan(amount) or amount < 1 or amount > MAX_AMOUNT:
         raise ValueError(f"Amount must be between $1 and ${MAX_AMOUNT:,.0f}.")
     if math.isnan(limit):
         raise ValueError("Loss limit must be a number.")

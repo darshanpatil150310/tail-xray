@@ -49,9 +49,11 @@ def format_alert(entry: dict) -> str:
     return "\n".join(lines)[:3900]
 
 
-def send(text: str, timeout: float = 4.0) -> bool:
-    """Send a message. Returns True if Telegram accepted it. Never raises: alerts must not break the guard."""
-    token, chat = _env()
+def send(text: str, timeout: float = 4.0, chat: str | None = None) -> bool:
+    """Send a message to `chat` (default: TELEGRAM_CHAT_ID). Returns True if Telegram accepted it.
+    Never raises: alerts must not break the guard."""
+    token, default_chat = _env()
+    chat = chat or default_chat
     if not (token and chat):
         return False
     try:

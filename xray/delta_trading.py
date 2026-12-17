@@ -54,15 +54,29 @@ class TestnetClient:
             raise DeltaError(0, "no Delta testnet API key is set on this server, so the resized order was not sent. Set DELTA_API_KEY and DELTA_API_SECRET to enable it")
         return cls(key, secret, os.environ.get("DELTA_TRADING_BASE", config.TESTNET_API))
 
+    # Seconds to add to the local clock to match Delta's. Signatures expire after 5 s, so a laptop whose
+    # clock has drifted gets "expired_signature"; Delta's reply carries its server_time, which we learn from.
+    clock_offset = 0
+    timeout = 10  # seconds per Delta call
+
     def request(self, method: str, path: str, params: dict | None = None, body: dict | None = None):
         query = ("?" + urlencode(params)) if params else ""
         payload = json.dumps(body, separators=(",", ":")) if body is not None else ""
-        ts = str(int(time.time()))
-        headers = {
-            "api-key": self.key, "timestamp": ts, "signature": sign(self.secret, method, ts, path, query, payload),
-            "User-Agent": config.USER_AGENT, "Content-Type": "application/json",
-        }
-        r = httpx.request(method, self.base + path + query, content=payload or None, headers=headers, timeout=20)
+        for attempt in range(2):
+            ts = str(int(time.time()) + TestnetClient.clock_offset)
+            headers = {
+                "api-key": self.key, "timestamp": ts, "signature": sign(self.secret, method, ts, path, query, payload),
+                "User-Agent": config.USER_AGENT, "Content-Type": "application/json",
+            }
+            r = httpx.request(method, self.base + path + query, content=payload or None, headers=headers, timeout=self.timeout)
+            if r.status_code == 401 and attempt == 0 and "expired_signature" in r.text:
+                try:
+                    server_time = int(r.json()["error"]["context"]["server_time"])
+                except (ValueError, KeyError, TypeError):
+                    break
+                TestnetClient.clock_offset = server_time - int(time.time())
+                continue
+            break
         if r.status_code >= 400:
             raise DeltaError(r.status_code, r.text[:500])
         return r.json().get("result")
@@ -100,7 +114,7 @@ class TestnetClient:
 def option_chain(underlying: str, base: str = config.PUBLIC_API) -> list[dict]:
     r = httpx.get(f"{base}/v2/tickers", params={"contract_types": "put_options,call_options",
                                                 "underlying_asset_symbols": underlying},
-                  headers={"User-Agent": config.USER_AGENT}, timeout=20)
+                  headers={"User-Agent": config.USER_AGENT}, timeout=10)
     r.raise_for_status()
     return r.json().get("result", [])
 
