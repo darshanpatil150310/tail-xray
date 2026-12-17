@@ -16,12 +16,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from xray import config, delta_public, delta_trading, notify
+from xray import accounts, config, delta_public, delta_trading, notify
 from xray.exit_model import features_from_path
 from xray.explain import explain
 from xray.guard import check, validate
@@ -222,18 +222,102 @@ class CopyRequest(BaseModel):
     keep: bool = False
 
 
-def _log(entry: dict, alert: bool = False) -> dict:
-    """Record one guard decision: what the trader did, what was detected, the decision, why, and the action."""
+def _log(entry: dict, alert: bool = False, chat: str | None = None) -> dict:
+    """Record one guard decision: what the trader did, what was detected, the decision, why, and the action.
+    Alerts go to the signed-in trader's own Telegram chat if they linked one, else to the server's default chat."""
     entry.setdefault("trader", "-")
     entry["at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     if alert:
-        entry["alerted"] = notify.send(notify.format_alert(entry))
+        entry["alerted"] = notify.send(notify.format_alert(entry), chat=chat)
     ACTIONS.appendleft(entry)
     return entry
 
 
+# ---------------------------------------------------------------- accounts -------------------------------------
+COOKIE = "xray_session"
+
+
+def current_user(request: Request) -> dict | None:
+    try:
+        return accounts.get_user(accounts.read_session(request.cookies.get(COOKIE)))
+    except Exception:
+        return None  # storage down: the app still works signed out
+
+
+def _need_user(request: Request) -> dict:
+    user = current_user(request)
+    if not user:
+        raise HTTPException(401, "Log in first.")
+    return user
+
+
+class Credentials(BaseModel):
+    email: str
+    password: str
+
+
+def _start_session(request: Request, response: Response, user: dict) -> dict:
+    secure = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+    response.set_cookie(COOKIE, accounts.make_session(user["id"]), max_age=accounts.SESSION_DAYS * 86400,
+                        httponly=True, samesite="lax", secure=secure)
+    return {"user": accounts.public(user)}
+
+
+def _accounts_call(fn, *args):
+    try:
+        return fn(*args)
+    except accounts.AccountError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.post("/api/account/signup")
+def signup(body: Credentials, request: Request, response: Response):
+    return _start_session(request, response, _accounts_call(accounts.sign_up, body.email, body.password))
+
+
+@app.post("/api/account/login")
+def login(body: Credentials, request: Request, response: Response):
+    return _start_session(request, response, _accounts_call(accounts.log_in, body.email, body.password))
+
+
+@app.post("/api/account/logout")
+def logout(response: Response):
+    response.delete_cookie(COOKIE)
+    return {"user": None}
+
+
+@app.get("/api/account")
+def me(request: Request):
+    try:
+        accounts.check_telegram_links(min_gap_s=20)
+    except Exception:
+        pass
+    return {"user": accounts.public(current_user(request)), "bot": accounts.bot_username()}
+
+
+@app.post("/api/account/telegram/start")
+def telegram_start(request: Request):
+    return _accounts_call(accounts.start_link, _need_user(request)["id"])
+
+
+@app.post("/api/account/telegram/check")
+def telegram_check(request: Request):
+    user = _need_user(request)
+    accounts.check_telegram_links()
+    return {"user": accounts.public(accounts.get_user(user["id"]))}
+
+
+@app.post("/api/account/telegram/disconnect")
+def telegram_disconnect(request: Request):
+    user = _need_user(request)
+    accounts.unlink(user["id"])
+    return {"user": accounts.public(accounts.get_user(user["id"]))}
+
+
 @app.post("/api/copy")
-def copy(req: CopyRequest):
+def copy(req: CopyRequest, request: Request):
+    user = current_user(request)
+    chat = (user or {}).get("chat_id")
     s = with_live(strategy(req.strategy_id), live_meta())
     try:
         d = check(s, req.amount, req.limit_pct)
@@ -248,7 +332,7 @@ def copy(req: CopyRequest):
         return {"decision": d.__dict__, "orders": [], "action": _log({
             "strategy": name, "trader": f"tried to copy ${d.amount:,.0f} at a {d.limit_pct:.0f}% daily limit",
             "detected": f"worst replayed day {d.worst_bad_pct:.1f}% vs limit {d.limit_pct:.0f}%",
-            "decision": "paused: copy blocked, no order sent", "why": d.reasons[0], "action": "blocked"}, alert=True)}
+            "decision": "paused: copy blocked, no order sent", "why": d.reasons[0], "action": "blocked"}, alert=True, chat=chat)}
     fraction = 1.0 if (d.action == "allow" or req.go_anyway) and req.fraction is None else float(req.fraction or 0)
     if not 0 < fraction <= 1:
         raise HTTPException(422, "fraction must be between 0 and 1")
@@ -274,11 +358,14 @@ def copy(req: CopyRequest):
     except Exception as e:  # network etc.: show it, never pretend
         error = f"Order placement failed: {e}"
     label = "go anyway (full size)" if req.go_anyway else f"copy at {fraction:.0%}"
+    rejected = sum(1 for o in results if o.get("state") == "cancelled")  # post-only that would have crossed the book
+    action = (f"order error: {error}" if error or not results
+              else f"{len(results)} testnet orders placed" if not rejected
+              else f"{len(results)} testnet orders sent, {rejected} cancelled by Delta (post-only would have crossed)")
     act = _log({"strategy": name, "trader": trader,
                 "detected": f"worst replayed day {d.worst_bad_pct:.1f}% vs limit {d.limit_pct:.0f}%",
-                "decision": label, "why": d.reasons[-1],
-                "action": (f"{len(results)} testnet orders placed" if results and not error else f"order error: {error}")},
-               alert=True)
+                "decision": label, "why": d.reasons[-1], "action": action},
+               alert=True, chat=chat)
     return {"decision": d.__dict__, "fraction": fraction, "orders": results, "error": error, "action": act}
 
 
@@ -287,6 +374,7 @@ def _sweep_demo_orders() -> None:
     serverless host (Vercel) freezes the app between requests, so a background timer would never fire."""
     try:
         client = delta_trading.TestnetClient.from_env()
+        client.timeout = 5  # housekeeping must never hold up a judge's click
         for oid in client.sweep_demo_orders(max_age_s=60):
             _log({"strategy": "-", "detected": "-", "decision": "-", "why": "demo orders are cancelled after 60 s",
                   "action": f"testnet order {oid} cancelled"})
@@ -304,9 +392,11 @@ def egress_ip():
 
 
 @app.get("/api/alerts")
-def alerts_status():
+def alerts_status(request: Request):
     """Whether Telegram alerts are configured on this server (never returns the token or chat id)."""
-    return {"telegram": notify.enabled()}
+    user = current_user(request)
+    return {"telegram": notify.enabled() or bool(user and user.get("chat_id")),
+            "personal": bool(user and user.get("chat_id"))}
 
 
 @app.post("/api/alerts/test")
@@ -319,6 +409,10 @@ def alerts_test():
 @app.get("/api/actions")
 def actions():
     _sweep_demo_orders()
+    try:
+        accounts.check_telegram_links(min_gap_s=20)  # picks up /disconnect (and late link codes) from the bot
+    except Exception:
+        pass
     return list(ACTIONS)
 
 
