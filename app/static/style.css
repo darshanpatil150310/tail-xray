@@ -408,8 +408,8 @@ dialog{max-height:min(90vh,90dvh);overflow:auto;overscroll-behavior:contain}
 #stress.open>.stress-grid,#watch.open>.watch-body{clip-path:inset(0 0 0 0)}
 #value-h>.calc{transform:scale(.94)}#value-h.open>.calc{transform:none}
 #map .mindmap .edges path{stroke-dasharray:600;stroke-dashoffset:600}
-#map.open .mindmap .edges path{animation:draw 1.4s var(--ease) forwards;animation-delay:var(--d)}
-#map .node{opacity:0}#map.open .node{animation:pop .5s var(--ease) forwards;animation-delay:var(--d)}
+#map.open .seen .mindmap .edges path,#map.open .mindmap.seen .edges path{animation:draw 2.4s var(--ease) forwards;animation-delay:calc(var(--d)*2)}
+#map .node{opacity:0}#map.open .seen .node{animation:pop .9s var(--ease) forwards;animation-delay:calc(var(--d)*2 + .3s)}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes pop{from{opacity:0;transform-box:fill-box}to{opacity:1}}
 
@@ -732,3 +732,15 @@ html,body{overflow-x:clip}
 @media (max-width:1180px){.hero{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.cta .btn{flex:1 1 100%;text-align:center}}
 @media (max-width:760px){.record td{grid-template-columns:88px minmax(0,1fr);overflow-wrap:anywhere;min-width:0}.record td>*{min-width:0}}
+/* hero pin: the page holds while scrolling sweeps the X-ray left to right, then moves on */
+.hero-pin{position:relative}
+.hero-pin>.hero{position:sticky;z-index:1;background:var(--paper)}
+.pin-space{pointer-events:none}
+/* reveals: each block plays when it is really on screen, slow enough to read */
+.chapter>*:not(.ch-h){transition:opacity 1s var(--ease),transform 1.1s var(--ease),clip-path 1.6s var(--ease)}
+.chapter .ch-h{transition:opacity .9s var(--ease),transform 1s var(--ease)}
+.chapter.open>*:not(.seen){opacity:0;transform:translateY(40px) scale(.98)}
+.chapter.open>*:nth-child(2).seen{transition-delay:.15s}.chapter.open>*:nth-child(3).seen{transition-delay:.3s}
+#stress.open>.stress-grid:not(.seen),#watch.open>.watch-body:not(.seen){clip-path:inset(0 100% 0 0)}
+#value-h.open>.calc:not(.seen){transform:scale(.94)}
+.deck li{transition:transform .8s var(--ease),opacity .7s,box-shadow .4s}

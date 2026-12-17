@@ -8,6 +8,31 @@ const opener = "IntersectionObserver" in window ? new IntersectionObserver((es) 
   if (e.isIntersecting) { e.target.classList.add("open"); opener.unobserve(e.target); }
 }), { threshold: 0.08 }) : null;
 chapters.forEach((c) => (opener ? opener.observe(c) : c.classList.add("open")));
+// each block inside a chapter plays its reveal only once it is really on screen (phones scroll one block at a time)
+const seer = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) { e.target.classList.add("seen"); seer.unobserve(e.target); }
+}), { rootMargin: "0px 0px -15% 0px", threshold: 0 }) : null;
+chapters.forEach((c) => [...c.children].forEach((k) => (seer ? seer.observe(k) : k.classList.add("seen"))));
+
+// hero pin: the hero holds still while the scroll sweeps the X-ray fully left to right, then the page moves on
+const PIN = { start: 0, len: 1 };
+function layoutPin() {
+  const hero = $("#hero"), pin = $("#heroPin"), space = $("#pinSpace"); if (!hero || !pin) return;
+  const bar = document.querySelector(".bar"), bs = getComputedStyle(bar).position;
+  const barH = bs === "sticky" || bs === "fixed" ? bar.offsetHeight : 0;
+  // stick so the whole card is visible: under the bar if the hero fits, else with its bottom on the screen's bottom
+  const top = Math.min(barH, innerHeight - hero.offsetHeight);
+  hero.style.top = top + "px";
+  const len = Math.round(innerHeight * (innerWidth < 760 ? 1.15 : 1.3));
+  space.style.height = len + "px";
+  PIN.start = Math.max(0, pin.getBoundingClientRect().top + scrollY - top);
+  PIN.len = len * 0.8; // the last fifth holds the finished X-ray on screen before it scrolls away
+  scanTo();
+}
+addEventListener("resize", debounce(layoutPin, 150));
+addEventListener("load", layoutPin);
+// the hero grows as live numbers arrive; keep the pin measured against its real height
+if ("ResizeObserver" in window) new ResizeObserver(() => layoutPin()).observe($("#hero"));
 
 let ticking = false;
 function onScroll() {
@@ -52,12 +77,12 @@ function scanCard() {
   }
   $("#scanXray").innerHTML = `<div class="xr-in"><small>X-RAY · ${day(c.worst_date)}</small><strong>${pc(c.worst_bad_pct, 1)}</strong><span>worst real crash day, today's position</span>${xr}
     <em class="${c.status === "red" ? "red" : "green"}">${c.status === "red" ? `Breaks your ${S.limit}% limit` : `Fits your ${S.limit}% limit`}</em></div>`;
-  scanTo(true);
+  layoutPin();
 }
 function scanTo(force) {
   const fig = $("#scan"); if (!fig) return;
-  // 0 at the top of the page (the plain Delta card), fully X-rayed after ~45% of a screen of scrolling
-  let k = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.45)));
+  // 0 when the hero pins (the plain Delta card), 1 (fully X-rayed) before the pin lets go
+  let k = Math.min(1, Math.max(0, (scrollY - PIN.start) / PIN.len));
   if (autoSweep != null) k = Math.max(k, autoSweep);
   fig.style.setProperty("--scan", (k * 100).toFixed(1) + "%");
   fig.classList.toggle("done", k > 0.97);
