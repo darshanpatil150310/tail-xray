@@ -171,6 +171,37 @@ def test_status_reports_order_route(client, monkeypatch):  # noqa: F811
     assert "needs_relay" not in client.get("/api/status").json()["orders"]
 
 
+def test_telegram_webhook_needs_the_secret_and_links_accounts(client, monkeypatch):  # noqa: F811
+    from xray import accounts, notify
+
+    monkeypatch.setattr(notify, "_env", lambda: ("123:abc", None))
+    sent = []
+    monkeypatch.setattr(notify, "send", lambda text, chat=None: sent.append((chat, text)) or True)
+    msg = {"update_id": 1, "message": {"text": "/disconnect", "chat": {"id": 77}}}
+    assert client.post("/api/telegram/webhook", json=msg).status_code == 403
+    assert client.post("/api/telegram/webhook", json=msg, headers={"X-Telegram-Bot-Api-Secret-Token": "nope"}).status_code == 403
+    ok = {"X-Telegram-Bot-Api-Secret-Token": accounts.webhook_secret()}
+    assert client.post("/api/telegram/webhook", json=msg, headers=ok).json() == {"ok": True}
+    assert sent and sent[-1][0] == "77" and "not connected" in sent[-1][1]
+    client.post("/api/account/signup", json={"email": "tg@example.com", "password": "longenough1"})
+    code = client.post("/api/account/telegram/start").json()["code"]
+    client.post("/api/telegram/webhook", json={"update_id": 2, "message": {"text": f"/start {code}", "chat": {"id": 88, "username": "riya"}}}, headers=ok)
+    assert client.get("/api/account").json()["user"]["telegram"]
+    assert "Connected" in sent[-1][1]
+
+
+def test_static_files_are_cached_and_compressed(client):  # noqa: F811
+    r = client.get("/static/style.css", headers={"Accept-Encoding": "gzip"})
+    assert "immutable" in r.headers["cache-control"] and r.headers.get("content-encoding") == "gzip"
+    assert client.get("/").headers["cache-control"] == "no-cache"
+
+
+def test_deck_is_served_but_not_linked_from_the_site(client):  # noqa: F811
+    deck = client.get("/deck")
+    assert deck.status_code == 200 and "noindex" in deck.text and "/api/strategies" in deck.text
+    assert "/deck" not in client.get("/").text
+
+
 def test_post_only_prices_rest_on_the_book():
     chain = [{"symbol": "P-BTC-44000-171226", "contract_type": "put_options", "strike_price": "44000", "mark_price": "10",
               "spot_price": "45000", "contract_value": "0.001", "tick_size": "0.5", "product_id": 1}]
