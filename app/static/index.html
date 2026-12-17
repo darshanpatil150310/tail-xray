@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/style.css?v=5">
 </head>
 <body>
 <header class="bar">
@@ -20,7 +20,9 @@
     <label for="amount" class="amt">Copy amount <span>$</span><input type="number" id="amount" value="500" min="1" step="50" inputmode="decimal"></label>
   </div>
   <p class="market" id="market" aria-live="polite">Connecting to Delta…</p>
+  <button class="acct" id="acctBtn" type="button">Log in</button>
 </header>
+<dialog id="acct" aria-labelledby="acctTitle"><div id="acctBody"></div></dialog>
 
 <main>
   <section class="lead">
@@ -84,6 +86,6 @@
 
 <dialog id="guard" aria-labelledby="gTitle"><div id="guardBody"></div></dialog>
 <footer>Team TechMasters for Delta Exchange × Techfest IIT Bombay. Built on Delta's public API and testnet order API. Replays are estimates, not forecasts. The guard never closes positions: it pauses new copies and asks you.</footer>
-<script src="/static/app.js"></script>
+<script src="/static/app.js?v=5"></script>
 </body>
 </html>

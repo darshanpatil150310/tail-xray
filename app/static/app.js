@@ -13,7 +13,8 @@ const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = se
 async function api(path, opts) {
   const r = await fetch(path, opts);
   const body = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(body.detail || `Request failed (${r.status})`);
+  const detail = Array.isArray(body.detail) ? body.detail.map((d) => d.msg).join("; ") : body.detail;
+  if (!r.ok) throw new Error(detail || `Request failed (${r.status})`);
   return body;
 }
 
@@ -26,10 +27,12 @@ async function loadMarket() {
 }
 
 // ---------------------------------------------------------------- plates (hero)
+let platesSeq = 0;
 async function loadPlates() {
-  let r;
+  const seq = ++platesSeq; let r;
   try { r = await api(`/api/strategies?limit_pct=${S.limit}&amount=${S.amount}`); }
-  catch (e) { $("#plates").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  catch (e) { if (seq === platesSeq) $("#plates").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  if (seq !== platesSeq) return; // the limit or amount changed while this loaded
   S.cards = r.cards;
   $("#status").innerHTML = r.live
     ? `<span class="live">Live</span> card numbers from Delta at ${istTime(r.as_of)} IST. Replay library built ${day(r.built_at)}.`
@@ -37,6 +40,7 @@ async function loadPlates() {
   await Promise.all(r.cards.filter((c) => c.worst_date && !S.traces[c.id]).map(async (c) => {
     try { S.traces[c.id] = (await api(`/api/strategies/${c.id}/replay?date=${c.worst_date}&limit_pct=${S.limit}`)).series; } catch {}
   }));
+  if (seq !== platesSeq) return;
   drawPlates();
   if (!S.sel && r.cards.length) select(r.cards.reduce((a, b) => ((b.worst_bad_pct ?? 0) < (a.worst_bad_pct ?? 0) ? b : a)).id, false);
   loadValue();
@@ -76,7 +80,9 @@ function trace(series, status) {
 async function select(id, scroll = true) {
   S.sel = id; S.day = null; S.size = 1; $("#vSize").value = 100; $("#vSizeOut").textContent = "100%";
   document.querySelectorAll(".plate").forEach((el) => el.setAttribute("aria-pressed", +el.dataset.id === id));
-  const detail = await api(`/api/strategies/${id}`);
+  let detail;
+  try { detail = await api(`/api/strategies/${id}`); }
+  catch (e) { if (S.sel === id) { $("#viewer").classList.remove("hidden"); $("#vChart").innerHTML = `<p class="err">${esc(e.message)}</p>`; } return; }
   if (S.sel !== id) return; // another plate was clicked while this one loaded
   S.detail = detail;
   $("#viewer").classList.remove("hidden");
@@ -145,8 +151,8 @@ async function replay(animate = false) {
       chart(s.time, s.pnl_pct.slice(0, n), 250, [{ y: -r.limit_pct, c: COLORS.breach, l: `your limit −${r.limit_pct}%` }, { y: 0, c: COLORS.grid, l: "" }], marks, "P&L % of copy");
   };
   if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return draw(s.time.length);
-  let n = 2; const step = Math.max(1, Math.round(s.time.length / 140));
-  const tick = () => { draw(Math.min(n, s.time.length)); if (n < s.time.length) { n += step; requestAnimationFrame(tick); } };
+  let n = 2; const inc = Math.max(1, Math.round(s.time.length / 140));
+  const tick = () => { if (seq !== replaySeq) return; draw(Math.min(n, s.time.length)); if (n < s.time.length) { n += inc; requestAnimationFrame(tick); } };
   tick();
 }
 
@@ -168,9 +174,12 @@ function chart(times, vals, H, hl, marks, label) {
 }
 
 // ---------------------------------------------------------------- value for Delta
+let valueSeq = 0;
 async function loadValue() {
+  const seq = ++valueSeq;
   try {
     const v = await api(`/api/value?limit_pct=${S.limit}&amount=${S.amount}`);
+    if (seq !== valueSeq) return;
     $("#value").innerHTML = `<h3>What this means for Delta, at a ${v.limit_pct}% limit and ${usd(v.amount)}</h3>
       <div class="nums">
         <div><strong>${usd(v.capital_over_limit_usd)}</strong><span>copied capital (${Math.round(v.share_over_limit * 100)}%) in strategies whose worst replayed day breaks this limit. Today those traders find out on the crash day.</span></div>
@@ -249,17 +258,92 @@ async function loadAlerts() {
   try {
     const a = await api("/api/alerts");
     $("#alertsChip").className = "chip" + (a.telegram ? " on" : "");
-    $("#alertsChip").innerHTML = a.telegram ? "Telegram alerts: <b>on</b>. Every decision is also sent to the trader's Telegram." : "Telegram alerts: <b>off</b> on this server.";
+    $("#alertsChip").innerHTML = a.personal ? "Telegram alerts: <b>on</b>. Your decisions are sent to your own Telegram."
+      : a.telegram ? "Telegram alerts: <b>on</b>. Every decision is also sent to the trader's Telegram."
+      : "Telegram alerts: <b>off</b>. Log in and connect Telegram to get them.";
   } catch {}
 }
 
+// ---------------------------------------------------------------- account + Telegram link
+const A = { user: null, bot: null, poll: null };
+const post = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+
+async function loadAccount() {
+  try { const r = await api("/api/account"); A.user = r.user; A.bot = r.bot; } catch { A.user = null; }
+  $("#acctBtn").textContent = A.user ? A.user.email : "Log in";
+  loadAlerts();
+}
+
+function acctOpen() { const d = $("#acct"); if (!d.open) d.showModal(); A.user ? acctHome() : acctForm("login"); }
+function acctClose() { clearInterval(A.poll); A.poll = null; $("#acct").close(); }
+
+function acctForm(mode, msg = "") {
+  const signup = mode === "signup";
+  $("#acctBody").innerHTML = `<h3 id="acctTitle">${signup ? "Create your account" : "Log in"}</h3>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="${!signup}" data-mode="login">Log in</button><button role="tab" aria-selected="${signup}" data-mode="signup">Sign up</button></div>
+    <form id="acctForm">
+      <label>Email<input type="email" name="email" autocomplete="email" required></label>
+      <label>Password<input type="password" name="password" minlength="8" autocomplete="${signup ? "new-password" : "current-password"}" required></label>
+      ${msg ? `<p class="err">${esc(msg)}</p>` : ""}
+      <div class="choices"><button class="primary" type="submit">${signup ? "Create account" : "Log in"}</button><button class="quiet" type="button" data-x>Cancel</button></div>
+    </form>
+    <p class="note">${signup ? "At least 8 characters. After signing up you can connect Telegram to get your guard alerts." : "New here? Choose Sign up."}</p>`;
+  document.querySelectorAll("#acctBody [data-mode]").forEach((b) => (b.onclick = () => acctForm(b.dataset.mode)));
+  $("#acctBody [data-x]").onclick = acctClose;
+  $("#acctForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      const r = await post(`/api/account/${signup ? "signup" : "login"}`, { email: f.get("email"), password: f.get("password") });
+      A.user = r.user; await loadAccount(); acctHome();
+    } catch (err) { acctForm(mode, err.message); }
+  };
+}
+
+function acctHome(msg = "") {
+  const u = A.user;
+  $("#acctBody").innerHTML = `<h3 id="acctTitle">Your account</h3>
+    <div class="row"><span>Email</span><b>${esc(u.email)}</b></div>
+    <div class="row"><span>Telegram alerts</span>${u.telegram ? `<span class="ok">Connected${u.telegram_name ? ` (@${esc(u.telegram_name)})` : ""}</span>` : "<span>Not connected</span>"}</div>
+    ${msg ? `<p class="note">${msg}</p>` : ""}
+    <div class="choices">
+      ${u.telegram ? `<button class="quiet" id="tgOff">Disconnect Telegram</button>` : A.bot ? `<button class="primary" id="tgOn">Connect Telegram</button>` : ""}
+      <button class="quiet" id="acctOut">Log out</button><button class="quiet" data-x>Close</button>
+    </div>
+    <p class="note">${u.telegram ? "Every guard decision you make while logged in is sent to your Telegram." : A.bot ? `Connect once: Telegram opens @${esc(A.bot)}, you press Start, and your alerts are linked to this account.` : "Telegram is not set up on this server."}</p>`;
+  $("#acctBody [data-x]").onclick = acctClose;
+  $("#acctOut").onclick = async () => { await post("/api/account/logout"); A.user = null; await loadAccount(); acctClose(); };
+  if ($("#tgOff")) $("#tgOff").onclick = async () => { A.user = (await post("/api/account/telegram/disconnect")).user; loadAccount(); acctHome(); };
+  if ($("#tgOn")) $("#tgOn").onclick = tgConnect;
+}
+
+async function tgConnect() {
+  let link;
+  try { link = await post("/api/account/telegram/start"); } catch (e) { return acctHome(`<span class="err">${esc(e.message)}</span>`); }
+  window.open(link.url, "_blank", "noopener");
+  acctHome(`Open <a href="${esc(link.url)}" target="_blank" rel="noopener">@${esc(link.bot)}</a> in Telegram and press <b>Start</b>.<br>
+    If nothing happens, send the bot this code as a message: <b style="font-size:20px;letter-spacing:.08em">${esc(link.code)}</b><br>Waiting for it…`);
+  let tries = 0;
+  clearInterval(A.poll);
+  A.poll = setInterval(async () => {
+    tries++;
+    try {
+      const r = await post("/api/account/telegram/check");
+      if (r.user && r.user.telegram) { clearInterval(A.poll); A.user = r.user; loadAccount(); acctHome('<span class="ok">Telegram connected.</span> You will get a confirmation message there.'); return; }
+    } catch {}
+    if (tries >= 60) { clearInterval(A.poll); acctHome(`Not linked yet. <a href="${esc(link.url)}" target="_blank" rel="noopener">Open the link again</a>, press Start, then choose Connect Telegram once more.`); }
+  }, 3000);
+}
+
 // ---------------------------------------------------------------- wiring
-const refresh = debounce(() => { loadPlates(); if (S.sel) { days(); replay(); } }, 180);
-$("#limit").oninput = (e) => { step(1); S.limit = +e.target.value; $("#limitOut").textContent = S.limit + "%"; drawPlates(); refresh(); };
-$("#amount").onchange = (e) => { const v = +e.target.value; if (v > 0 && v <= 1e7) { S.amount = v; refresh(); } else e.target.value = S.amount; };
+$("#acctBtn").onclick = acctOpen;
+$("#acct").addEventListener("close", () => { clearInterval(A.poll); A.poll = null; });
+const refresh = debounce(() => { loadPlates(); if (S.sel && S.detail && S.detail.meta.id === S.sel) { days(); replay(); } }, 180);
+$("#limit").oninput = (e) => { step(1); S.limit = +e.target.value; $("#limitOut").textContent = S.limit + "%"; refresh(); };
+$("#amount").onchange = (e) => { const v = +e.target.value; if (v >= 1 && v <= 1e7) { S.amount = v; refresh(); } else e.target.value = S.amount; };
 $("#vDay").onchange = (e) => { S.day = e.target.value; replay(); days(); };
 $("#vSize").oninput = (e) => ($("#vSizeOut").textContent = e.target.value + "%");
 $("#vSize").onchange = (e) => { S.size = e.target.value / 100; replay(); };
 $("#vPlay").onclick = () => replay(true);
 $("#vCopy").onclick = () => copy(S.sel);
-loadMarket(); loadPlates(); loadActions(); loadAlerts(); setInterval(loadMarket, 30000); setInterval(loadActions, 30000);
+loadMarket(); loadPlates(); loadActions(); loadAccount(); setInterval(loadMarket, 30000); setInterval(loadActions, 30000);

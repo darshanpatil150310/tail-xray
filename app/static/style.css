@@ -12,7 +12,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.015em}
 button,input,select{font-family:var(--font)}
 
 /* top bar: name left, the two inputs, live market right */
-.bar{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:32px;padding:12px 40px;background:var(--paper);border-bottom:2px solid var(--ink)}
+.bar{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:32px;padding:12px 40px;background:var(--paper);border-bottom:2px solid var(--ink)}
 .mark{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;font-size:18px;letter-spacing:-.02em;white-space:nowrap}
 .mark-x{display:grid;place-items:center;width:22px;height:22px;background:var(--red);color:var(--paper);font-size:12px;font-weight:800}
 .instrument{display:flex;align-items:center;gap:14px;justify-self:center}
@@ -138,6 +138,18 @@ dialog::backdrop{background:rgba(10,10,10,.55)}
 .orders{margin-top:12px;border:1px solid var(--ink);padding:12px 14px;font-size:13px}
 .orders b{display:block;margin-bottom:4px}.orders .sub{color:var(--ink-2)}
 .err{color:var(--red);font-weight:600}
+.acct{border:1px solid var(--ink);background:var(--paper);color:var(--ink);padding:8px 12px;font:700 13px var(--font);cursor:pointer;white-space:nowrap}
+.acct:hover{background:var(--ink);color:#fff}
+#acctBody{padding:24px 26px}
+#acctBody h3{font-size:24px;font-weight:800;letter-spacing:-.03em;margin:0 0 6px}
+#acctBody form{display:grid;gap:10px;margin-top:14px}
+#acctBody label{display:grid;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+#acctBody input{border:1px solid var(--ink);border-radius:0;padding:10px;font:500 15px var(--font);color:var(--ink)}
+#acctBody .tabs{display:flex;gap:0;border-bottom:1px solid var(--ink);margin-top:4px}
+#acctBody .tabs button{border:0;background:none;padding:8px 12px;font:700 13px var(--font);cursor:pointer;color:var(--ink-2)}
+#acctBody .tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+#acctBody .row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px}
+#acctBody .ok{color:var(--green);font-weight:700}
 .note{font-size:12.5px;color:var(--ink-2);margin-top:12px}
 
 footer{max-width:1360px;margin:0 auto;padding:22px 40px 40px;color:var(--ink-2);font-size:12.5px;border-top:1px solid var(--rule)}
