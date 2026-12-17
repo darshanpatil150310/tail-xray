@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -347,11 +348,22 @@ def logout(response: Response):
 
 @app.get("/api/account")
 def me(request: Request):
-    try:
-        accounts.check_telegram_links(min_gap_s=20)
-    except Exception:
-        pass
     return {"user": accounts.public(current_user(request)), "bot": accounts.bot_username()}
+
+
+@app.post("/api/telegram/webhook")
+async def telegram_webhook(request: Request):
+    """Telegram pushes every message to the bot here (set once with scripts/telegram_webhook.py), so linking and
+    /disconnect happen instantly instead of waiting for someone to load the page."""
+    secret = accounts.webhook_secret()
+    sent = request.headers.get("x-telegram-bot-api-secret-token", "")
+    if not secret or not hmac.compare_digest(sent, secret):
+        raise HTTPException(403, "not from Telegram")
+    try:
+        accounts.handle_update(await request.json())
+    except Exception:
+        pass  # always answer 200, or Telegram retries the same message forever
+    return {"ok": True}
 
 
 @app.post("/api/account/telegram/start")
@@ -787,6 +799,11 @@ def prefs_save(body: Prefs, request: Request):
 def _sweep_demo_orders() -> None:
     """Cancel our testnet demo orders older than 60 s. Runs on every guard action and log refresh, because a
     serverless host (Vercel) freezes the app between requests, so a background timer would never fire."""
+    if time.time() - _cache.get("swept", 0) < 20:
+        return  # the log refreshes every 30 s per visitor; one sweep per 20 s is plenty
+    _cache["swept"] = time.time()
+    if os.environ.get("VERCEL") and not os.environ.get("DELTA_RELAY_URL"):
+        return  # hosted without the relay: Delta refuses this server's calls, so there is nothing to sweep
     try:
         client = delta_trading.TestnetClient.from_env()
         client.timeout = 5  # housekeeping must never hold up a judge's click
@@ -825,10 +842,6 @@ def alerts_test():
 def actions(request: Request):
     """Logged in: your own decision history from the database. Signed out: recent decisions by signed-out visitors."""
     _sweep_demo_orders()
-    try:
-        accounts.check_telegram_links(min_gap_s=20)  # picks up /disconnect (and late link codes) from the bot
-    except Exception:
-        pass
     user = current_user(request)
     try:
         return accounts.recent_decisions((user or {}).get("id"))
@@ -838,7 +851,24 @@ def actions(request: Request):
 
 @app.get("/")
 def index():
-    return FileResponse(STATIC / "index.html")
+    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
 
 
-app.mount("/static", StaticFiles(directory=STATIC), name="static")
+@app.get("/deck")
+def deck():
+    """The pitch deck. Not linked from the site: open /deck directly. Its numbers come from this API, live."""
+    return FileResponse(STATIC / "deck.html", headers={"Cache-Control": "no-cache"})
+
+
+class CachedStatic(StaticFiles):
+    """Assets are loaded with ?v=N and the number changes on every release, so browsers may keep them for a year."""
+
+    async def get_response(self, path, scope):
+        r = await super().get_response(path, scope)
+        if r.status_code == 200:
+            r.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return r
+
+
+app.add_middleware(GZipMiddleware, minimum_size=800)
+app.mount("/static", CachedStatic(directory=STATIC), name="static")
