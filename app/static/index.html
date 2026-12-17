@@ -12,58 +12,70 @@
 <meta name="description" content="Tail X-ray: see a copy-trading strategy's worst real crash day before you copy it. Built on Delta Exchange's API.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=11">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css?v=13">
 </head>
 <body>
+<div class="progress" id="progress" aria-hidden="true"></div>
 <header class="bar">
-  <a class="mark" href="/" aria-label="Tail X-ray home"><span class="mark-x" aria-hidden="true">✕</span>Tail X-ray</a>
+  <a class="mark" href="#top" aria-label="Tail X-ray home"><span class="mark-x" aria-hidden="true">✕</span>Tail X-ray</a>
   <div class="instrument">
     <label for="limit">Daily loss limit</label>
     <input type="range" id="limit" min="1" max="100" value="20" aria-describedby="limitOut">
     <output id="limitOut" for="limit">20%</output>
-    <label for="amount" class="amt">Copy amount <span>$</span><input type="number" id="amount" value="500" min="1" step="50" inputmode="decimal"></label>
+    <label for="amount" class="amt">Amount <span>$</span><input type="number" id="amount" value="500" min="1" step="50" inputmode="decimal"></label>
   </div>
   <p class="market" id="market" aria-live="polite">Connecting to Delta…</p>
-  <button class="acct" id="acctBtn" type="button">Log in</button>
+  <div class="bar-btns">
+    <button class="judge" id="judgeBtn" type="button" title="Open a ready demo account">Judge mode</button>
+    <button class="acct" id="acctBtn" type="button">Log in / Sign up</button>
+  </div>
 </header>
+<div class="strip" id="strip" aria-live="polite"><span class="dot"></span>Checking Delta…</div>
 <dialog id="acct" aria-labelledby="acctTitle"><div id="acctBody"></div></dialog>
 
-<main>
-  <section class="hero lead">
+<main id="top">
+  <!-- 00 hero: a real Marketplace card, X-rayed as you scroll -->
+  <section class="hero" id="hero">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Delta Exchange · Algo Marketplace · live</p>
-      <h1>Delta's card shows last week. <em>The X-ray shows the day it has to survive.</em></h1>
-      <p>Each strategy below is live on Delta's Algo Marketplace. Its big number is today's typical position, replayed through its worst real crash day on Delta's own 1-minute option prices. Set your limit: anything that could break it turns red, and the guard won't copy it at full size without asking you.</p>
+      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Delta Algo Marketplace · live</p>
+      <h1>The card shows last week.<br><em>X-ray shows the crash.</em></h1>
+      <p class="lede">Before you copy a strategy, see its worst real crash day. Then the guard protects your limit.</p>
       <div class="cta">
-        <a class="btn primary" href="#plates">X-ray the strategies</a>
-        <a class="btn ghost" href="#journey">How it works</a>
+        <a class="btn primary" href="#plates-h">See the X-rays</a>
+        <a class="btn ghost" href="#cards">How it works · 30 s</a>
       </div>
       <dl class="hero-stats" id="heroStats" aria-live="polite"></dl>
-      <p class="source" id="status"></p>
     </div>
-    <figure class="hero-3d" id="hero3d" aria-label="3D view: each ribbon is a strategy's worst crash day; the grey plane is your daily loss limit">
-      <div class="hero-3d-canvas" id="hero3dCanvas"></div>
-      <figcaption>
-        <span><i class="k ribbon"></i>Worst replayed crash day, one ribbon per strategy</span>
-        <span><i class="k plane"></i>Your <b id="planeLimit">20%</b> limit</span>
-        <span class="hint">Drag to rotate · tap a ribbon to open it</span>
-      </figcaption>
-      <div class="tip" id="hero3dTip" hidden></div>
+    <figure class="scan" id="scan" aria-label="A live strategy card from Delta's Marketplace, with its X-ray underneath">
+      <div class="scan-card" id="scanCard"><div class="skeleton tall"></div></div>
+      <div class="scan-xray" id="scanXray" aria-hidden="true"></div>
+      <div class="scan-beam" id="scanBeam" aria-hidden="true"><span>X-RAY</span></div>
+      <figcaption><span id="scanHint">Scroll to X-ray this card</span> · limit <b id="planeLimit">20%</b></figcaption>
     </figure>
   </section>
+  <p class="source" id="status"></p>
 
-  <ol class="journey reveal" id="journey" aria-label="How it works">
-    <li data-step="1"><b>01</b><strong>Set your limit.</strong> One daily loss limit and an amount, in the top bar.</li>
-    <li data-step="2"><b>02</b><strong>Read the X-ray.</strong> Each strategy's worst replayed crash day, against your limit.</li>
-    <li data-step="3"><b>03</b><strong>Play the day.</strong> Minute by minute, with the moment your limit breaks.</li>
-    <li data-step="4"><b>04</b><strong>Copy.</strong> The guard checks it, pauses it if needed, and offers a size that fits.</li>
-    <li data-step="5"><b>05</b><strong>Order to Delta.</strong> The resized order goes to Delta's order API. Every step is logged below.</li>
-  </ol>
+  <!-- 01 flash cards -->
+  <section class="chapter" id="cards">
+    <header class="ch-h"><b>01</b><h2>How it works</h2><p>Five steps. Tap through.</p></header>
+    <div class="flash" id="flash">
+      <ol class="deck" id="journey">
+        <li data-step="1"><span class="fn">01</span><h3>Set your limit</h3><p class="big" data-live="limit">20%</p><p>The most you can lose in a day.</p></li>
+        <li data-step="2"><span class="fn">02</span><h3>X-ray it</h3><p class="big red" data-live="worst">…</p><p>Today's position, replayed on the worst real crash day.</p></li>
+        <li data-step="3"><span class="fn">03</span><h3>Trust it</h3><p class="big" data-live="proof">…</p><p>The X-ray vs the real loss, on a day the AI never saw.</p></li>
+        <li data-step="4"><span class="fn">04</span><h3>Guard decides</h3><p class="big" data-live="guard">…</p><p>Block, resize or hedge. You choose.</p></li>
+        <li data-step="5"><span class="fn">05</span><h3>Order to Delta</h3><p class="big green">API</p><p>The safe order goes to Delta. Every decision is logged.</p></li>
+      </ol>
+      <div class="flash-nav"><button type="button" id="fPrev" aria-label="Previous card">←</button><span id="fPos">1 / 5</span><button type="button" id="fNext" aria-label="Next card">→</button></div>
+    </div>
+  </section>
 
-  <div class="section-h reveal"><h2>Live strategies, X-rayed</h2><p id="platesNote">Click a strategy to open its replay.</p></div>
-  <section class="plates" id="plates" aria-label="Strategies"></section>
+  <!-- 02 strategies -->
+  <section class="chapter" id="plates-h">
+    <header class="ch-h"><b>02</b><h2>Live strategies, X-rayed</h2><p id="platesNote">Red breaks your limit. Tap one.</p></header>
+    <div class="plates" id="plates" aria-label="Strategies"></div>
+  </section>
 
   <section class="viewer hidden" id="viewer" aria-live="polite">
     <div class="film big">
@@ -78,36 +90,120 @@
       <p class="film-foot" id="vFoot"></p>
     </div>
     <aside class="report">
-      <h3>What the replay found</h3>
-      <ol id="vStory"></ol>
+      <div class="why-cards" id="vStory"></div>
       <div class="size">
         <label for="vSize">Copy size <output id="vSizeOut">100%</output></label>
         <input type="range" id="vSize" min="5" max="100" step="5" value="100">
-        <p>Drag to see the same day at a smaller copy.</p>
       </div>
-      <button class="copy" id="vCopy" type="button">Copy this strategy <span aria-hidden="true">→</span></button>
+      <button class="copy" id="vCopy" type="button">Copy through the guard <span aria-hidden="true">→</span></button>
     </aside>
     <div class="reading">
-      <article><h3>What the model learned</h3><div id="vLearn"></div></article>
-      <article><h3>Is it accurate?</h3><div id="vCheck"></div></article>
+      <article><h3>What the AI learned</h3><div id="vLearn"></div></article>
+      <article><h3>Proof</h3><div id="vCheck"></div></article>
       <article><h3>Every crash day</h3><div id="vDays" class="days"></div></article>
     </div>
   </section>
 
-  <section class="ledger reveal" id="value" aria-live="polite"></section>
+  <!-- 03 stress -->
+  <section class="chapter stress" id="stress">
+    <header class="ch-h"><b>03</b><h2>Worse than history</h2><p>Pick a crash bigger than any real one.</p></header>
+    <div class="stress-grid">
+      <div class="stress-ctl">
+        <label for="sStrat">Strategy</label><select id="sStrat"></select>
+        <label for="sMove">Crash size <output id="sMoveOut">5%</output></label>
+        <input type="range" id="sMove" min="1" max="40" step="1" value="5">
+        <div class="ruler" id="sRuler"></div>
+      </div>
+      <div class="stress-out" id="sOut" aria-live="polite"></div>
+    </div>
+  </section>
 
-  <section class="log reveal">
-    <div class="log-h"><h3>Decision record</h3><span class="chip" id="alertsChip"></span></div>
+  <!-- 04 live watch -->
+  <section class="chapter watch" id="watch">
+    <header class="ch-h"><b>04</b><h2>Live watch</h2><p>Your open positions on Delta, checked every minute.</p></header>
+    <div class="watch-body" id="wBody"><div class="skeleton"></div></div>
+  </section>
+
+  <!-- 05 your own strategy -->
+  <section class="chapter mine" id="mine" aria-labelledby="mineH">
+    <header class="ch-h"><b>05</b><h2 id="mineH">X-ray your own strategy</h2><p>Your legs. Real crash days. Real Delta prices.</p></header>
+    <div class="mine-grid">
+      <form class="mine-form" id="mineForm" novalidate>
+        <label class="wide">Name<input id="mName" maxlength="60" value="My short strangle"></label>
+        <label>Underlying<select id="mUnd"><option>BTC</option><option>ETH</option></select></label>
+        <label>Structure<select id="mPreset">
+          <option value="strangle">Short strangle</option><option value="straddle">Short straddle</option>
+          <option value="condor">Iron condor</option><option value="sput">Short put</option>
+          <option value="scall">Short call</option><option value="lstrangle">Long strangle</option><option value="custom">Custom</option>
+        </select></label>
+        <fieldset class="wide"><legend>Legs <span>strike, % from spot</span></legend><div id="mLegs"></div>
+          <button type="button" class="link" id="mAddLeg">+ Add a leg</button></fieldset>
+        <label>Leverage<input id="mLev" type="number" min="0.1" max="50" step="0.5" value="10" inputmode="decimal"></label>
+        <label>Opens at (IST)<input id="mEntry" type="time" value="10:00"></label>
+        <label>Stop loss %<input id="mSL" type="number" min="0" max="100" step="1" value="15" inputmode="decimal"></label>
+        <label>Take profit %<input id="mTP" type="number" min="0" max="500" step="1" value="0" inputmode="decimal"></label>
+        <p class="err wide" id="mErr" hidden></p>
+        <div class="mine-btns wide">
+          <button type="submit" class="play" id="mRun">Replay on crash days</button>
+          <button type="button" class="ghostbtn" id="mSave">Save</button>
+        </div>
+      </form>
+      <div class="mine-out" aria-live="polite">
+        <div id="mToday" class="mine-today"></div>
+        <div id="mSummary"></div>
+        <div id="mChart"></div>
+        <div id="mDays"></div>
+      </div>
+    </div>
+    <div class="mine-saved" id="mSaved"></div>
+  </section>
+
+  <!-- 06 value for Delta -->
+  <section class="chapter value" id="value-h">
+    <header class="ch-h"><b>06</b><h2>What Delta gets</h2><p>Live from Delta's own Marketplace numbers.</p></header>
+    <div class="calc">
+      <div class="calc-ctl">
+        <label for="cTraders">Traders using the guard <output id="cTradersOut">949</output></label>
+        <input type="range" id="cTraders" min="100" max="50000" step="100" value="1000">
+        <label for="cQuit">Quit after a loss past their limit <output id="cQuitOut">30%</output></label>
+        <input type="range" id="cQuit" min="0" max="80" step="5" value="30">
+        <p class="fine">The quit rate is the one assumption. Everything else is computed from live data.</p>
+      </div>
+      <div class="ledger" id="value" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 07 mind map + fits Delta -->
+  <section class="chapter map" id="map">
+    <header class="ch-h"><b>07</b><h2>The whole system</h2><p>Tap any part to open it.</p></header>
+    <div class="map-grid">
+      <div class="mindmap" id="mindmap"></div>
+      <article class="fits">
+        <h3>Could Delta ship it?</h3>
+        <ul>
+          <li><b>Only Delta's APIs.</b> Marketplace, trades, candles, tickers, orders.</li>
+          <li><b>No new infrastructure.</b> One small server and one database.</li>
+          <li><b>One line on each card.</b> Plus one check before every copy.</li>
+          <li><b>Never trades for you.</b> It pauses and asks.</li>
+        </ul>
+        <p class="fine" id="fitsLive"></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 08 decision record -->
+  <section class="chapter log" id="log">
+    <header class="ch-h"><b>08</b><h2>Decision record</h2><p><span class="chip" id="alertsChip"></span></p></header>
     <table class="record">
-      <thead><tr><th>Time</th><th>Strategy</th><th>What the trader did</th><th>What X-ray detected</th><th>Decision</th><th>Why</th><th>Action taken</th></tr></thead>
-      <tbody id="actions"><tr><td colspan="7" class="empty">Nothing yet. Pick a red strategy and press Copy: the guard's decision appears here.</td></tr></tbody>
+      <thead><tr><th>Time</th><th>Strategy</th><th>Trader did</th><th>X-ray detected</th><th>Decision</th><th>Why</th><th>Action</th></tr></thead>
+      <tbody id="actions"><tr><td colspan="7" class="empty">Nothing yet. Copy a red strategy and the guard's decision appears here.</td></tr></tbody>
     </table>
   </section>
 </main>
 
 <dialog id="guard" aria-labelledby="gTitle"><div id="guardBody"></div></dialog>
-<footer>Team TechMasters for Delta Exchange × Techfest IIT Bombay. Built on Delta's public API and testnet order API. Replays are estimates, not forecasts. The guard never closes positions: it pauses new copies and asks you.</footer>
-<script src="/static/app.js?v=11"></script>
-<script type="module" src="/static/hero3d.js?v=11"></script>
+<footer>Team TechMasters · Delta Exchange × Techfest IIT Bombay · Delta public API + testnet orders · Replays are estimates, not forecasts. The guard never closes positions.</footer>
+<script src="/static/app.js?v=13"></script>
+<script src="/static/extras.js?v=13"></script>
 </body>
 </html>

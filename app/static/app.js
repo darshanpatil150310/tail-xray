@@ -22,7 +22,7 @@ document.querySelectorAll(".reveal").forEach(reveal);
 // Paint the filled part of each slider track.
 const fillRange = (el) => el.style.setProperty("--fill", `${((el.value - el.min) / (el.max - el.min)) * 100}%`);
 document.querySelectorAll("input[type=range]").forEach((r) => { fillRange(r); r.addEventListener("input", () => fillRange(r)); });
-const step = (n) => document.querySelectorAll("#journey li").forEach((li) => li.classList.toggle("on", +li.dataset.step <= n));
+let step = (n) => document.querySelectorAll("#journey li").forEach((li) => li.classList.toggle("on", +li.dataset.step <= n));
 const istTime = (t) => new Date(typeof t === "number" ? t * 1000 : t).toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
 const day = (iso) => new Date(iso.slice(0, 10) + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const pc = (v, d = 1) => (v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}%`);
@@ -86,16 +86,18 @@ function drawPlates() {
   const first = !platesDrawn; platesDrawn = true;
   $("#plates").innerHTML = S.cards.map((c) => {
     const cls = { red: "breach", green: "fits", grey: "unscored" }[c.status];
-    const verdict = c.status === "grey" ? "Too few trades to score yet."
-      : c.status === "red" ? `Breaks your <b>${S.limit}%</b> limit on <b>${c.days_over_limit} of ${c.days_tested}</b> replayed crash days. Worst on ${day(c.worst_date)}.`
-      : `Stays inside your <b>${S.limit}%</b> limit on all <b>${c.days_tested}</b> replayed crash days. Worst on ${day(c.worst_date)}.`;
+    const verdict = c.status === "grey" ? "Too few trades to score."
+      : c.status === "red" ? `<b>${c.days_over_limit} of ${c.days_tested}</b> crash days break ${S.limit}%`
+      : `Inside ${S.limit}% on all <b>${c.days_tested}</b> days`;
+    const conf = c.confidence || { level: "low", reasons: [] };
     return `<button class="plate ${cls}${first ? " enter" : ""}" data-id="${c.id}" aria-pressed="${S.sel === c.id}">
-      <h2>${esc(c.name)}</h2>
-      <dl class="card"><div><dt>Card return</dt><dd>${pc(c.card_return_pct, 1)}</dd></div><div><dt>Card drawdown</dt><dd>${c.card_drawdown_pct.toFixed(1)}%</dd></div><div><dt>Leverage</dt><dd>${c.leverage}x</dd></div></dl>
+      <div class="plate-top"><h2>${esc(c.name)}</h2><span class="conf ${conf.level}" title="${esc(conf.reasons.join(" · "))}">${conf.level} confidence</span></div>
+      <dl class="card"><div><dt>Delta card</dt><dd>${pc(c.card_return_pct, 1)}</dd></div><div><dt>Drawdown</dt><dd>${c.card_drawdown_pct.toFixed(1)}%</dd></div><div><dt>Lev</dt><dd>${c.leverage}x</dd></div></dl>
       ${trace(S.traces[c.id], c.status)}
-      <div class="xl">Worst replayed crash day</div>
+      <div class="xl">X-ray · worst crash day</div>
       <div class="worst" data-v="${c.status === "grey" ? "" : c.worst_bad_pct}">${c.status === "grey" ? "Not scored" : pc(c.worst_bad_pct, 0)}</div>
-      <p class="verdict">${verdict}</p></button>`;
+      <p class="verdict">${verdict}</p>
+      ${c.proof ? `<p class="proofline">Said ${pc(c.proof.said_pct, 0)} · real ${pc(c.proof.real_pct, 0)} <span>${day(c.proof.date).slice(0, -5)}</span></p>` : ""}</button>`;
   }).join("");
   document.querySelectorAll(".plate").forEach((el, i) => {
     el.onclick = () => { step(2); select(+el.dataset.id); };
@@ -147,12 +149,12 @@ function learn() {
   const names = { pnl_pct: "open P&L", loss_x_premium: "loss vs premium", minutes_held: "minutes held", minutes_to_expiry: "time to expiry", spot_move_pct: "spot move", dist_nearest_strike_pct: "distance to strike" };
   const fi = Object.entries(d.feature_importance || {}).sort((a, b) => b[1] - a[1]); const max = Math.max(...fi.map((f) => f[1]), 1e-6);
   $("#vLearn").innerHTML = `<dl class="facts">
-      <div><dt>Opens at</dt><dd>${entry} IST</dd></div>
-      <div><dt>Sells strikes at</dt><dd>${t.put_dist_pct.toFixed(1)}% / +${t.call_dist_pct.toFixed(1)}%</dd></div>
+      <div><dt>Opens</dt><dd>${entry}</dd></div>
+      <div><dt>Strikes</dt><dd>${t.put_dist_pct.toFixed(1)}/+${t.call_dist_pct.toFixed(1)}%</dd></div>
       <div><dt>Size per leg today</dt><dd>${t.size_mult.toFixed(1)}× capital</dd></div>
-      <div><dt>Closes before expiry</dt><dd>${Math.round(d.early_exit_share * 100)}% of trades</dd></div>
+      <div><dt>Exits early</dt><dd>${Math.round(d.early_exit_share * 100)}%</dd></div>
     </dl>
-    <div class="why"><p>Learned from ${d.n_trades_learned} real trades (${d.n_training_rows.toLocaleString()} trade-minutes, ${d.n_exits} exits). What its exit model weighs most:</p>
+    <div class="why"><p>Learned from ${d.n_trades_learned} real trades (${d.n_training_rows.toLocaleString()} trade-minutes). What drives its exits:</p>
     ${fi.slice(0, 4).map(([k, v]) => `<div class="fi"><span>${names[k] || k}</span><i style="width:${Math.max(4, Math.round((100 * v) / max))}%"></i></div>`).join("")}</div>`;
 }
 
@@ -163,12 +165,12 @@ async function check() {
     const r = await api(`/api/strategies/${sid}/check`);
     if (sid !== S.sel) return;
     const c = r.check, o = r.out_of_sample, d = S.detail;
+    const conf = (S.cards.find((x) => x.id === sid) || {}).confidence || { level: "low", reasons: [] };
+    const vs = (label, said, real) => `<div class="vs"><span class="l">${label}</span><span><small>X-ray said</small><b>${pc(said)}</b></span><span><small>Real</small><b>${pc(real)}</b></span><span><small>Gap</small><b>${Math.abs(real - said).toFixed(1)} pts</b></span></div>`;
     $("#vCheck").innerHTML = `<div class="check">
-      <p>Replayed on its own trades, X-ray tracks the real P&L with a correlation of <span class="num">${d.correlation}</span>. The real result was no worse than X-ray's bad case in <span class="num">${Math.round(d.share_real_ge_bad * 100)}%</span> of them.</p>
-      <p>Its worst real trade, <span class="num">${pc(c.real_pct, 2)}</span> on ${day(c.day)}, with that day hidden from the model: likely <span class="num">${pc(c.likely_pct)}</span>, bad case <span class="num">${pc(c.bad_pct)}</span>, a <span class="num">${c.gap_bad_pts}</span> point gap.</p>
-      ${!o || !o.day ? "" : o.day === c.day
-        ? `<p>That trade came after ${day(o.cutoff)}, when the decks were written, so it is also a true out-of-sample test: the model never saw anything from that week.</p>`
-        : `<p>Trained only on days before ${day(o.cutoff)}, then tested on ${day(o.day)}: real <span class="num">${pc(o.real_pct, 2)}</span>, bad case <span class="num">${pc(o.bad_pct)}</span>, gap <span class="num">${o.gap_bad_pts}</span> points.</p>`}</div>`;
+      ${vs(`Worst real trade · ${day(c.day)} · day hidden from the AI`, c.bad_pct, c.real_pct)}
+      ${o && o.day && o.day !== c.day ? vs(`Unseen · trained before ${day(o.cutoff)}, tested ${day(o.day)}`, o.bad_pct, o.real_pct) : ""}
+      <p class="confline"><span class="conf ${conf.level}">${conf.level} confidence</span> ${conf.reasons.map(esc).join(" · ")}. Tracks real P&L at <b>${d.correlation}</b>.</p></div>`;
   } catch (e) { if (sid === S.sel) $("#vCheck").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 
@@ -188,7 +190,12 @@ async function replay(animate = false) {
   catch (e) { if (seq === replaySeq) $("#vChart").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   if (seq !== replaySeq) return; // a newer strategy/day/limit was chosen while this one loaded
   const d = r.day, s = r.series, ts = (iso) => Math.round(new Date(iso).getTime() / 1000);
-  $("#vStory").innerHTML = r.story.map((x) => `<li>${esc(x)}</li>`).join("");
+  // The explainer's story as a timeline: one short card per moment, the time pulled out as a stamp.
+  $("#vStory").innerHTML = `<h3>What happened</h3><ol class="tline">${r.story.map((x) => {
+    const m = x.match(/^(?:At|By) (\d\d:\d\d) IST,? (.*)$/), t = m ? m[1] : "", txt = m ? m[2] : x;
+    const bad = /limit|bad case|×/.test(x);
+    return `<li class="${bad ? "bad" : ""}"><time>${t || "·"}</time><span>${esc(txt.charAt(0).toUpperCase() + txt.slice(1))}</span></li>`;
+  }).join("")}</ol>`;
   $("#vFoot").textContent = `${day(d.date)}: ${S.detail.meta.underlying} moved ${d.move_pct}% from the open. Position opened ${istTime(d.entry)} IST, options expire ${istTime(d.expiry)} IST. Copy size ${Math.round(r.size_frac * 100)}%. Prices: Delta 1-minute marks.`;
   const marks = [{ t: ts(d.likely_exit), c: COLORS.fits, l: `usual exit ${pc(d.likely_pct)}` }, { t: ts(d.bad_exit), c: COLORS.breach, l: `bad case ${pc(d.bad_pct)}` }];
   if (r.breach_time) marks.push({ t: r.breach_time, c: COLORS.bone, l: `your limit breaks, ${istTime(r.breach_time)}` });
@@ -215,7 +222,7 @@ function chart(times, vals, H, hl, marks, label, W = 1000) {
   let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo || 1) * 0.08; lo -= pad; hi += pad;
   const x = (i) => L + (i / (full - 1 || 1)) * (W - L - R), y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   const t0 = times[0], t1 = times[full - 1], xt = (t) => L + ((t - t0) / (t1 - t0 || 1)) * (W - L - R);
-  const f = (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(0));
+  const f = (v) => (Math.abs(v) >= 10000 && small ? (v / 1000).toFixed(1) + "k" : Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(0));
   let g = `<text x="${L}" y="${T + 2}" style="fill:${COLORS.dim}">${label}</text>`;
   for (let i = 0; i <= 3; i++) { const v = lo + ((hi - lo) * i) / 3; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${COLORS.grid}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${f(v)}</text>`; }
   const nt = small ? 2 : 4;
@@ -241,19 +248,22 @@ function chart(times, vals, H, hl, marks, label, W = 1000) {
 
 // ---------------------------------------------------------------- value for Delta
 let valueSeq = 0;
+const C = { traders: 1000, quit: 30, seeded: false }; // the money calculator's two sliders
 async function loadValue() {
   const seq = ++valueSeq;
   try {
-    const v = await api(`/api/value?limit_pct=${S.limit}&amount=${S.amount}`);
+    const v = await api(`/api/value?limit_pct=${S.limit}&amount=${S.amount}&traders=${C.traders}&quit_pct=${C.quit}`);
     if (seq !== valueSeq) return;
-    $("#value").innerHTML = `<h3>What this means for Delta, at a ${v.limit_pct}% limit and ${usd(v.amount)}</h3>
-      <div class="nums">
-        <div><strong>${usd(v.capital_over_limit_usd)}</strong><span>copied capital (${Math.round(v.share_over_limit * 100)}%) in strategies whose worst replayed day breaks this limit. Today those traders find out on the crash day.</span></div>
-        <div><strong>${v.strategies_paused} of ${v.rows.length}</strong><span>strategies the guard would pause for this trader.</span></div>
-        <div><strong>${v.strategies_kept_by_resize} of ${v.strategies_paused}</strong><span>stay copyable at a smaller size, so the trader keeps trading instead of leaving after a loss.</span></div>
-        <div><strong>$${v.fee_per_day_kept_usd.toFixed(2)}</strong><span>a day in fees Delta still earns from this one trader at the resized sizes, against $0 if they leave.</span></div>
+    const c = v.calculator;
+    $("#cTradersOut").textContent = C.traders.toLocaleString("en-US");
+    $("#value").innerHTML = `<div class="nums">
+        <div><strong>${usd(v.capital_over_limit_usd)}</strong><span>live copied capital whose worst crash day breaks a ${v.limit_pct}% limit</span></div>
+        <div><strong>${c.at_risk_traders.toLocaleString("en-US")}</strong><span>of ${c.traders.toLocaleString("en-US")} traders would meet a loss past their limit</span></div>
+        <div class="good"><strong>${c.kept_traders.toLocaleString("en-US")}</strong><span>traders Delta keeps instead of losing</span></div>
+        <div class="good"><strong>${usd(c.fees_saved_per_year_usd)}</strong><span>fees a year from the traders kept</span></div>
       </div>
-      <p class="fine">Fees: 0.03% of notional per fill, open and close, both legs, at each strategy's trade rate over the last 30 days. Capital: Delta's live AUM per strategy.</p>`;
+      <div class="nums2"><span>Volume these traders bring <b>${usd(c.volume_per_month_usd)}</b>/month</span><span>Fees <b>${usd(c.fees_per_month_usd)}</b>/month</span><span>Real copiers on Delta today <b>${(v.live_traders || 0).toLocaleString("en-US")}</b></span></div>
+      <p class="fine">Fee = 0.03% of notional per fill, from each strategy's real trades per day and size. Traders spread like Delta's live subscribers.</p>`;
   } catch (e) { $("#value").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 
@@ -271,39 +281,69 @@ async function copy(id, extra = {}) {
   const d = r.decision;
   if (r.action) { S.log.unshift(r.action); renderLog(); }
   step(d.action === "pause" && !extra.fraction && !extra.go_anyway ? 4 : 5);
-  if (d.action === "pause" && !extra.fraction && !extra.go_anyway) {
-    out.innerHTML = `<h3 id="gTitle">${esc(card.name)}</h3><span class="decision pause">Copy paused, no order sent</span>
+  if (r.watch_block) {
+    out.innerHTML = `<h3 id="gTitle">${esc(card.name)}</h3><span class="decision pause">Paused by the live watch</span>${five(r.action, { reasons: [r.watch_block] })}
+      <div class="choices"><button class="quiet" data-close>OK</button><button class="risky" id="gAnyway">Copy anyway</button></div>`;
+    $("#gAnyway").onclick = () => copy(id, { go_anyway: true });
+  } else if (d.action === "pause" && !extra.fraction && !extra.go_anyway && !extra.hedge) {
+    out.innerHTML = `<h3 id="gTitle">${esc(card.name)}</h3><span class="decision pause">Copy paused · nothing sent</span>
       ${five(r.action, d)}
+      <div class="hedge" id="gHedge"></div>
       <div class="choices">
-        ${d.suggested_fraction > 0 ? `<button class="primary" id="gResize">Copy ${usd(d.suggested_amount)} instead</button>` : ""}
-        <button class="quiet" id="gWatch">Watch the replay</button>
+        ${d.suggested_fraction > 0 ? `<button class="primary" id="gResize">Resize · copy ${usd(d.suggested_amount)}</button>` : ""}
+        <button class="primary alt" id="gHedgeBtn">Hedge it</button>
         <button class="quiet" data-close>Don't copy</button>
-        <button class="risky" id="gAnyway">Copy the full ${usd(d.amount)} anyway</button>
+        <button class="risky" id="gAnyway">Full ${usd(d.amount)} anyway</button>
       </div><p class="note">You decide. X-ray never closes your positions.</p>`;
     if ($("#gResize")) $("#gResize").onclick = () => copy(id, { fraction: d.suggested_fraction });
     $("#gAnyway").onclick = () => copy(id, { go_anyway: true });
-    $("#gWatch").onclick = () => { dlg.close(); select(id); };
+    $("#gHedgeBtn").onclick = () => hedgePreview({ strategy_id: id }, () => copy(id, { hedge: true }));
   } else {
-    const orders = r.orders && r.orders.length
-      ? `<div class="orders"><b>Sent to Delta testnet</b>${r.orders.map((o) => `<div>Order ${o.order_id}: sell ${o.size} × ${o.symbol} at ${o.limit_price}, post-only, ${o.state}. Notional ${usd(o.notional_usd)}.</div>`).join("")}<div class="sub">Demo orders are cancelled after 60 seconds.</div></div>` : "";
     out.innerHTML = `<h3 id="gTitle">${esc(card.name)}</h3>
-      <span class="decision ${r.error ? "pause" : d.action === "allow" ? "allow" : "done"}">${r.error ? "Order not placed" : extra.go_anyway ? "Copied at full size" : extra.fraction ? `Copied at ${Math.round(r.fraction * 100)}%` : "Fits your limit, copied"}</span>
-      ${five(r.action, d)}${orders}${r.error ? `<p class="err">${esc(r.error)}</p>` : ""}
+      <span class="decision ${r.error ? "pause" : d.action === "allow" ? "allow" : "done"}">${r.error ? "Order not placed" : extra.hedge ? `Hedged · ${Math.round(r.fraction * 100)}% size` : extra.go_anyway ? "Copied at full size" : extra.fraction ? `Copied at ${Math.round(r.fraction * 100)}%` : "Fits your limit · copied"}</span>
+      ${five(r.action, d, r.hedge)}${ordersHtml(r.orders)}${r.error ? `<p class="err">${esc(r.error)}</p>` : ""}
       <div class="choices"><button class="quiet" data-close>Close</button></div>`;
   }
   bindClose(); loadActions();
 }
+
+const ordersHtml = (orders) => orders && orders.length
+  ? `<div class="orders"><b>Sent to Delta testnet</b>${orders.map((o) => `<div><span class="side ${o.side}">${o.side}</span> ${o.size} × ${esc(o.symbol)} @ ${o.limit_price} · <span class="m">#${o.order_id} ${o.state}</span></div>`).join("")}<div class="sub">Post-only demo orders, cancelled after 60 s.</div></div>` : "";
+
+// The hedge, before it is placed: the worst day replayed again with wings, and today's wings with their cost.
+async function hedgePreview(body, place) {
+  const box = $("#gHedge"), btn = $("#gHedgeBtn");
+  if (!box) return;
+  btn.disabled = true; btn.textContent = "Replaying with wings…";
+  box.innerHTML = `<div class="hedge-load"><span class="spin"></span>Replaying the worst day with protective options on Delta's real prices…</div>`;
+  let h;
+  try { h = await post("/api/hedge", { ...body, limit_pct: S.limit, amount: S.amount }); }
+  catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; btn.textContent = "Hedge it"; btn.disabled = false; return; }
+  if (!h.available) { box.innerHTML = `<p class="note">${esc(h.why)}</p>`; btn.remove(); return; }
+  const bar = (v) => `<i style="width:${Math.min(100, Math.abs(v))}%"></i>`;
+  box.innerHTML = `<div class="hedge-card">
+    <div class="hc-row"><span>Without hedge</span><span class="hbar red">${bar(h.unhedged_pct)}</span><b class="red">${pc(h.unhedged_pct)}</b></div>
+    <div class="hc-row"><span>With hedge</span><span class="hbar green">${bar(h.hedged_pct)}</span><b class="green">${pc(h.hedged_pct)}</b></div>
+    <div class="hc-row lim"><span>Your limit</span><span class="hbar">${bar(-S.limit)}</span><b>−${S.limit}%</b></div>
+    <p>${h.today ? `Buy ${h.today.wings.map((w) => `${w.size} × <b>${esc(w.symbol)}</b>`).join(" + ")} · cost ${usd(h.today.cost_usd)} today.` : ""}
+    ${h.fits ? "Fits your limit at full size." : `Hedged, <b>${Math.round(h.fraction * 100)}%</b> of your size fits (without hedge: ${Math.round(h.fraction_without_hedge * 100)}%).`}</p></div>`;
+  btn.disabled = false; btn.textContent = h.fraction > 0 ? `Place hedged · ${usd(S.amount * h.fraction)}` : "No hedged size fits";
+  btn.disabled = !(h.fraction > 0);
+  btn.onclick = place;
+}
 function bindClose() { document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => $("#guard").close())); }
 
 // The five things the guidelines ask the page to show, for one decision.
-function five(a, d) {
+// Shown as five small cards in a row: what the trader did, what X-ray saw, the decision, why, the action.
+function five(a, d, h) {
   if (!a) return `<ul>${d.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
-  return `<dl class="five">
-    <dt>You did</dt><dd>${esc(a.trader)}</dd>
-    <dt>X-ray detected</dt><dd>${esc(a.detected)}</dd>
-    <dt>Decision</dt><dd><b>${esc(a.decision)}</b></dd>
-    <dt>Why</dt><dd><ul>${d.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></dd>
-    <dt>Action</dt><dd><b>${esc(a.action)}</b></dd></dl>`;
+  const why = h && h.why ? [h.why] : d.reasons;
+  return `<ol class="five">
+    <li><span>You did</span><p>${esc(a.trader)}</p></li>
+    <li><span>X-ray saw</span><p>${esc(a.detected)}</p></li>
+    <li class="dec"><span>Decision</span><p>${esc(a.decision)}</p></li>
+    <li class="whyc"><span>Why</span><p>${why.map(esc).join("<br>")}</p></li>
+    <li class="act ${a.action === "blocked" ? "blocked" : /placed/.test(a.action) ? "placed" : ""}"><span>Action</span><p>${esc(a.action)}</p></li></ol>`;
 }
 
 // The record merges this browser's own decisions with the server's log, because a serverless host can answer
@@ -337,10 +377,17 @@ async function loadAlerts() {
 const A = { user: null, bot: null, poll: null };
 const post = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
 
+let lastUid;
 async function loadAccount() {
   try { const r = await api("/api/account"); A.user = r.user; A.bot = r.bot; } catch { A.user = null; }
-  $("#acctBtn").textContent = A.user ? A.user.email : "Log in";
+  $("#acctBtn").textContent = A.user ? A.user.email : "Log in / Sign up";
   loadAlerts();
+  const uid = A.user ? A.user.id : null;
+  if (uid !== lastUid) { // logged in or out: show that person's own data
+    lastUid = uid; S.log = [];
+    $("#actions").innerHTML = `<tr><td colspan="7" class="empty">${A.user ? "Your decisions appear here, saved to your account." : "Nothing yet. Pick a red strategy and press Copy: the guard's decision appears here."}</td></tr>`;
+    loadActions(); loadSaved(); loadPrefs();
+  }
 }
 
 function acctOpen() { const d = $("#acct"); if (!d.open) d.showModal(); A.user ? acctHome() : acctForm("login"); }
@@ -411,13 +458,223 @@ async function tgConnect() {
   }, 3000);
 }
 
+// ---------------------------------------------------------------- X-ray your own strategy
+// The trader's own position, replayed day by day on Delta's 1-minute option marks. One crash day per request,
+// four at a time, so each answer arrives as soon as Delta's prices for that day are in.
+const PRESETS = {
+  strangle: [["sell", "put", -3], ["sell", "call", 3]], straddle: [["sell", "put", 0], ["sell", "call", 0]],
+  condor: [["sell", "put", -2], ["buy", "put", -5], ["sell", "call", 2], ["buy", "call", 5]],
+  sput: [["sell", "put", -3]], scall: [["sell", "call", 3]], lstrangle: [["buy", "put", -3], ["buy", "call", 3]],
+};
+const M = { results: [], next: 0, total: null, busy: false, run: 0, sel: null, savedId: null, key: "", saved: [] };
+const BATCH = 6, PARALLEL = 4;
+
+function setLegs(legs) {
+  $("#mLegs").innerHTML = legs.map(([side, kind, dist]) => `<div class="leg">
+    <select data-k="side" aria-label="Sell or buy"><option value="sell"${side === "sell" ? " selected" : ""}>Sell</option><option value="buy"${side === "buy" ? " selected" : ""}>Buy</option></select>
+    <select data-k="kind" aria-label="Put or call"><option value="put"${kind === "put" ? " selected" : ""}>Put</option><option value="call"${kind === "call" ? " selected" : ""}>Call</option></select>
+    <input data-k="dist" type="number" step="0.5" min="-40" max="40" value="${dist}" aria-label="Strike distance from spot, %" inputmode="decimal">
+    <button type="button" class="x" aria-label="Remove this leg">×</button></div>`).join("");
+  document.querySelectorAll("#mLegs .x").forEach((b, i) => (b.onclick = () => {
+    const l = readLegs(); if (l.length <= 1) return; l.splice(i, 1); setLegs(l); $("#mPreset").value = "custom";
+  }));
+  $("#mAddLeg").hidden = legs.length >= 4;
+}
+const readLegs = () => [...document.querySelectorAll("#mLegs .leg")].map((r) => [r.querySelector("[data-k=side]").value, r.querySelector("[data-k=kind]").value, r.querySelector("[data-k=dist]").value]);
+function readSpec() {
+  return { name: $("#mName").value.trim() || "My strategy", underlying: $("#mUnd").value, leverage: +$("#mLev").value,
+    entry_ist: $("#mEntry").value, stop_loss_pct: +$("#mSL").value || 0, take_profit_pct: +$("#mTP").value || 0,
+    legs: readLegs().map(([side, kind, d]) => ({ side, kind, dist_pct: +d })) };
+}
+function writeSpec(s) {
+  $("#mName").value = s.name; $("#mUnd").value = s.underlying; $("#mLev").value = s.leverage; $("#mEntry").value = s.entry_ist;
+  $("#mSL").value = s.stop_loss_pct; $("#mTP").value = s.take_profit_pct; $("#mPreset").value = "custom";
+  setLegs(s.legs.map((l) => [l.side, l.kind, l.dist_pct]));
+}
+const legText = (s) => s.legs.map((l) => `${l.side} ${l.kind} ${l.dist_pct > 0 ? "+" : ""}${l.dist_pct}%`).join(", ");
+
+async function runMine(more = false) {
+  const spec = readSpec(), key = JSON.stringify(spec);
+  $("#mErr").hidden = true;
+  if (M.busy) return;
+  if (!more || key !== M.key) { M.results = []; M.next = 0; M.total = null; M.sel = null; M.key = key; M.run++; mineToday(spec); }
+  const run = M.run, start = M.next, end = M.total == null ? start + BATCH : Math.min(M.total, start + BATCH);
+  if (start >= end) return;
+  M.busy = true; $("#mRun").disabled = true; $("#mRun").textContent = "Replaying…";
+  const pending = []; for (let i = start; i < end; i++) pending.push(i);
+  M.pending = pending.length; renderMine();
+  const worker = async () => {
+    while (pending.length && run === M.run) {
+      const off = pending.shift();
+      try {
+        const r = await post("/api/mine/run", { spec, offset: off, count: 1 });
+        if (run !== M.run) return;
+        M.total = r.total_days; (r.results || []).forEach((x) => M.results.push({ ...x, off }));
+      } catch (e) {
+        if (run !== M.run) return;
+        if (/must|Use|Each|Entry|17:30|Underlying/.test(e.message)) { pending.length = 0; $("#mErr").textContent = e.message; $("#mErr").hidden = false; }
+        else M.results.push({ off, date: null, error: e.message });
+      }
+      M.pending = Math.max(0, M.pending - 1); renderMine();
+    }
+  };
+  await Promise.all(Array.from({ length: PARALLEL }, worker));
+  if (run !== M.run) return;
+  M.next = end; M.busy = false; M.pending = 0; $("#mRun").disabled = false; $("#mRun").textContent = "Replay on crash days";
+  renderMine();
+}
+
+async function mineToday(spec) {
+  $("#mToday").innerHTML = `<h3>Today on Delta</h3><p class="sub">Loading the live option chain…</p>`;
+  try {
+    const t = await post("/api/mine/today", { spec, amount: S.amount });
+    $("#mToday").innerHTML = `<h3>Today on Delta, for ${usd(S.amount)}</h3>
+      <div class="tl">${t.legs.map((l) => `<span>${l.side === "sell" ? "Sell" : "Buy"} ${l.size} × <b>${esc(l.symbol)}</b> at ${l.mark_price.toFixed(1)}</span>`).join("")}</div>
+      <p class="sub">${spec.underlying} ${usd(t.spot)} live. Expires ${istTime(t.expiry)} IST (in ${Math.floor(t.minutes_to_expiry / 60)} h ${t.minutes_to_expiry % 60} min). Net premium ${t.net_premium_usd >= 0 ? "received" : "paid"}: $${Math.abs(t.net_premium_usd).toFixed(2)}.</p>`;
+  } catch (e) { $("#mToday").innerHTML = `<h3>Today on Delta</h3><p class="err">${esc(e.message)}</p>`; }
+}
+
+const mineOk = () => M.results.filter((r) => r.exit_pct != null);
+function mineWorst() { const ok = mineOk(); return ok.length ? ok.reduce((a, b) => (b.exit_pct < a.exit_pct ? b : a)) : null; }
+
+function renderMine() {
+  const ok = mineOk(), w = mineWorst(), over = ok.filter((r) => r.exit_pct <= -S.limit).length;
+  const rows = M.results.slice().sort((a, b) => a.off - b.off);
+  if (!M.results.length && !M.pending) {
+    $("#mSummary").innerHTML = `<p class="mine-empty">Set up your position on the left and press <b>Replay on crash days</b>. The biggest crash days are tested first.</p>`;
+    $("#mChart").innerHTML = ""; $("#mDays").innerHTML = ""; return;
+  }
+  const loss = w ? -w.exit_pct : 0, frac = w && loss > S.limit ? Math.max(0, Math.min(1, S.limit / loss)) : 1;
+  $("#mSummary").innerHTML = `<dl class="msum">
+      <div><dt>Worst day, your exits</dt><dd class="${w ? (loss > S.limit ? "red" : "green") : ""}">${w ? pc(w.exit_pct) : "…"}</dd></div>
+      <div><dt>Days over your ${S.limit}% limit</dt><dd class="${over ? "red" : ok.length ? "green" : ""}">${ok.length ? `${over} of ${ok.length}` : "…"}</dd></div>
+      <div><dt>Crash days tested</dt><dd>${ok.length}${M.total ? `<small style="font-size:14px;color:var(--ink-2)"> / ${M.total}</small>` : ""}</dd></div></dl>
+    ${w && !M.busy ? `<div class="mverdict">${loss > S.limit
+      ? `<span class="decision pause">Breaks your limit</span><span>On ${day(w.date)} it ends at ${pc(w.exit_pct)}. At ${Math.round(frac * 100)}% of the size (${usd(S.amount * frac)}) that day stops at your ${S.limit}%.</span>`
+      : `<span class="decision allow">Fits your limit</span><span>No tested day ends beyond ${S.limit}%.</span>`}
+      <div class="choices"><button class="primary" id="mGuard">Place it through the guard</button></div></div>` : ""}`;
+  if ($("#mGuard")) $("#mGuard").onclick = () => mineCopy();
+  const sel = M.results.find((r) => r.date && r.date === M.sel && r.series) || w;
+  if (sel && sel.series) drawMine(sel); else $("#mChart").innerHTML = "";
+  const pend = Array.from({ length: M.pending || 0 }, () => `<tr class="pending"><td data-l="Crash day">Loading from Delta…</td><td></td><td class="n" data-l="Your exit"></td><td></td><td></td></tr>`).join("");
+  $("#mDays").innerHTML = `<table class="mdays"><thead><tr><th>Crash day</th><th>Move</th><th>Your exit</th><th>How it ended</th><th>Deepest</th></tr></thead><tbody>
+    ${rows.map((r) => r.error ? `<tr><td data-l="Crash day">${r.date ? day(r.date) : "–"}</td><td class="m" colspan="4" data-l="Result">${esc(r.error)}</td></tr>`
+      : `<tr data-date="${r.date}" aria-current="${sel && r.date === sel.date}"><td data-l="Crash day">${day(r.date)}</td><td class="m" data-l="Move">${r.move_pct}%</td>
+        <td class="n ${r.exit_pct <= -S.limit ? "over" : "in"}" data-l="Your exit">${pc(r.exit_pct)}</td>
+        <td data-l="How it ended">${esc(r.exit_reason)}, ${istTime(r.exit_time)} IST</td><td class="m" data-l="Deepest">${pc(r.deepest_pct)}</td></tr>`).join("")}${pend}</tbody></table>
+    ${M.total != null && M.next < M.total && !M.busy ? `<button class="ghostbtn mmore" id="mMore">Test ${Math.min(BATCH, M.total - M.next)} more crash days</button>` : ""}`;
+  document.querySelectorAll("#mDays tr[data-date]").forEach((tr) => (tr.onclick = () => { M.sel = tr.dataset.date; renderMine(); }));
+  if ($("#mMore")) $("#mMore").onclick = () => runMine(true);
+}
+
+function drawMine(r) {
+  const W = Math.max(300, Math.min(1000, Math.round($("#mChart").clientWidth || 800))), small = W < 640, s = r.series;
+  const hl = [{ y: -S.limit, c: COLORS.breach, l: small ? `limit −${S.limit}%` : `your limit −${S.limit}%` }, { y: 0, c: COLORS.grid, l: "" }];
+  const spec = JSON.parse(M.key || "{}");
+  if (spec.stop_loss_pct) hl.push({ y: -spec.stop_loss_pct, c: COLORS.dim, l: `stop −${spec.stop_loss_pct}%` });
+  const strikes = r.legs.map((l) => ({ y: l.strike, c: l.side === "sell" ? COLORS.breach : COLORS.fits, l: small ? `${l.kind} ${l.strike >= 10000 ? (l.strike / 1000).toFixed(1) + "k" : l.strike}` : `${l.side} ${l.kind} ${l.strike.toLocaleString()}` }));
+  $("#mChart").innerHTML = `<p class="film-foot" style="margin:12px 0 4px"><b>${day(r.date)}</b>: ${esc(spec.underlying || "")} moved ${r.move_pct}% from the open. Opened ${istTime(r.entry)} IST at ${usd(r.spot0)}, options expire ${istTime(r.expiry)} IST. Held to expiry it would have ended at ${pc(r.hold_to_expiry_pct)}.</p>
+    <div class="film">${chart(s.time, s.spot, small ? 140 : 160, strikes, [], "spot", W)}${chart(s.time, s.pnl_pct, small ? 210 : 230, hl, [{ t: r.exit_time, c: r.exit_pct <= -S.limit ? COLORS.breach : COLORS.fits, l: `${r.exit_reason} ${pc(r.exit_pct)}` }], "P&L % of capital", W)}</div>`;
+}
+
+let mineBusy = false;
+async function mineCopy(extra = {}) {
+  if (mineBusy) return;
+  const dlg = $("#guard"), out = $("#guardBody"), spec = JSON.parse(M.key), name = `${spec.name} (yours)`;
+  out.innerHTML = `<p>Checking ${esc(name)} against your ${S.limit}% limit…</p>`;
+  if (!dlg.open) dlg.showModal();
+  let r; mineBusy = true;
+  try { r = await post("/api/mine/copy", { spec, amount: S.amount, limit_pct: S.limit, results: mineOk().map((x) => ({ date: x.date, exit_pct: x.exit_pct, proof: x.proof })), ...extra }); }
+  catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p><div class="choices"><button class="quiet" data-close>Close</button></div>`; bindClose(); return; }
+  finally { mineBusy = false; }
+  const d = r.decision;
+  if (r.action) { S.log.unshift(r.action); renderLog(); }
+  if (r.watch_block) {
+    out.innerHTML = `<h3 id="gTitle">${esc(name)}</h3><span class="decision pause">Paused by the live watch</span>${five(r.action, { reasons: [r.watch_block] })}
+      <div class="choices"><button class="quiet" data-close>OK</button><button class="risky" id="gAnyway">Place anyway</button></div>`;
+    $("#gAnyway").onclick = () => mineCopy({ go_anyway: true });
+  } else if (d.action === "pause" && !extra.fraction && !extra.go_anyway && !extra.hedge) {
+    out.innerHTML = `<h3 id="gTitle">${esc(name)}</h3><span class="decision pause">Order paused · nothing sent</span>${five(r.action, d)}
+      <div class="hedge" id="gHedge"></div>
+      <div class="choices">${d.fraction > 0 ? `<button class="primary" id="gResize">Resize · place ${usd(d.suggested_amount)}</button>` : ""}
+        <button class="primary alt" id="gHedgeBtn">Hedge it</button>
+        <button class="quiet" data-close>Don't place it</button><button class="risky" id="gAnyway">Full ${usd(d.amount)} anyway</button></div>
+      <p class="note">You decide. X-ray never closes your positions.</p>`;
+    if ($("#gResize")) $("#gResize").onclick = () => mineCopy({ fraction: d.fraction });
+    $("#gAnyway").onclick = () => mineCopy({ go_anyway: true });
+    $("#gHedgeBtn").onclick = () => hedgePreview({ spec, worst_date: d.worst_date }, () => mineCopy({ hedge: true }));
+  } else {
+    out.innerHTML = `<h3 id="gTitle">${esc(name)}</h3><span class="decision ${r.error ? "pause" : d.action === "allow" ? "allow" : "done"}">${r.error ? "Order not placed" : extra.hedge ? `Hedged · ${Math.round(r.fraction * 100)}% size` : extra.go_anyway ? "Placed at full size" : extra.fraction ? `Placed at ${Math.round(r.fraction * 100)}%` : "Fits your limit · placed"}</span>
+      ${five(r.action, d, r.hedge)}${ordersHtml(r.orders)}${r.error ? `<p class="err">${esc(r.error)}</p>` : ""}<div class="choices"><button class="quiet" data-close>Close</button></div>`;
+  }
+  bindClose(); loadActions();
+}
+
+// Saved strategies live in the trader's account (Postgres on the hosted app).
+async function loadSaved() {
+  if (!A.user) {
+    $("#mSaved").innerHTML = `<div class="cta-row"><span><b>Keep your work.</b> A free account saves your strategies, your limit and amount, and your decision history.</span>
+      <button class="primary btn" type="button" id="mSign">Sign up free</button><button class="link" type="button" id="mLogin">Log in</button></div>`;
+    $("#mSign").onclick = () => { $("#acct").showModal(); acctForm("signup"); };
+    $("#mLogin").onclick = () => { $("#acct").showModal(); acctForm("login"); };
+    return;
+  }
+  try { M.saved = (await api("/api/mine")).strategies; } catch (e) { $("#mSaved").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  $("#mSaved").innerHTML = `<h3>Your saved strategies</h3>${M.saved.length ? `<ul>${M.saved.map((x) => `<li>
+      <span><b>${esc(x.name)}</b> <span class="m">${esc(x.spec.underlying)} · ${esc(legText(x.spec))} · ${x.spec.leverage}x · opens ${esc(x.spec.entry_ist)} IST${x.spec.stop_loss_pct ? ` · stop ${x.spec.stop_loss_pct}%` : ""}</span>
+      ${x.summary && x.summary.worst_exit_pct != null ? `<br><span class="m">Last X-ray: worst <span class="${x.summary.worst_exit_pct <= -(x.summary.limit_pct || 20) ? "bad" : "ok"}">${pc(x.summary.worst_exit_pct)}</span> on ${day(x.summary.worst_date)}, ${x.summary.days} days tested</span>` : ""}</span>
+      <button class="link" data-load="${x.id}">Open</button><button class="link" data-del="${x.id}">Delete</button></li>`).join("")}</ul>`
+    : `<p class="mine-empty">Nothing saved yet. Build a strategy above and press <b>Save to my account</b>.</p>`}`;
+  document.querySelectorAll("[data-load]").forEach((b) => (b.onclick = () => {
+    const x = M.saved.find((s) => s.id === +b.dataset.load); if (!x) return;
+    writeSpec(x.spec); M.savedId = x.id; $("#mine").scrollIntoView({ behavior: "smooth" }); runMine();
+  }));
+  document.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => {
+    if (!confirm("Delete this saved strategy?")) return;
+    try { await api(`/api/mine/${b.dataset.del}`, { method: "DELETE" }); if (M.savedId === +b.dataset.del) M.savedId = null; } catch {}
+    loadSaved();
+  }));
+}
+
+async function saveMine() {
+  if (!A.user) { $("#acct").showModal(); acctForm("signup", ""); $("#acctBody .note").textContent = "Create a free account to save this strategy."; return; }
+  const spec = readSpec(), w = mineWorst(), same = JSON.stringify(spec) === M.key;
+  const summary = same && w ? { days: mineOk().length, worst_exit_pct: w.exit_pct, worst_date: w.date, breaches: mineOk().filter((r) => r.exit_pct <= -S.limit).length, limit_pct: S.limit } : null;
+  const btn = $("#mSave"); btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    const existing = M.saved.find((s) => s.id === M.savedId && s.name === spec.name);
+    const r = await post("/api/mine", { spec, summary, id: existing ? existing.id : null });
+    M.savedId = r.strategy.id; btn.textContent = "Saved ✓"; loadSaved();
+  } catch (e) { $("#mErr").textContent = e.message; $("#mErr").hidden = false; btn.textContent = "Save to my account"; }
+  finally { btn.disabled = false; setTimeout(() => (btn.textContent = "Save to my account"), 1800); }
+}
+
+// The trader's own limit and amount follow their account.
+const savePrefs = debounce(() => { if (A.user) post("/api/prefs", { limit_pct: S.limit, amount: S.amount }).catch(() => {}); }, 800);
+async function loadPrefs() {
+  if (!A.user) return;
+  try {
+    const p = (await api("/api/prefs")).prefs; if (!p) return;
+    S.limit = p.limit_pct; S.amount = p.amount;
+    $("#limit").value = S.limit; fillRange($("#limit")); $("#limitOut").textContent = S.limit + "%"; $("#planeLimit").textContent = S.limit + "%";
+    $("#amount").value = S.amount; emit("xray:limit", { limit: S.limit }); refresh();
+  } catch {}
+}
+
+$("#mPreset").onchange = (e) => { if (PRESETS[e.target.value]) setLegs(PRESETS[e.target.value]); };
+$("#mLegs").addEventListener("input", () => ($("#mPreset").value = "custom"));
+$("#mAddLeg").onclick = () => { const l = readLegs(); if (l.length < 4) { l.push(["buy", "put", -5]); setLegs(l); $("#mPreset").value = "custom"; } };
+$("#mineForm").onsubmit = (e) => { e.preventDefault(); runMine(); };
+$("#mSave").onclick = saveMine;
+setLegs(PRESETS.strangle); renderMine();
+
 // ---------------------------------------------------------------- wiring
 $("#acctBtn").onclick = acctOpen;
 $("#acct").addEventListener("close", () => { clearInterval(A.poll); A.poll = null; });
-const refresh = debounce(() => { loadPlates(); if (S.sel && S.detail && S.detail.meta.id === S.sel) { days(); replay(); } }, 180);
-$("#limit").oninput = (e) => { step(1); S.limit = +e.target.value; $("#limitOut").textContent = S.limit + "%"; $("#planeLimit").textContent = S.limit + "%"; emit("xray:limit", { limit: S.limit }); refresh(); };
+const refresh = debounce(() => { loadPlates(); if (S.sel && S.detail && S.detail.meta.id === S.sel) { days(); replay(); } renderMine(); }, 180);
+$("#limit").oninput = (e) => { step(1); S.limit = +e.target.value; $("#limitOut").textContent = S.limit + "%"; $("#planeLimit").textContent = S.limit + "%"; emit("xray:limit", { limit: S.limit }); refresh(); savePrefs(); };
 $("#plates").innerHTML = Array.from({ length: 5 }, () => `<div class="skeleton" aria-hidden="true"></div>`).join("");
-$("#amount").onchange = (e) => { const v = +e.target.value; if (v >= 1 && v <= 1e7) { S.amount = v; refresh(); } else e.target.value = S.amount; };
+$("#amount").onchange = (e) => { const v = +e.target.value; if (v >= 1 && v <= 1e7) { S.amount = v; refresh(); savePrefs(); if (M.key) mineToday(JSON.parse(M.key)); } else e.target.value = S.amount; };
 $("#vDay").onchange = (e) => { S.day = e.target.value; replay(); days(); };
 $("#vSize").oninput = (e) => ($("#vSizeOut").textContent = e.target.value + "%");
 $("#vSize").onchange = (e) => { S.size = e.target.value / 100; replay(); };
@@ -425,5 +682,5 @@ $("#vPlay").onclick = () => replay(true);
 $("#vCopy").onclick = () => copy(S.sel);
 // Redraw the replay charts at the new width when a phone rotates or a window is resized.
 let lastW = window.innerWidth;
-window.addEventListener("resize", debounce(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; if (lastDraw) lastDraw(); } }, 150));
-loadMarket(); loadPlates(); loadActions(); loadAccount(); setInterval(loadMarket, 30000); setInterval(loadActions, 30000);
+window.addEventListener("resize", debounce(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; if (lastDraw) lastDraw(); if (M.results.length) renderMine(); } }, 150));
+loadMarket(); loadPlates(); loadAccount(); setInterval(loadMarket, 30000); setInterval(loadActions, 30000);
