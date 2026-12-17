@@ -11,6 +11,7 @@ from xray.exit_model import ExitModel
 
 T0 = int(datetime(2024, 8, 5, 10, tzinfo=timezone.utc).timestamp())
 SENT: list[str] = []  # Telegram alerts captured instead of sent
+CHATS: list = []  # which chat each captured alert was addressed to (None = the server's default chat)
 
 
 def _strategy(sid, bad, aum=100000.0, enough=True):
@@ -54,7 +55,16 @@ def client(tmp_path, monkeypatch):
     from xray import notify
 
     SENT.clear()
-    monkeypatch.setattr(notify, "send", lambda text, timeout=4.0: SENT.append(text) or True)
+    monkeypatch.setattr(notify, "send", lambda text, timeout=4.0, chat=None: SENT.append((chat, text)[1]) or CHATS.append(chat) or True)
+    CHATS.clear()
+    from xray import accounts
+
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("POSTGRES_URL", raising=False)
+    monkeypatch.setattr(accounts, "bot_username", lambda: "test_bot")
+    monkeypatch.setattr(accounts, "_url", lambda: None)
+    monkeypatch.setattr(notify, "_env", lambda: (None, None))  # never reach the real bot from tests
+    accounts._last_check[0] = 0.0
     from app import main
 
     main._cache.clear()
@@ -153,3 +163,84 @@ def test_alert_format_has_five_fields():
 def test_value_endpoint(client):
     v = client.get("/api/value", params={"limit_pct": 20, "amount": 500}).json()
     assert v["capital_over_limit_usd"] == 100000.0 and v["strategies_paused"] == 1
+
+
+# ---------------------------------------------------------------- accounts + Telegram linking
+def _signup(client, email="riya@example.com", pw="longpassword"):
+    return client.post("/api/account/signup", json={"email": email, "password": pw})
+
+
+def test_signup_login_logout(client):
+    r = _signup(client)
+    assert r.status_code == 200 and r.json()["user"]["email"] == "riya@example.com"
+    assert client.get("/api/account").json()["user"]["email"] == "riya@example.com"
+    assert _signup(client).status_code == 409  # same email twice
+    client.post("/api/account/logout")
+    assert client.get("/api/account").json()["user"] is None
+    assert client.post("/api/account/login", json={"email": "riya@example.com", "password": "wrongpass1"}).status_code == 401
+    assert client.post("/api/account/login", json={"email": "RIYA@example.com", "password": "longpassword"}).status_code == 200
+
+
+def test_signup_rejects_bad_input(client):
+    assert _signup(client, email="not-an-email").status_code == 422
+    assert _signup(client, pw="short").status_code == 422
+
+
+def test_password_is_hashed_and_session_is_signed():
+    from xray import accounts
+
+    h = accounts.hash_password("longpassword")
+    assert "longpassword" not in h and accounts.check_password("longpassword", h) and not accounts.check_password("nope", h)
+    tok = accounts.make_session(7)
+    assert accounts.read_session(tok) == 7
+    assert accounts.read_session(tok[:-1] + ("0" if tok[-1] != "0" else "1")) is None  # tampered
+    assert accounts.read_session(accounts.make_session(7, now=0)) is None  # expired
+
+
+def test_telegram_link_routes_alerts_to_the_users_chat(client, monkeypatch):
+    from xray import accounts
+
+    _signup(client)
+    link = client.post("/api/account/telegram/start").json()
+    assert link["url"] == f"https://t.me/test_bot?start={link['code']}"
+
+    class Resp:
+        def __init__(self, data): self.data = data
+        def json(self): return self.data
+
+    updates = {"ok": True, "result": [{"update_id": 5, "message": {"text": f"/start {link['code']}",
+                                                                    "chat": {"id": 4242, "username": "riya"}}}]}
+    monkeypatch.setattr(accounts.notify, "_env", lambda: ("tok", None))
+    monkeypatch.setattr(accounts.httpx, "get", lambda *a, **k: Resp(updates))
+    user = client.post("/api/account/telegram/check").json()["user"]
+    assert user["telegram"] and user["telegram_name"] == "riya"
+    assert client.get("/api/alerts").json()["personal"] is True
+
+    CHATS.clear()
+    client.post("/api/copy", json={"strategy_id": 1, "amount": 500, "limit_pct": 15})
+    assert CHATS and CHATS[-1] == "4242"  # the guard alert went to this user's own chat
+
+
+def test_account_routes_need_login(client):
+    assert client.post("/api/account/telegram/start").status_code == 401
+
+
+def test_disconnect_command_unlinks_the_chat(client, monkeypatch):
+    from xray import accounts
+
+    _signup(client)
+    code = client.post("/api/account/telegram/start").json()["code"]
+
+    class Resp:
+        def __init__(self, data): self.data = data
+        def json(self): return self.data
+
+    feed = {"ok": True, "result": [{"update_id": 1, "message": {"text": code, "chat": {"id": 99, "first_name": "R"}}}]}
+    monkeypatch.setattr(accounts.notify, "_env", lambda: ("tok", None))
+    monkeypatch.setattr(accounts.httpx, "get", lambda *a, **k: Resp(feed))
+    assert client.post("/api/account/telegram/check").json()["user"]["telegram"]  # a bare code also links
+
+    feed["result"] = [{"update_id": 2, "message": {"text": "/disconnect", "chat": {"id": 99}}}]
+    accounts.check_telegram_links()
+    assert client.get("/api/account").json()["user"]["telegram"] is False
+    assert any("Disconnected" in s for s in SENT)
