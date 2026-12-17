@@ -1,7 +1,27 @@
 // Tail X-ray frontend. Every number shown comes from the API (live Delta data + the replay library).
 const $ = (s) => document.querySelector(s);
 const S = { limit: 20, amount: 500, cards: [], traces: {}, sel: null, detail: null, day: null, size: 1, log: [] };
-const COLORS = { bone: "#0a0a0a", dim: "#5f5f5f", breach: "#e10600", fits: "#0a7d45", caliper: "#0a0a0a", grid: "#e4e4e0" };
+const COLORS = { bone: "#0a0a0a", dim: "#5f5f5f", breach: "#e10600", fits: "#0a7d45", caliper: "#0a0a0a", grid: "#e4e4e0", bg: "#ffffff" };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Tell the 3D hero (hero3d.js) what to draw. It listens for these events; the page works without it.
+// The last value of each event is kept on window.__xray so a module that loads late can catch up.
+const emit = (name, detail) => { (window.__xray = window.__xray || {})[name] = detail; document.dispatchEvent(new CustomEvent(name, { detail })); };
+window.xraySelect = (id) => { step(2); select(id); };
+
+// Count a number up from 0 the first time it appears (skipped for reduced motion).
+function countUp(el, to, fmt, ms = 900) {
+  if (reduced || !Number.isFinite(to)) { el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const tick = (t) => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+// Fade sections in as they scroll into view.
+const revealer = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); revealer.unobserve(e.target); } }), { threshold: 0.12 }) : null;
+const reveal = (el) => (revealer ? revealer.observe(el) : el.classList.add("in"));
+document.querySelectorAll(".reveal").forEach(reveal);
+// Paint the filled part of each slider track.
+const fillRange = (el) => el.style.setProperty("--fill", `${((el.value - el.min) / (el.max - el.min)) * 100}%`);
+document.querySelectorAll("input[type=range]").forEach((r) => { fillRange(r); r.addEventListener("input", () => fillRange(r)); });
 const step = (n) => document.querySelectorAll("#journey li").forEach((li) => li.classList.toggle("on", +li.dataset.step <= n));
 const istTime = (t) => new Date(typeof t === "number" ? t * 1000 : t).toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
 const day = (iso) => new Date(iso.slice(0, 10) + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -41,30 +61,56 @@ async function loadPlates() {
     try { S.traces[c.id] = (await api(`/api/strategies/${c.id}/replay?date=${c.worst_date}&limit_pct=${S.limit}`)).series; } catch {}
   }));
   if (seq !== platesSeq) return;
+  heroStats(r.cards);
   drawPlates();
   if (!S.sel && r.cards.length) select(r.cards.reduce((a, b) => ((b.worst_bad_pct ?? 0) < (a.worst_bad_pct ?? 0) ? b : a)).id, false);
   loadValue();
 }
 
+// Three live numbers under the headline, all from Delta's Marketplace data.
+let heroDone = false;
+function heroStats(cards) {
+  const capital = cards.reduce((a, c) => a + (c.allocated_usd || 0), 0), traders = cards.reduce((a, c) => a + (c.traders || 0), 0);
+  const breaking = cards.filter((c) => c.status === "red").length;
+  const el = $("#heroStats");
+  if (!heroDone) {
+    el.innerHTML = `<div><dt>Copied into these strategies</dt><dd id="hsCap"></dd></div><div><dt>Traders copying</dt><dd id="hsTr"></dd></div><div><dt>Break your limit</dt><dd id="hsBr"></dd></div>`;
+    countUp($("#hsCap"), capital, usd); countUp($("#hsTr"), traders, (v) => Math.round(v).toLocaleString("en-US"));
+    heroDone = true;
+  } else { $("#hsCap").textContent = usd(capital); $("#hsTr").textContent = traders.toLocaleString("en-US"); }
+  $("#hsBr").innerHTML = `<span style="color:${breaking ? COLORS.breach : COLORS.fits}">${breaking} of ${cards.length}</span>`;
+}
+
+let platesDrawn = false;
 function drawPlates() {
+  const first = !platesDrawn; platesDrawn = true;
   $("#plates").innerHTML = S.cards.map((c) => {
     const cls = { red: "breach", green: "fits", grey: "unscored" }[c.status];
     const verdict = c.status === "grey" ? "Too few trades to score yet."
       : c.status === "red" ? `Breaks your <b>${S.limit}%</b> limit on <b>${c.days_over_limit} of ${c.days_tested}</b> replayed crash days. Worst on ${day(c.worst_date)}.`
       : `Stays inside your <b>${S.limit}%</b> limit on all <b>${c.days_tested}</b> replayed crash days. Worst on ${day(c.worst_date)}.`;
-    return `<button class="plate ${cls}" data-id="${c.id}" aria-pressed="${S.sel === c.id}">
+    return `<button class="plate ${cls}${first ? " enter" : ""}" data-id="${c.id}" aria-pressed="${S.sel === c.id}">
       <h2>${esc(c.name)}</h2>
       <dl class="card"><div><dt>Card return</dt><dd>${pc(c.card_return_pct, 1)}</dd></div><div><dt>Card drawdown</dt><dd>${c.card_drawdown_pct.toFixed(1)}%</dd></div><div><dt>Leverage</dt><dd>${c.leverage}x</dd></div></dl>
       ${trace(S.traces[c.id], c.status)}
       <div class="xl">Worst replayed crash day</div>
-      <div class="worst">${c.status === "grey" ? "Not scored" : pc(c.worst_bad_pct, 0)}</div>
+      <div class="worst" data-v="${c.status === "grey" ? "" : c.worst_bad_pct}">${c.status === "grey" ? "Not scored" : pc(c.worst_bad_pct, 0)}</div>
       <p class="verdict">${verdict}</p></button>`;
   }).join("");
-  document.querySelectorAll(".plate").forEach((el) => (el.onclick = () => { step(2); select(+el.dataset.id); }));
+  document.querySelectorAll(".plate").forEach((el, i) => {
+    el.onclick = () => { step(2); select(+el.dataset.id); };
+    if (first) {
+      el.style.transitionDelay = `${i * 70}ms`; reveal(el);
+      setTimeout(() => (el.style.transitionDelay = ""), 900 + i * 70);
+      const w = el.querySelector(".worst"); if (w.dataset.v) countUp(w, +w.dataset.v, (v) => pc(v, 0), 1100);
+    }
+  });
+  emit("xray:plates", { cards: S.cards, traces: S.traces, limit: S.limit, sel: S.sel });
 }
 
+
 function trace(series, status) {
-  if (!series) return `<svg viewBox="0 0 220 70"></svg>`;
+  if (!series || !series.pnl_pct || series.pnl_pct.length < 2) return `<svg viewBox="0 0 220 70" aria-hidden="true"></svg>`;
   const v = series.pnl_pct, lo = Math.min(-S.limit * 1.15, ...v), hi = Math.max(2, ...v);
   const x = (i) => (i / (v.length - 1)) * 220, y = (p) => 4 + (1 - (p - lo) / (hi - lo)) * 62;
   const pts = v.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(" ");
@@ -78,7 +124,8 @@ function trace(series, status) {
 
 // ---------------------------------------------------------------- viewer
 async function select(id, scroll = true) {
-  S.sel = id; S.day = null; S.size = 1; $("#vSize").value = 100; $("#vSizeOut").textContent = "100%";
+  S.sel = id; S.day = null; S.size = 1; $("#vSize").value = 100; fillRange($("#vSize")); $("#vSizeOut").textContent = "100%";
+  emit("xray:select", { id });
   document.querySelectorAll(".plate").forEach((el) => el.setAttribute("aria-pressed", +el.dataset.id === id));
   let detail;
   try { detail = await api(`/api/strategies/${id}`); }
@@ -111,8 +158,9 @@ function learn() {
 
 async function check() {
   $("#vCheck").innerHTML = "Loading…";
+  const sid = S.sel;
   try {
-    const sid = S.sel, r = await api(`/api/strategies/${sid}/check`);
+    const r = await api(`/api/strategies/${sid}/check`);
     if (sid !== S.sel) return;
     const c = r.check, o = r.out_of_sample, d = S.detail;
     $("#vCheck").innerHTML = `<div class="check">
@@ -121,7 +169,7 @@ async function check() {
       ${!o || !o.day ? "" : o.day === c.day
         ? `<p>That trade came after ${day(o.cutoff)}, when the decks were written, so it is also a true out-of-sample test: the model never saw anything from that week.</p>`
         : `<p>Trained only on days before ${day(o.cutoff)}, then tested on ${day(o.day)}: real <span class="num">${pc(o.real_pct, 2)}</span>, bad case <span class="num">${pc(o.bad_pct)}</span>, gap <span class="num">${o.gap_bad_pts}</span> points.</p>`}</div>`;
-  } catch (e) { $("#vCheck").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  } catch (e) { if (sid === S.sel) $("#vCheck").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 
 function days() {
@@ -146,18 +194,23 @@ async function replay(animate = false) {
   if (r.breach_time) marks.push({ t: r.breach_time, c: COLORS.bone, l: `your limit breaks, ${istTime(r.breach_time)}` });
   if (animate) step(3);
   const draw = (n) => {
+    // Draw at the chart's real pixel width so labels stay readable on a phone as well as a monitor.
+    const W = Math.max(300, Math.min(1000, Math.round($("#vChart").clientWidth || 1000))), small = W < 640;
+    const k = (txt) => (small ? txt.replace(/^put sold /, "put ").replace(/^call sold /, "call ").replace(/^your limit /, "limit ") : txt);
     $("#vChart").innerHTML =
-      chart(s.time, s.spot.slice(0, n), 170, [{ y: r.strikes.put, c: COLORS.breach, l: `put sold ${r.strikes.put.toLocaleString()}` }, { y: r.strikes.call, c: COLORS.caliper, l: `call sold ${r.strikes.call.toLocaleString()}` }], [], "spot") +
-      chart(s.time, s.pnl_pct.slice(0, n), 250, [{ y: -r.limit_pct, c: COLORS.breach, l: `your limit −${r.limit_pct}%` }, { y: 0, c: COLORS.grid, l: "" }], marks, "P&L % of copy");
+      chart(s.time, s.spot.slice(0, n), small ? 150 : 170, [{ y: r.strikes.put, c: COLORS.breach, l: k(`put sold ${r.strikes.put.toLocaleString()}`) }, { y: r.strikes.call, c: COLORS.caliper, l: k(`call sold ${r.strikes.call.toLocaleString()}`) }], [], "spot", W) +
+      chart(s.time, s.pnl_pct.slice(0, n), small ? 230 : 250, [{ y: -r.limit_pct, c: COLORS.breach, l: k(`your limit −${r.limit_pct}%`) }, { y: 0, c: COLORS.grid, l: "" }], marks, "P&L % of copy", W);
   };
+  lastDraw = () => draw(s.time.length);
   if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return draw(s.time.length);
   let n = 2; const inc = Math.max(1, Math.round(s.time.length / 140));
   const tick = () => { if (seq !== replaySeq) return; draw(Math.min(n, s.time.length)); if (n < s.time.length) { n += inc; requestAnimationFrame(tick); } };
   tick();
 }
+let lastDraw = null;
 
-function chart(times, vals, H, hl, marks, label) {
-  const W = 1000, L = 62, R = 150, T = 12, B = 22, full = times.length;
+function chart(times, vals, H, hl, marks, label, W = 1000) {
+  const small = W < 640, L = small ? 44 : 62, R = small ? 86 : 150, T = 12, B = 22, full = times.length;
   const all = vals.concat(hl.map((h) => h.y)).filter(Number.isFinite);
   let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo || 1) * 0.08; lo -= pad; hi += pad;
   const x = (i) => L + (i / (full - 1 || 1)) * (W - L - R), y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
@@ -165,11 +218,24 @@ function chart(times, vals, H, hl, marks, label) {
   const f = (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : v.toFixed(0));
   let g = `<text x="${L}" y="${T + 2}" style="fill:${COLORS.dim}">${label}</text>`;
   for (let i = 0; i <= 3; i++) { const v = lo + ((hi - lo) * i) / 3; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${COLORS.grid}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${f(v)}</text>`; }
-  for (let i = 0; i <= 4; i++) { const t = t0 + ((t1 - t0) * i) / 4; g += `<text x="${xt(t)}" y="${H - 5}" text-anchor="middle">${istTime(t)}</text>`; }
-  hl.forEach((h) => { if (h.y < lo || h.y > hi) return; g += `<line x1="${L}" x2="${W - R}" y1="${y(h.y)}" y2="${y(h.y)}" stroke="${h.c}" stroke-dasharray="6 4"/>${h.l ? `<text x="${W - R + 8}" y="${y(h.y) + 4}" style="fill:${h.c}">${h.l}</text>` : ""}`; });
+  const nt = small ? 2 : 4;
+  for (let i = 0; i <= nt; i++) { const t = t0 + ((t1 - t0) * i) / nt; g += `<text x="${xt(t)}" y="${H - 5}" text-anchor="middle">${istTime(t)}</text>`; }
+  // Right-gutter labels are pushed apart when their lines are close (e.g. put and call strikes near each other).
+  let lastY = -Infinity;
+  hl.filter((h) => h.y >= lo && h.y <= hi).map((h) => ({ ...h, py: y(h.y) })).sort((a, b) => a.py - b.py).forEach((h) => {
+    const ty = Math.max(h.py + 4, lastY + 14); if (h.l) lastY = ty;
+    g += `<line x1="${L}" x2="${W - R}" y1="${h.py}" y2="${h.py}" stroke="${h.c}" stroke-dasharray="6 4"/>${h.l ? `<text x="${W - R + 8}" y="${ty}" style="fill:${h.c}">${h.l}</text>` : ""}`;
+  });
   const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   g += `<polyline points="${pts}" fill="none" stroke="${COLORS.bone}" stroke-width="2"/>`;
-  marks.forEach((m, i) => { if (m.t < t0 || m.t > t1) return; g += `<line x1="${xt(m.t)}" x2="${xt(m.t)}" y1="${T + 8}" y2="${H - B}" stroke="${m.c}" stroke-dasharray="2 3"/><text x="${xt(m.t) + 5}" y="${T + 22 + i * 15}" style="fill:${m.c};font-weight:600">${m.l}</text>`; });
+  // Mark labels sit right of their line, or left of it when they would run off the chart.
+  marks.forEach((m, i) => {
+    if (m.t < t0 || m.t > t1) return;
+    const mx = xt(m.t), tw = m.l.length * 6.6;
+    let tx = mx + 5 + tw > W - R ? mx - 5 - tw : mx + 5; // right of the line, else left of it
+    tx = Math.max(2, Math.min(tx, W - R - tw)); // never off the chart
+    g += `<line x1="${mx}" x2="${mx}" y1="${T + 8}" y2="${H - B}" stroke="${m.c}" stroke-dasharray="2 3"/><text x="${tx}" y="${T + 22 + i * 15}" style="fill:${m.c};font-weight:600;paint-order:stroke;stroke:${COLORS.bg};stroke-width:4px">${m.l}</text>`;
+  });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label} chart">${g}</svg>`;
 }
 
@@ -192,13 +258,16 @@ async function loadValue() {
 }
 
 // ---------------------------------------------------------------- copy + guard
+let copyBusy = false;
 async function copy(id, extra = {}) {
-  const dlg = $("#guard"), out = $("#guardBody"), card = S.cards.find((c) => c.id === id);
+  if (copyBusy || id == null) return; // one decision at a time, so a double tap can't send orders twice
+  const dlg = $("#guard"), out = $("#guardBody"), card = S.cards.find((c) => c.id === id) || { name: (S.detail && S.detail.meta.name) || "This strategy" };
   out.innerHTML = `<p>Checking ${esc(card.name)} against your ${S.limit}% limit…</p>`;
   if (!dlg.open) dlg.showModal();
-  let r;
+  let r; copyBusy = true;
   try { r = await api("/api/copy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ strategy_id: id, amount: S.amount, limit_pct: S.limit, ...extra }) }); }
   catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p><div class="choices"><button class="quiet" data-close>Close</button></div>`; bindClose(); return; }
+  finally { copyBusy = false; }
   const d = r.decision;
   if (r.action) { S.log.unshift(r.action); renderLog(); }
   step(d.action === "pause" && !extra.fraction && !extra.go_anyway ? 4 : 5);
@@ -245,8 +314,8 @@ function renderLog() {
   S.log = rows;
   if (!rows.length) return;
   $("#actions").innerHTML = rows.map((x) => `<tr class="${x.action === "blocked" ? "blocked" : /placed/.test(x.action) ? "placed" : ""}">
-    <td class="t">${istTime(x.at)}</td><td>${esc(x.strategy)}</td><td>${esc(x.trader || "-")}</td><td>${esc(x.detected)}</td>
-    <td>${esc(x.decision)}</td><td>${esc(x.why)}</td><td class="a">${esc(x.action)}</td></tr>`).join("");
+    <td class="t" data-l="Time">${istTime(x.at)}</td><td data-l="Strategy">${esc(x.strategy)}</td><td data-l="Trader did">${esc(x.trader || "-")}</td><td data-l="Detected">${esc(x.detected)}</td>
+    <td data-l="Decision">${esc(x.decision)}</td><td data-l="Why">${esc(x.why)}</td><td class="a" data-l="Action">${esc(x.action)}</td></tr>`).join("");
 }
 
 async function loadActions() {
@@ -292,7 +361,9 @@ function acctForm(mode, msg = "") {
   $("#acctBody [data-x]").onclick = acctClose;
   $("#acctForm").onsubmit = async (e) => {
     e.preventDefault();
-    const f = new FormData(e.target);
+    const f = new FormData(e.target), btn = e.target.querySelector("[type=submit]");
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = signup ? "Creating…" : "Logging in…";
     try {
       const r = await post(`/api/account/${signup ? "signup" : "login"}`, { email: f.get("email"), password: f.get("password") });
       A.user = r.user; await loadAccount(); acctHome();
@@ -312,15 +383,20 @@ function acctHome(msg = "") {
     </div>
     <p class="note">${u.telegram ? "Every guard decision you make while logged in is sent to your Telegram." : A.bot ? `Connect once: Telegram opens @${esc(A.bot)}, you press Start, and your alerts are linked to this account.` : "Telegram is not set up on this server."}</p>`;
   $("#acctBody [data-x]").onclick = acctClose;
-  $("#acctOut").onclick = async () => { await post("/api/account/logout"); A.user = null; await loadAccount(); acctClose(); };
-  if ($("#tgOff")) $("#tgOff").onclick = async () => { A.user = (await post("/api/account/telegram/disconnect")).user; loadAccount(); acctHome(); };
+  $("#acctOut").onclick = async () => { try { await post("/api/account/logout"); } catch {} A.user = null; await loadAccount(); acctClose(); };
+  if ($("#tgOff")) $("#tgOff").onclick = async () => {
+    try { A.user = (await post("/api/account/telegram/disconnect")).user; loadAccount(); acctHome(); }
+    catch (e) { await loadAccount(); A.user ? acctHome(`<span class="err">${esc(e.message)}</span>`) : acctForm("login", "Your session ended. Log in again."); }
+  };
   if ($("#tgOn")) $("#tgOn").onclick = tgConnect;
 }
 
 async function tgConnect() {
-  let link;
-  try { link = await post("/api/account/telegram/start"); } catch (e) { return acctHome(`<span class="err">${esc(e.message)}</span>`); }
-  window.open(link.url, "_blank", "noopener");
+  // Open the tab inside the tap itself: phones (iOS Safari especially) block a window opened after a network wait.
+  let link, w = null;
+  try { w = window.open("", "_blank"); } catch {}
+  try { link = await post("/api/account/telegram/start"); } catch (e) { if (w) w.close(); return acctHome(`<span class="err">${esc(e.message)}</span>`); }
+  if (w) { try { w.opener = null; w.location.href = link.url; } catch { w.close(); } }
   acctHome(`Open <a href="${esc(link.url)}" target="_blank" rel="noopener">@${esc(link.bot)}</a> in Telegram and press <b>Start</b>.<br>
     If nothing happens, send the bot this code as a message: <b style="font-size:20px;letter-spacing:.08em">${esc(link.code)}</b><br>Waiting for it…`);
   let tries = 0;
@@ -339,11 +415,15 @@ async function tgConnect() {
 $("#acctBtn").onclick = acctOpen;
 $("#acct").addEventListener("close", () => { clearInterval(A.poll); A.poll = null; });
 const refresh = debounce(() => { loadPlates(); if (S.sel && S.detail && S.detail.meta.id === S.sel) { days(); replay(); } }, 180);
-$("#limit").oninput = (e) => { step(1); S.limit = +e.target.value; $("#limitOut").textContent = S.limit + "%"; refresh(); };
+$("#limit").oninput = (e) => { step(1); S.limit = +e.target.value; $("#limitOut").textContent = S.limit + "%"; $("#planeLimit").textContent = S.limit + "%"; emit("xray:limit", { limit: S.limit }); refresh(); };
+$("#plates").innerHTML = Array.from({ length: 5 }, () => `<div class="skeleton" aria-hidden="true"></div>`).join("");
 $("#amount").onchange = (e) => { const v = +e.target.value; if (v >= 1 && v <= 1e7) { S.amount = v; refresh(); } else e.target.value = S.amount; };
 $("#vDay").onchange = (e) => { S.day = e.target.value; replay(); days(); };
 $("#vSize").oninput = (e) => ($("#vSizeOut").textContent = e.target.value + "%");
 $("#vSize").onchange = (e) => { S.size = e.target.value / 100; replay(); };
 $("#vPlay").onclick = () => replay(true);
 $("#vCopy").onclick = () => copy(S.sel);
+// Redraw the replay charts at the new width when a phone rotates or a window is resized.
+let lastW = window.innerWidth;
+window.addEventListener("resize", debounce(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; if (lastDraw) lastDraw(); } }, 150));
 loadMarket(); loadPlates(); loadActions(); loadAccount(); setInterval(loadMarket, 30000); setInterval(loadActions, 30000);
