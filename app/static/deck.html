@@ -82,6 +82,8 @@ p{margin:0}
 .flowb i{align-self:center;color:var(--gold);font-style:normal}
 .flowb div.hl{border-color:var(--gold);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent),0 0 30px -8px var(--gold)}
 
+.sn{position:absolute;top:40px;right:108px;font:800 30px var(--dot);color:var(--gold);letter-spacing:.04em;z-index:3}
+.sn small{font:400 15px var(--mono);color:var(--ink-3);letter-spacing:0;margin-left:8px}
 /* footer, counter, progress, help, notes */
 #foot{position:absolute;left:108px;right:108px;bottom:36px;display:flex;align-items:center;gap:26px;z-index:5;transition:opacity .4s}
 #foot .wm{display:flex;align-items:center;gap:10px;font:800 26px var(--sans);letter-spacing:-.06em}
@@ -402,6 +404,7 @@ body.notes #notes{transform:translateX(-50%) translateY(0)}
 const LIMIT = 15, AMOUNT = 500;
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const slides = $$(".slide"), N = slides.length;
+slides.forEach((s, i) => s.insertAdjacentHTML("beforeend", `<span class="sn">${String(i + 1).padStart(2, "0")}<small>/ ${String(N).padStart(2, "0")}</small></span>`));
 let cur = -1;
 
 function fit() { $("#stage").style.setProperty("--k", Math.min(innerWidth / 1600, innerHeight / 900)); }
