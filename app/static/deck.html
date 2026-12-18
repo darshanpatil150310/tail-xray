@@ -2,345 +2,516 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#ffffff">
 <title>Tail X-ray · Pitch</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Cpath d='M16 5v5' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Crect x='11.5' y='10' width='9' height='9' rx='2' fill='%23fff'/%3E%3Cpath d='M16 19v9' stroke='%23ff3b30' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0a'/%3E%3Cpath d='M16 5v5' stroke='%23ffb020' stroke-width='2.4' stroke-linecap='round'/%3E%3Crect x='11.5' y='10' width='9' height='9' rx='2' fill='%23ffb020'/%3E%3Cpath d='M16 19v9' stroke='%23ff6b4a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400;500&family=Libre+Caslon+Condensed:ital,wght@0,400..700;1,400..700&family=Doto:wght@500..900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
-  --ink:#1d1d1f; --ink-2:#6e6e73; --rule:#e2e2e7; --soft:#f5f5f7; --red:#d70015; --green:#1a7f37; --amber:#b25000;
-  --ease:cubic-bezier(.32,.72,0,1);
+  --bg:#0b0b0a; --bg-2:#141413; --bg-3:#1d1c1a; --ink:#f4f3ef; --ink-2:#a7a59f; --ink-3:#6f6d68;
+  --line:rgba(244,243,239,.1); --line-2:rgba(244,243,239,.2);
+  --gold:#ffb020; --gold-ink:#ffc65a; --green:#43e08e; --red:#ff6b4a; --dot-off:rgba(244,243,239,.09);
+  --shadow:0 40px 120px -40px rgba(0,0,0,.9);
+  --sans:"Geist","Segoe UI",system-ui,sans-serif; --serif:"Libre Caslon Condensed",Georgia,serif;
+  --dot:"Doto","Geist Mono",monospace; --mono:"Geist Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+:root[data-theme="light"]{
+  --bg:#f3f2ee; --bg-2:#ffffff; --bg-3:#e9e7e1; --ink:#121110; --ink-2:#55534e; --ink-3:#8a8780;
+  --line:rgba(18,17,16,.1); --line-2:rgba(18,17,16,.2);
+  --gold:#b37400; --gold-ink:#8a5a00; --green:#138a4a; --red:#c43a1a; --dot-off:rgba(18,17,16,.09);
+  --shadow:0 40px 100px -40px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#000;overflow:hidden}
-body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
-/* a 1600x900 stage, scaled to fit any screen */
-.stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--k,1));background:#fff;overflow:hidden}
-.slide{position:absolute;inset:0;padding:96px 120px 110px;display:flex;flex-direction:column;opacity:0;visibility:hidden;
-  transform:scale(.985) translateY(18px);transition:opacity .55s var(--ease),transform .55s var(--ease),visibility 0s .55s}
-.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .55s var(--ease),transform .55s var(--ease),visibility 0s}
-.slide.dark{background:#000;color:#f5f5f7}
-.slide.dark .sub,.slide.dark .fine{color:#a1a1a6}
-/* staggered entrance inside the current slide */
-.slide [data-in]{opacity:0;transform:translateY(22px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
-.slide.on [data-in]{opacity:1;transform:none}
-.slide.on [data-in="1"]{transition-delay:.08s}.slide.on [data-in="2"]{transition-delay:.18s}.slide.on [data-in="3"]{transition-delay:.28s}
-.slide.on [data-in="4"]{transition-delay:.38s}.slide.on [data-in="5"]{transition-delay:.48s}.slide.on [data-in="6"]{transition-delay:.58s}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;transition:background .4s}
+button{font:inherit;color:inherit}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center}
 
-.kicker{font:600 22px var(--font);color:var(--ink-2);letter-spacing:0;margin:0 0 18px}
-.slide.dark .kicker{color:#a1a1a6}
-h1{font:800 104px/1.0 var(--font);letter-spacing:-.045em;margin:0}
-h2{font:800 76px/1.04 var(--font);letter-spacing:-.04em;margin:0}
-h3{font:700 30px/1.15 var(--font);letter-spacing:-.025em;margin:0}
-.sub{font:500 32px/1.35 var(--font);color:var(--ink-2);margin:28px 0 0;max-width:46ch;letter-spacing:-.02em}
-.slide.dark .strip5 div{background:#1c1c1e}.slide.dark .strip5 small{color:#f5f5f7}.slide.dark .strip5 span{color:#a1a1a6}
-.fine{font:500 18px/1.45 var(--font);color:var(--ink-2);margin:0}
-.red{color:var(--red)}.green{color:var(--green)}
-.slide.dark .red{color:#ff453a}.slide.dark .green{color:#30d158}
-.mega{font:800 220px/.9 var(--font);letter-spacing:-.06em;margin:0}
-.big{font:800 96px/1 var(--font);letter-spacing:-.05em}
-.foot{position:absolute;left:120px;right:120px;bottom:44px;display:flex;justify-content:space-between;align-items:center;font:500 16px var(--font);color:var(--ink-2)}
-.slide.dark .foot{color:#86868b}
-.live{display:inline-flex;align-items:center;gap:8px}
-.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(26,127,55,.15)}
-.row{display:grid;gap:24px}
-.cell{background:var(--soft);border-radius:22px;padding:30px 32px}
-.slide.dark .cell{background:#1c1c1e}
-.cell small{display:block;font:600 17px var(--font);color:var(--ink-2);margin-bottom:10px}
-.slide.dark .cell small{color:#a1a1a6}
-.cell b{display:block;font:800 60px/1 var(--font);letter-spacing:-.045em}
-.cell p{font:500 19px/1.4 var(--font);color:var(--ink-2);margin:12px 0 0}
-.spacer{flex:1}
-.mark{display:inline-flex;align-items:center;gap:14px;font:700 30px var(--font);letter-spacing:-.02em}
+/* ---------- slide shell ---------- */
+.slide{position:absolute;inset:0;padding:96px 108px 150px;opacity:0;visibility:hidden;transition:opacity .6s var(--ease),visibility 0s .6s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .6s var(--ease)}
+.slide::before{content:"";position:absolute;right:-260px;top:-300px;width:1100px;height:1100px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--gold) 16%,transparent) 0%,transparent 62%)}
+.slide>*{position:relative}
+.kick{display:flex;align-items:center;gap:12px;font:500 20px var(--sans);color:var(--ink-2)}
+.kick::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.kick b{font-weight:500;color:var(--ink-2);margin-left:22px}
+h1,h2{margin:0;font-weight:500;letter-spacing:-.045em;line-height:1.02}
+h2{font-size:76px;margin-top:18px}
+h2 .g,h1 .g{display:block;font-family:var(--serif);font-style:italic;font-weight:400;color:var(--gold);letter-spacing:-.02em;font-size:1.08em}
+.ul{position:relative;display:inline-block}
+.ul::after{content:"";position:absolute;left:0;right:0;bottom:-.04em;height:3px;background:var(--gold);box-shadow:0 0 14px var(--gold);transform:scaleX(0);transform-origin:left;transition:transform 1s var(--ease) 1s}
+.on .ul::after{transform:none}
+p{margin:0}
+.lede{font-size:26px;line-height:1.45;color:var(--ink-2);max-width:760px}
+.lede b{color:var(--ink);font-weight:600}
+.dot{font-family:var(--dot);font-weight:800;letter-spacing:.02em;line-height:.9}
+.gold{color:var(--gold)} .red{color:var(--red)} .green{color:var(--green)}
+.src{position:absolute;left:108px;right:108px;bottom:108px;font:400 14px var(--sans);color:var(--ink-3)}
 
-/* slide 3: card vs X-ray */
-.vsgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:44px}
-.vsgrid .cell b{font-size:120px}
-.strip5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:28px}
-.strip5 div{background:var(--soft);border-radius:16px;padding:18px 18px 20px}
-.strip5 small{display:block;font:600 15px/1.25 var(--font);color:var(--ink);min-height:38px}
-.strip5 span{display:block;font:500 15px var(--font);color:var(--ink-2);margin-top:10px}
-.strip5 b{display:block;font:800 40px/1 var(--font);letter-spacing:-.04em;margin-top:4px}
-/* slide 4: four steps */
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:56px}
-.steps .cell{padding:34px 30px;min-height:330px;display:flex;flex-direction:column}
-.steps .n{font:700 18px var(--mono);color:var(--ink-2)}
-.steps h3{font-size:44px;margin:18px 0 14px}
-.steps p{font:500 21px/1.4 var(--font);color:var(--ink-2);margin:0}
-.steps .cell.g{background:var(--ink);color:#fff}.steps .cell.g p,.steps .cell.g .n{color:#a1a1a6}
-/* slide 5: proof bars */
-.bars{margin-top:44px;display:flex;flex-direction:column;gap:22px;max-width:1150px}
-.bar{display:grid;grid-template-columns:250px 1fr 150px;align-items:center;gap:24px;font:600 24px var(--font)}
-.bar .t{height:26px;background:#1c1c1e;border-radius:999px;position:relative;overflow:hidden}
-.bar .t i{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:#ff453a;transition:width 1.1s var(--ease) .35s}
-.bar.real .t i{background:#f5f5f7}
-.bar b{text-align:right;font-size:36px;letter-spacing:-.03em}
-.conf{display:flex;gap:14px;margin-top:40px;flex-wrap:wrap}
-.conf span{font:600 18px var(--font);padding:10px 18px;border-radius:999px;background:#1c1c1e}
-.conf span em{font-style:normal;margin-left:8px}
-.conf .high em{color:#30d158}.conf .medium em{color:#ffd60a}.conf .low em{color:#a1a1a6}
-/* slide 6: three actions */
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
-.acts .cell{min-height:330px;display:flex;flex-direction:column}
-.acts h3{font-size:40px;margin-bottom:6px}
-.acts .cell b{font-size:72px;margin-top:auto}
-.acts .tag{font:700 15px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
-/* slide 7: money */
-.money{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:24px;margin-top:48px}
-.money .cell b{font-size:84px}
-.money .cell.hero{background:var(--ink);color:#fff}.money .cell.hero small,.money .cell.hero p{color:#a1a1a6}
-.money .cell.hero b{font-size:110px;color:#30d158}
-/* slide 8: ship it */
-.ship{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:48px}
-.ship .cell{display:grid;grid-template-columns:56px 1fr;gap:6px 18px;align-items:start;padding:28px 30px}
-.ship .ck{grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--green);display:grid;place-items:center;color:#fff;font:800 22px var(--font)}
-.ship h3{font-size:30px}.ship p{grid-column:2;font:500 20px/1.4 var(--font);color:var(--ink-2);margin:0}
-/* slide 9: limits */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px}
-.two ul{list-style:none;margin:16px 0 0;padding:0}
-.two li{font:500 24px/1.4 var(--font);padding:16px 0;border-bottom:1px solid var(--rule)}
-.two li:last-child{border-bottom:0}
-/* slide 10 */
-.url{font:800 120px/1 var(--font);letter-spacing:-.05em;margin-top:48px;color:#30d158}
-.team{display:flex;gap:14px;margin-top:40px;flex-wrap:wrap}
-.team span{font:600 22px var(--font);padding:12px 22px;border-radius:999px;background:#1c1c1e;color:#f5f5f7}
+/* reveal choreography */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform 1s var(--ease);transition-delay:calc(var(--i,0) * 110ms + 120ms)}
+.on .rv{opacity:1;transform:none}
 
-/* chrome: progress + controls (outside the stage, never covers content) */
-.prog{position:fixed;left:0;top:0;height:3px;background:#ff3b30;transition:width .5s var(--ease);z-index:3}
-.ctl{position:fixed;right:18px;bottom:16px;display:flex;align-items:center;gap:10px;z-index:3;font:600 13px var(--font);color:#86868b;opacity:.0;transition:opacity .3s}
-body:hover .ctl,.ctl:focus-within{opacity:1}
-.ctl button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:700 16px var(--font);cursor:pointer;transition:transform .15s ease-out,background .2s}
-.ctl button:hover{background:rgba(255,255,255,.26)}.ctl button:active{transform:scale(.94)}
-:focus-visible{outline:3px solid #0071e3;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
-@media print{html,body{overflow:visible;background:#fff}.stage{position:relative;left:0;top:0;transform:none;page-break-after:always}.slide{position:relative;opacity:1;visibility:visible;transform:none;height:900px;page-break-after:always}.slide [data-in]{opacity:1;transform:none}.ctl,.prog{display:none}}
+/* corner brackets (gold) */
+.br{position:absolute;inset:-18px;pointer-events:none}
+.br::before,.br::after{content:"";position:absolute;width:30px;height:30px;border:2px solid var(--gold)}
+.br::before{left:0;top:0;border-right:0;border-bottom:0} .br::after{right:0;bottom:0;border-left:0;border-top:0}
+
+/* numbered rows (gold dot-matrix numerals) */
+.rows{margin-top:34px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:86px 1fr auto;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row .n{font:800 40px var(--dot);color:var(--ink-3);transition:color .5s}
+.row.hot .n,.on .row .n.g{color:var(--gold)}
+.row h3{margin:0;font:500 28px var(--sans);letter-spacing:-.02em}
+.row p{font-size:18px;color:var(--ink-2);margin-top:4px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tags span{padding:5px 12px;border-radius:8px;background:var(--bg-3);font:500 15px var(--sans);color:var(--ink-2)}
+.tags span.gl{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold-ink);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font:600 12px var(--mono);letter-spacing:.06em}
+.pill.live{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.pill.next{background:var(--bg-3);color:var(--ink-3)}
+
+/* flow boxes READ → PRACTISE → PROVE style */
+.flowb{display:flex;align-items:stretch;gap:14px;margin-top:34px}
+.flowb div{flex:1;border:1px solid var(--line-2);border-radius:12px;padding:14px 18px;background:var(--bg-2)}
+.flowb small{display:block;font:600 13px var(--mono);letter-spacing:.08em;color:var(--gold);margin-bottom:4px}
+.flowb span{font-size:18px}
+.flowb i{align-self:center;color:var(--gold);font-style:normal}
+.flowb div.hl{border-color:var(--gold);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent),0 0 30px -8px var(--gold)}
+
+/* footer, counter, progress, help, notes */
+#foot{position:absolute;left:108px;right:108px;bottom:36px;display:flex;align-items:center;gap:26px;z-index:5;transition:opacity .4s}
+#foot .wm{display:flex;align-items:center;gap:10px;font:800 26px var(--sans);letter-spacing:-.06em}
+#foot .wm svg{width:26px;height:26px}
+#foot .line{font:400 17px var(--sans);color:var(--ink-2)}
+#foot a{margin-left:auto;padding:10px 20px;border:1px solid var(--line-2);border-radius:99px;font:600 20px var(--sans);color:var(--ink);text-decoration:none;background:var(--bg-2)}
+#count{position:absolute;right:22px;bottom:12px;font:400 14px var(--mono);color:var(--ink-3);z-index:6}
+body.ready #count{color:var(--gold)}
+#prog{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--gold);box-shadow:0 0 14px var(--gold);z-index:6;transition:width .8s var(--ease)}
+#help{position:absolute;left:22px;bottom:12px;font:400 14px var(--mono);color:var(--ink-3);z-index:6;transition:opacity .5s}
+body.started #help{opacity:0}
+body.ready #foot{opacity:0}
+#notes{position:fixed;left:50%;bottom:0;width:min(1100px,94vw);transform:translateX(-50%) translateY(105%);background:var(--bg-2);border:1px solid var(--line-2);border-bottom:0;border-radius:16px 16px 0 0;padding:18px 24px 22px;font:400 18px/1.5 var(--sans);color:var(--ink);z-index:20;transition:transform .45s var(--ease);box-shadow:var(--shadow)}
+#notes b{display:block;font:600 13px var(--mono);letter-spacing:.08em;color:var(--gold);margin-bottom:6px}
+body.notes #notes{transform:translateX(-50%) translateY(0)}
+
+/* ---------- 1 · title ---------- */
+.title h1{font-size:100px;margin-top:40px;line-height:.98;max-width:860px}
+.title h1 .g{font-size:1.06em;margin-top:6px}
+.title .lede{margin-top:40px;max-width:720px}
+.hero-art{position:absolute;right:90px;top:110px;width:440px;height:560px}
+.hero-art .wm{position:absolute;left:-10px;top:250px;font:800 108px/1 var(--sans);letter-spacing:-.075em;color:var(--ink);z-index:2;text-shadow:0 10px 40px rgba(0,0,0,.6);white-space:nowrap}
+.hero-art svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--gold) 35%,transparent))}
+.hero-art .wick{stroke-dasharray:4 16;animation:wick 3s linear infinite}
+@keyframes wick{to{stroke-dashoffset:-40}}
+.hero-art .tailp{stroke-dasharray:300;stroke-dashoffset:300;transition:stroke-dashoffset 1.8s var(--ease) .9s}
+.on .hero-art .tailp{stroke-dashoffset:0}
+.hero-art .body rect{opacity:0;transition:opacity .4s;transition-delay:calc(var(--d) * 1ms + 300ms)}
+.on .hero-art .body rect{opacity:1}
+.hero-art{animation:bob 7s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px) rotate(-1.5deg)}}
+
+/* ---------- 2 · problem: waffle + stats ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:40px}
+.waffle{display:grid;grid-template-columns:repeat(20,1fr);gap:11px;width:640px}
+.waffle i{aspect-ratio:1;border-radius:50%;background:var(--dot-off);transition:background .3s,box-shadow .3s;transition-delay:calc(var(--d) * 9ms + 400ms)}
+.on .waffle i.f{background:var(--gold);box-shadow:0 0 8px color-mix(in srgb,var(--gold) 50%,transparent)}
+.on .waffle.grey i.f{background:#c9c7c1;box-shadow:none}
+.big{display:flex;align-items:baseline;gap:6px;margin-top:30px}
+.big .dot{font-size:110px}
+.big em{font:500 64px var(--sans);font-style:normal}
+.cap{font-size:22px;color:var(--ink-2);margin-top:10px} .cap b{color:var(--ink)}
+.stats{display:grid;gap:0;border-top:1px solid var(--line)}
+.stats div{display:grid;grid-template-columns:1fr auto;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.stats span{font-size:22px;color:var(--ink-2)} .stats span b{display:block;color:var(--ink);font-weight:500;font-size:26px;margin-bottom:2px}
+.stats .dot{font-size:68px}
+
+/* ---------- 3 · gap ---------- */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:40px}
+.vs div{background:var(--bg-2);border:1px solid var(--line);border-radius:18px;padding:28px 32px}
+.vs div.hl{border-color:var(--red);box-shadow:0 0 40px -14px var(--red)}
+.vs small{font:500 15px var(--mono);color:var(--ink-3);letter-spacing:.04em}
+.vs .dot{display:block;font-size:120px;margin:16px 0 10px}
+.vs p{font-size:19px;color:var(--ink-2)}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:26px}
+.five div{border-top:1px solid var(--line-2);padding-top:14px}
+.five small{display:block;font-size:15px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.five span{font:400 13px var(--mono);color:var(--ink-3)}
+.five b{display:block;font:800 40px var(--dot);margin-top:6px}
+
+/* ---------- 4 · built: rows + device ---------- */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:70px}
+.device{position:absolute;right:108px;top:150px;width:660px}
+.laptop{border-radius:16px 16px 6px 6px;background:#1a1918;border:1px solid #2b2a27;padding:12px 12px 14px;box-shadow:var(--shadow)}
+.laptop .scr{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:6px;background:#f5f5f7}
+.laptop iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform:scale(.4);transform-origin:0 0;pointer-events:none}
+.laptop .ph{position:absolute;inset:0;display:grid;place-items:center;font:400 14px var(--mono);color:#888}
+.base{height:16px;margin:0 -40px;border-radius:0 0 18px 18px;background:linear-gradient(#2a2927,#141312)}
+.device .cap2{margin-top:18px;font:400 15px var(--mono);color:var(--ink-3);text-align:center}
+
+/* ---------- 5 · proof ---------- */
+.proof{display:grid;grid-template-columns:1.2fr 1fr;gap:70px;margin-top:26px;align-items:end}
+.bar2+.bar2{margin-top:18px}
+.bar2 .t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font:400 17px var(--sans);color:var(--ink-2)}
+.bar2 .t b{font:800 56px var(--dot);color:var(--ink)} .bar2 .t b.r{color:var(--red)}
+.track{height:14px;border-radius:99px;background:var(--bg-3);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:99px;background:var(--red);transition:width 1.6s var(--ease) .6s}
+.bar2.real .track i{background:var(--ink);transition-delay:.9s}
+.gapbox{border:1px solid var(--gold);border-radius:20px;padding:30px 34px;background:color-mix(in srgb,var(--gold) 7%,var(--bg-2));box-shadow:0 0 50px -16px var(--gold)}
+.gapbox small{font:600 13px var(--mono);letter-spacing:.08em;color:var(--gold)}
+.gapbox .dot{display:block;font-size:180px;color:var(--gold);margin:10px 0 6px}
+.gapbox p{font-size:21px;color:var(--ink-2)}
+.conf{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.conf span{display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:8px;background:var(--bg-3);font:500 15px var(--sans);color:var(--ink-2)}
+.conf em{font:600 12px var(--mono);font-style:normal;letter-spacing:.06em;padding:2px 8px;border-radius:99px;text-transform:uppercase}
+.conf .high em{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.conf .medium em{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold-ink)}
+.conf .low em{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red)}
+
+/* ---------- 6 · guard ---------- */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px}
+.card{background:var(--bg-2);border:1px solid var(--line);border-radius:20px;padding:30px 32px;min-height:400px;display:flex;flex-direction:column}
+.card .n{font:800 40px var(--dot);color:var(--gold)}
+.card h3{margin:22px 0 8px;font:500 32px var(--sans);letter-spacing:-.03em}
+.card p{font-size:19px;color:var(--ink-2);line-height:1.45}
+.card .dot{margin-top:auto;font-size:110px}
+.card.hl{border-color:var(--gold);box-shadow:0 0 50px -16px var(--gold);background:color-mix(in srgb,var(--gold) 6%,var(--bg-2))}
+
+/* ---------- 7 · value: circles ---------- */
+.circles{position:absolute;right:140px;top:110px;width:600px;height:600px}
+.circles div{position:absolute;left:50%;bottom:0;transform:translateX(-50%) scale(.6);opacity:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;transition:transform 1.2s var(--ease),opacity .8s;transition-delay:calc(var(--i) * 200ms + 300ms)}
+.on .circles div{transform:translateX(-50%);opacity:1}
+.circles .c1{width:600px;height:600px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--ink) 3%,transparent);padding-top:60px}
+.circles .c2{width:390px;height:390px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--ink) 4%,transparent);padding-top:44px}
+.circles .c3{width:250px;height:250px;background:var(--gold);color:#0b0b0a;justify-content:center;box-shadow:0 0 60px -10px var(--gold)}
+.circles .dot{font-size:54px}
+.circles .c3 .dot{font-size:36px;letter-spacing:0}
+.circles small{font-size:16px;color:var(--ink-2);margin-top:6px;max-width:300px;line-height:1.35}
+.circles .c3 small{color:#3a2a00;font-size:14px;max-width:150px}
+
+/* ---------- 8 · ship: tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:56px;border-top:1px solid var(--line)}
+.tiles div{padding:26px 20px 0 0}
+.tiles .dot{font-size:52px;color:var(--gold)}
+.tiles h3{margin:16px 0 6px;font:500 21px var(--sans)}
+.tiles p{font-size:16px;color:var(--ink-2);line-height:1.4}
+.meter{margin-top:46px;height:2px;background:var(--line-2);position:relative}
+.meter i{position:absolute;left:0;top:0;height:100%;width:0;background:var(--gold);box-shadow:0 0 12px var(--gold);transition:width 2.2s var(--ease) .6s}
+.on .meter i{width:100%}
+.stline{display:flex;align-items:center;gap:12px;margin-top:22px;font:400 16px var(--mono);color:var(--ink-2)}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 60%,transparent)}70%{box-shadow:0 0 0 12px transparent}}
+
+/* ---------- 10 · close ---------- */
+.close h1{font-size:132px;line-height:.98;margin-top:20px}
+.close h1 span{display:block}
+.close h1 .gl{color:var(--gold-ink)}
+.urlrow{display:flex;align-items:center;gap:18px;margin-top:50px}
+.urlrow a{padding:14px 28px;border-radius:99px;background:var(--gold);color:#0b0b0a;font:600 26px var(--sans);text-decoration:none;box-shadow:0 0 40px -8px var(--gold)}
+.urlrow span{font-size:22px;color:var(--ink-2)}
+.team{position:absolute;right:108px;top:150px;width:420px;border-top:1px solid var(--line)}
+.team div{display:grid;grid-template-columns:56px 1fr;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+.team .n{font:800 26px var(--dot);color:var(--gold)}
+.team b{font:500 26px var(--sans)} .team small{display:block;font-size:16px;color:var(--ink-2);margin-top:2px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+@media print{html,body{overflow:visible;height:auto}#stage{position:relative;transform:none;left:0;top:0;height:auto}.slide{position:relative;opacity:1;visibility:visible;page-break-after:always;height:900px}.rv{opacity:1;transform:none}#help,#notes{display:none}}
 </style>
 </head>
-<body>
-<div class="prog" id="prog"></div>
-<main class="stage" id="stage" aria-roledescription="slide deck">
+<body class="ready">
+<div id="stage">
+<main>
 
-  <!-- 1 -->
-  <section class="slide" aria-label="Title">
-    <div class="mark" data-in="1"><svg width="44" height="44" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1d1d1f"/><path d="M16 5v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="11.5" y="10" width="9" height="9" rx="2" fill="#fff"/><path d="M16 19v9" stroke="#ff3b30" stroke-width="2.4" stroke-linecap="round"/></svg>Tail X-ray</div>
-    <div class="spacer"></div>
-    <h1 data-in="2">The card shows last week.<br><span class="red">X-ray shows the crash.</span></h1>
-    <p class="sub" data-in="3">A copy guard for Delta's Algo Marketplace. It sees the worst real crash day before you copy, then protects your limit.</p>
-    <div class="spacer"></div>
-    <div class="foot"><span>Team TechMasters · Delta Exchange × Techfest IIT Bombay</span><span class="live"><i></i><span data-f="asof">Live</span></span></div>
-  </section>
+<!-- 1 · title -->
+<section class="slide title" data-note="OJAS · 0:00–0:45 · Good morning. We're Team TechMasters, and this is Tail X-ray. Let me start with one number: minus forty-four point four two percent. A live strategy on Delta lost that in one trade, on the 5th of February. Its card today still shows plus 34 percent. → CLICK">
+  <p class="kick rv" style="--i:0">Delta Exchange × Techfest · Final <b>IIT Bombay</b></p>
+  <h1 class="rv" style="--i:1">The card shows<br>last week.<span class="g">X-ray shows <span class="ul">the crash.</span></span></h1>
+  <p class="lede rv" style="--i:3">A copy guard for Delta's Algo Marketplace. It <b>learns</b> each strategy, <b>replays</b> today's position on every real crash day, and <b>guards</b> your own daily loss limit before you copy.</p>
+  <div class="hero-art rv" style="--i:2" aria-hidden="true">
+    <svg viewBox="0 0 500 620">
+      <defs>
+        <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset=".45" stop-color="#ffb020"/><stop offset="1" stop-color="#a86a00"/></linearGradient>
+      </defs>
+      <line class="wick" x1="250" y1="20" x2="250" y2="150" stroke="#ffb020" stroke-width="10" stroke-linecap="round"/>
+      <g class="body" id="cbody"></g>
+      <path class="tailp" d="M250 420 L250 600" stroke="#ff6b4a" stroke-width="12" stroke-linecap="round"/>
+    </svg>
+    <div class="wm">tail x-ray.</div>
+  </div>
+</section>
 
-  <!-- 2 -->
-  <section class="slide" aria-label="The problem">
-    <p class="kicker" data-in="1">The problem</p>
-    <h2 data-in="2">87.7% of F&amp;O traders lost money.</h2>
-    <p class="sub" data-in="3">On Delta's Marketplace, a strategy card shows recent returns. It never shows the crash day the strategy has not lived through yet.</p>
-    <div class="spacer"></div>
-    <div class="row" style="grid-template-columns:repeat(3,1fr)">
-      <div class="cell" data-in="4"><small>Copied into options strategies today</small><b data-f="aum">…</b><p>Live from Delta's Marketplace</p></div>
-      <div class="cell" data-in="5"><small>Traders copying them</small><b data-f="traders">…</b><p>Each one trusts last week's card</p></div>
-      <div class="cell" data-in="6"><small>Break a 15% daily limit on a real crash day</small><b class="red" data-f="breaks">…</b><p>Today's positions, replayed</p></div>
+<!-- 2 · problem -->
+<section class="slide" data-note="OJAS · And it isn't just that one. SEBI found 87.7 percent of F&O traders lost money last year. Right now about 365 thousand dollars from 940 traders is copied into options strategies on Delta. We replayed what they hold today on real crash days. All five would break a 15 percent daily limit. → Darshan.">
+  <p class="kick rv" style="--i:0">The problem</p>
+  <h2 class="rv" style="--i:1">87.7% of F&amp;O traders lost money.<span class="g">The card never saw a crash.</span></h2>
+  <div class="two">
+    <div class="rv" style="--i:2">
+      <div class="waffle" id="waffle"></div>
+      <div class="big"><span class="dot gold" data-count>87.7</span><em class="gold">%</em></div>
+      <p class="cap">of individual F&amp;O traders made a net loss in <b>FY26</b></p>
     </div>
-    <div class="foot"><span>SEBI study, FY26: 87.7% of individual F&amp;O traders made net losses.</span><span>2</span></div>
-  </section>
-
-  <!-- 3 -->
-  <section class="slide dark" aria-label="The gap">
-    <p class="kicker" data-in="1" data-f="ex_name">The gap</p>
-    <h2 data-in="2">Same strategy. Two very different numbers.</h2>
-    <div class="vsgrid">
-      <div class="cell" data-in="3"><small>What the card shows · all-time return</small><b class="green" data-f="ex_card">…</b><p>What a trader sees before copying</p></div>
-      <div class="cell" data-in="4"><small data-f="ex_when">What X-ray shows · worst real crash day</small><b class="red" data-f="ex_xray">…</b><p>Today's position, replayed minute by minute on Delta's own prices</p></div>
+    <div class="stats rv" style="--i:3">
+      <div><span><b>Copied into options strategies</b>live on Delta's Marketplace</span><span class="dot" data-count data-f="aum">$364,665</span></div>
+      <div><span><b>Traders copying them</b>each one picked from last week's card</span><span class="dot" data-count data-f="traders">940</span></div>
+      <div><span><b>Break a 15% daily limit</b>today's positions, on real crash days</span><span class="dot red" data-count data-f="breaks">5/5</span></div>
     </div>
-    <div class="strip5" id="strip5" data-in="5"></div>
-    <div class="foot"><span>Bad case: the stop fills late or never fires. Losses capped at −100%.</span><span>3</span></div>
-  </section>
+  </div>
+  <p class="src rv" style="--i:5">SEBI study of individual F&amp;O traders, FY26. Copied capital and traders: Delta Algo Marketplace, live.</p>
+</section>
 
-  <!-- 4 -->
-  <section class="slide" aria-label="How it works">
-    <p class="kicker" data-in="1">How it works</p>
-    <h2 data-in="2">Learn it. Crash it. Show it. Guard it.</h2>
-    <div class="steps">
-      <div class="cell" data-in="3"><span class="n">01</span><h3>Learn</h3><p>AI learns each strategy's entries, strikes, size and exits from its public trade log.</p></div>
-      <div class="cell" data-in="4"><span class="n">02</span><h3>Crash</h3><p>Today's position is replayed on <span data-f="days">every</span> real crash day, with Delta's 1-minute option prices.</p></div>
-      <div class="cell" data-in="5"><span class="n">03</span><h3>Show</h3><p>One new line on the card: its worst real day. Plus a replay you can watch.</p></div>
-      <div class="cell g" data-in="6"><span class="n">04</span><h3>Guard</h3><p>Set one daily loss limit. Before every copy it blocks, resizes or hedges.</p></div>
+<!-- 3 · gap -->
+<section class="slide" data-note="DARSHAN · 0:45–1:45 · Thanks, Ojas. So why doesn't the card show this? Every number on it comes from the strategy's own short history. If it never traded through a crash, the card can't know. Take BTC Consistent Strangles. The card says plus 29.6. Put today's position through the 5th December crash, minute by minute on Delta's own prices, and it's minus 86 in a single day. → CLICK">
+  <p class="kick rv" style="--i:0">The gap <b data-f="ex_name">BTC Consistent Strangles</b></p>
+  <h2 class="rv" style="--i:1">Same strategy.<span class="g">Two very different numbers.</span></h2>
+  <div class="vs">
+    <div class="rv" style="--i:2"><small>WHAT THE CARD SHOWS · ALL-TIME RETURN</small><span class="dot green" data-count data-f="ex_card">+29.6%</span><p>What a trader sees before copying.</p></div>
+    <div class="hl rv" style="--i:3"><small data-f="ex_when">WHAT X-RAY SHOWS · WORST REAL CRASH DAY, 5 DEC 2026</small><span class="dot red" data-count data-f="ex_xray">−86.4%</span><p>Today's position, replayed minute by minute on Delta's own option prices.</p></div>
+  </div>
+  <div class="five rv" style="--i:5" id="five"></div>
+</section>
+
+<!-- 4 · built -->
+<section class="slide" data-note="DARSHAN · So we built it in four steps. Learn: the model reads the strategy's public trades and learns when it usually gets out; gradient-boosted trees, six things every minute. Crash: today's position through every real BTC and ETH crash since 2024. Show: one extra line on the card. Guard: one daily loss limit, checked before every copy. You decide, not the AI. → Devansh.">
+  <p class="kick rv" style="--i:0">Live today at tail-xray.vercel.app</p>
+  <div style="width:700px">
+    <h2 class="rv" style="--i:1;font-size:68px">So we built<span class="g">an X-ray for every card.</span></h2>
+    <div class="rows">
+      <div class="row hot rv" style="--i:2"><span class="n dot">01</span><div><h3>Learn <span class="pill live">AI</span></h3><p>When each strategy exits, from its public trades.</p></div></div>
+      <div class="row hot rv" style="--i:3"><span class="n dot">02</span><div><h3>Crash</h3><p>Today's position on every real BTC and ETH crash.</p></div></div>
+      <div class="row hot rv" style="--i:4"><span class="n dot">03</span><div><h3>Show</h3><p>One new line on the card: its worst real day.</p></div></div>
+      <div class="row hot rv" style="--i:5"><span class="n dot">04</span><div><h3>Guard</h3><p>Block, resize or hedge before every copy.</p></div></div>
     </div>
-    <div class="foot"><span>It does not write strategies, backtest your ideas or predict prices.</span><span>4</span></div>
-  </section>
+  </div>
+  <div class="device rv" style="--i:3">
+    <span class="br"></span>
+    <div class="laptop"><div class="scr"><span class="ph">Loading the live app…</span><iframe id="liveapp" title="Tail X-ray, live" loading="lazy" tabindex="-1"></iframe></div></div>
+    <div class="base"></div>
+    <p class="cap2">The real app, live from Delta right now</p>
+  </div>
+</section>
 
-  <!-- 5 -->
-  <section class="slide dark" aria-label="The AI is real">
-    <p class="kicker" data-in="1">Is the AI right?</p>
-    <h2 data-in="2">Tested on a crash it never saw.</h2>
-    <p class="sub" data-in="3" data-f="proof_line">The model was trained without that day, then asked what would happen.</p>
-    <div class="bars" data-in="4">
-      <div class="bar"><span>X-ray said</span><span class="t"><i id="pSaid"></i></span><b class="red" data-f="p_said">…</b></div>
-      <div class="bar real"><span>Real loss</span><span class="t"><i id="pReal"></i></span><b data-f="p_real">…</b></div>
+<!-- 5 · proof -->
+<section class="slide" data-note="DEVANSH · 1:45–2:15 · In Round 1 we promised one test: hide the 5th February crash from the model, replay it, and land within five points of the real loss. Honestly, this strategy usually cuts its losses around minus 20. That day it didn't. It held on, and in one minute the loss went from about minus 22 to minus 45. So our bad case assumes the stop can fail. It said minus 41.95. The real loss was minus 44.42. That's 2.5 points. → CLICK">
+  <p class="kick rv" style="--i:0">Is the AI right?</p>
+  <h2 class="rv" style="--i:1">Tested on a crash<span class="g">it never saw.</span></h2>
+  <div class="proof">
+    <div class="rv" style="--i:2">
+      <p class="lede" style="font-size:20px;margin-bottom:20px" data-f="proof_line">BTC Intraday Option Scalper, 5 Feb 2026. The model was trained without that day, then asked what would happen.</p>
+      <div class="bar2"><div class="t"><span>X-ray said</span><b class="r" data-count data-f="p_said">−41.95%</b></div><div class="track"><i id="pSaid"></i></div></div>
+      <div class="bar2 real"><div class="t"><span>Real loss</span><b data-count data-f="p_real">−44.42%</b></div><div class="track"><i id="pReal"></i></div></div>
+      <div class="conf" id="conf"></div>
     </div>
-    <p class="fine" style="margin-top:26px" data-in="5"><b style="color:#f5f5f7;font-size:24px" data-f="p_gap">…</b> &nbsp;We promised within 5 points.</p>
-    <div class="conf" id="conf" data-in="6"></div>
-    <div class="foot"><span>Every strategy carries a confidence level: how many trades, how well replays track real P&amp;L.</span><span>5</span></div>
-  </section>
+    <div class="gapbox rv" style="--i:4"><small>THE GAP</small><span class="dot" data-count data-f="p_gap">2.5</span><p>points apart. In Round 1 we promised within 5.</p></div>
+  </div>
+</section>
 
-  <!-- 6 -->
-  <section class="slide" aria-label="The guard acts">
-    <p class="kicker" data-in="1">The guard acts, on Delta's order API</p>
-    <h2 data-in="2">Block. Resize. Hedge.</h2>
-    <div class="acts">
-      <div class="cell" data-in="3"><span class="tag">Block</span><h3>Pause the copy</h3><p class="fine">The worst day breaks your limit. Nothing is sent until you decide.</p><b class="red" data-f="g_worst">…</b></div>
-      <div class="cell" data-in="4"><span class="tag">Resize</span><h3>Copy a size that fits</h3><p class="fine" data-f="g_resize_txt">The same crash day stays inside your limit.</p><b data-f="g_resize">…</b></div>
-      <div class="cell" data-in="5"><span class="tag">Hedge</span><h3>Buy cheap protection</h3><p class="fine" data-f="g_hedge_txt">Wings bought before the options are sold.</p><b class="green" data-f="g_hedge">…</b></div>
+<!-- 6 · guard -->
+<section class="slide" data-note="DEVANSH · When a copy can break your limit, the guard can block it, resize it, or hedge it. It's easier to just show you. → SWITCH TO THE APP (Judge mode) · live demo 1:30 · then back here and → CLICK for Siddhant.">
+  <p class="kick rv" style="--i:0">The guard, on Delta's order API</p>
+  <h2 class="rv" style="--i:1">Block. Resize.<span class="g">Hedge.</span></h2>
+  <div class="three">
+    <div class="card rv" style="--i:2"><span class="n">01</span><h3>Pause the copy</h3><p>The worst day breaks your limit. Nothing is sent until you decide.</p><span class="dot red" data-count data-f="g_worst">−86%</span></div>
+    <div class="card rv" style="--i:3"><span class="n">02</span><h3>Copy a size that fits</h3><p data-f="g_resize_txt">Copy $75 of $500: the same crash day stays inside a 15% limit.</p><span class="dot" data-count data-f="g_resize">15%</span></div>
+    <div class="card hl rv" style="--i:4"><span class="n">03</span><h3>Buy cheap protection</h3><p data-f="g_hedge_txt">Worst day goes from −87% to −31%. Keep 45% of the copy instead of 15%.</p><span class="dot gold" data-count data-f="g_hedge">45%</span></div>
+  </div>
+  <p class="src rv" style="--i:6">$500 at a 15% daily limit. Testnet orders: protection first, all legs or none. It never closes your positions.</p>
+</section>
+
+<!-- 7 · value -->
+<section class="slide" data-note="SIDDHANT · 3:45–4:45 · Thanks, Devansh. So why should Delta care? Someone who loses way past their limit in one day usually just leaves. For every thousand traders using the guard, about 300 who'd have quit keep trading. That's around 209 thousand dollars a year in fees. The 30 percent quit rate is our one assumption, and you can change it in the app. → CLICK">
+  <p class="kick rv" style="--i:0">What Delta gets</p>
+  <div style="width:700px">
+    <h2 class="rv" style="--i:1">Traders who survive<span class="g">keep trading.</span></h2>
+    <div class="rows">
+      <div class="row rv" style="--i:2"><span class="n dot g">01</span><div><h3>Retention you can measure</h3><p>Copiers still active 30 days after a crash day, guard on vs off.</p></div></div>
+      <div class="row rv" style="--i:3"><span class="n dot g">02</span><div><h3>Volume that stays</h3><p>A smaller copy still trades. A blown-up trader pays nothing.</p></div></div>
+      <div class="row rv" style="--i:4"><span class="n dot g">03</span><div><h3>A "crash-tested" line</h3><p>Creators with robust exits get a reason to list on Delta.</p></div></div>
     </div>
-    <div class="foot"><span>Testnet orders: protection first, all legs or none. It never closes your positions.</span><span data-f="orders">6</span></div>
-  </section>
+  </div>
+  <div class="circles">
+    <div class="c1" style="--i:0"><span class="dot">1,000</span><small>traders using the guard</small></div>
+    <div class="c2" style="--i:1"><span class="dot" data-count data-f="kept">300</span><small>kept trading after a loss past their limit</small></div>
+    <div class="c3" style="--i:2"><span class="dot" data-count data-f="fees">$209,032</span><small>fees a year Delta keeps</small></div>
+  </div>
+  <p class="src rv" style="--i:6">Fee 0.03% of notional per fill, from each strategy's real trades. The 30% quit rate is the one assumption. <span data-f="atrisk">$364,665</span> of live copied capital breaks a 15% limit today.</p>
+</section>
 
-  <!-- 7 -->
-  <section class="slide" aria-label="Value for Delta">
-    <p class="kicker" data-in="1">What Delta gets</p>
-    <h2 data-in="2">Traders who survive keep trading.</h2>
-    <div class="money">
-      <div class="cell hero" data-in="3"><small>Fees a year from traders the guard keeps</small><b data-f="fees">…</b><p data-f="fees_txt">Per 1,000 traders using the guard</p></div>
-      <div class="cell" data-in="4"><small>Traders kept</small><b data-f="kept">…</b><p data-f="kept_txt">who would have quit after a loss past their limit</p></div>
-      <div class="cell" data-in="5"><small>Capital that breaks a 15% limit</small><b class="red" data-f="atrisk">…</b><p>Live copied capital, today</p></div>
+<!-- 8 · ship -->
+<section class="slide" data-note="SIDDHANT · Could Delta ship it? It only uses Delta's own APIs. One server, one database, it runs every night. For the trader it's one line on the card and one check before copying. And it never trades for you. → CLICK">
+  <p class="kick rv" style="--i:0">Could Delta ship it?</p>
+  <h2 class="rv" style="--i:1">The hard parts are already built.<span class="g">Delta can ship it.</span></h2>
+  <div class="tiles rv" style="--i:2">
+    <div><span class="dot">LIVE</span><h3>A working product</h3><p>Live data, live guard, orders on testnet.</p></div>
+    <div><span class="dot">100%</span><h3>Delta's own APIs</h3><p>Marketplace, trade logs, candles, orders.</p></div>
+    <div><span class="dot">1</span><h3>Server, one database</h3><p>Replays run nightly and when a position opens.</p></div>
+    <div><span class="dot">0</span><h3>GPUs needed</h3><p>Small tree models, minutes to rebuild.</p></div>
+    <div><span class="dot">103</span><h3>Automated tests</h3><p>Every decision logged and alerted on Telegram.</p></div>
+    <div><span class="dot">0</span><h3>Positions closed</h3><p>It pauses and asks. You decide.</p></div>
+  </div>
+  <div class="meter rv" style="--i:3"><i></i></div>
+  <p class="stline rv" style="--i:4"><span class="pulse"></span><span data-f="status">Checking Delta…</span></p>
+</section>
+
+<!-- 9 · limits -->
+<section class="slide" data-note="SIDDHANT · We'll be straight about the limits. The model copies how a creator behaves; it isn't their code. One-minute prices aren't perfect. And the bad case is cautious on purpose, because we saw a stop fail. Futures are next. → Ojas.">
+  <p class="kick rv" style="--i:0">Said up front</p>
+  <h2 class="rv" style="--i:1">What it isn't.<span class="g">What's next.</span></h2>
+  <div class="two" style="margin-top:20px">
+    <div class="rows">
+      <div class="row rv" style="--i:2"><span class="n dot">01</span><div><h3>Not the creator's code</h3><p>The model imitates how a creator behaves.</p></div></div>
+      <div class="row rv" style="--i:3"><span class="n dot">02</span><div><h3>One-minute prices</h3><p>They only approximate slippage.</p></div></div>
+      <div class="row rv" style="--i:4"><span class="n dot">03</span><div><h3>Cautious on purpose</h3><p>The bad case assumes the stop can fail. We saw one fail.</p></div></div>
     </div>
-    <p class="fine" style="margin-top:28px" data-in="6">Fee 0.03% of notional per fill, from each strategy's real trades. The quit rate (30%) is the one assumption.</p>
-    <div class="foot"><span>Plus: a "crash-tested" line creators can show. Safer copying brings new traders.</span><span>7</span></div>
-  </section>
-
-  <!-- 8 -->
-  <section class="slide" aria-label="Could Delta ship it">
-    <p class="kicker" data-in="1">Could Delta ship it?</p>
-    <h2 data-in="2">Yes. It runs on Delta's own APIs.</h2>
-    <div class="ship">
-      <div class="cell" data-in="3"><span class="ck">✓</span><h3>Only Delta's APIs</h3><p>Marketplace, trade logs, candles, tickers, orders. No outside data.</p></div>
-      <div class="cell" data-in="4"><span class="ck">✓</span><h3>One server, one database</h3><p>Replays run nightly and when a position opens. Nothing heavy.</p></div>
-      <div class="cell" data-in="5"><span class="ck">✓</span><h3>One line on each card</h3><p>Plus one check before every copy. No new screens to learn.</p></div>
-      <div class="cell" data-in="6"><span class="ck">✓</span><h3>Never trades for you</h3><p>It pauses and asks. Alerts on Telegram. Every decision logged.</p></div>
+    <div class="rows">
+      <div class="row rv" style="--i:3"><span class="n dot g">01</span><div><h3>Futures strategies <span class="pill next">NEXT</span></h3><p>Not just options.</p></div></div>
+      <div class="row rv" style="--i:4"><span class="n dot g">02</span><div><h3>Harsher crashes <span class="pill next">NEXT</span></h3><p>Generated days worse than history.</p></div></div>
+      <div class="row rv" style="--i:5"><span class="n dot g">03</span><div><h3>Margin and liquidation <span class="pill next">NEXT</span></h3><p>Delta's rules in every replay.</p></div></div>
     </div>
-    <div class="foot"><span class="live"><i></i><span data-f="status">Checking Delta…</span></span><span>8</span></div>
-  </section>
+  </div>
+  <p class="src rv" style="--i:7">Replays are estimates, not forecasts.</p>
+</section>
 
-  <!-- 9 -->
-  <section class="slide" aria-label="Honest limits">
-    <p class="kicker" data-in="1">Said up front</p>
-    <h2 data-in="2">What it is not. What comes next.</h2>
-    <div class="two">
-      <div class="cell" data-in="3"><h3>Limits</h3><ul>
-        <li>The learned model is not the creator's actual code.</li>
-        <li>1-minute prices only approximate slippage.</li>
-        <li>The bad case is deliberately cautious.</li></ul></div>
-      <div class="cell" data-in="4"><h3>Next</h3><ul>
-        <li>Futures strategies, not just options.</li>
-        <li>Generated crashes harsher than history.</li>
-        <li>Margin and liquidation rules in every replay.</li></ul></div>
-    </div>
-    <div class="foot"><span>Replays are estimates, not forecasts.</span><span>9</span></div>
-  </section>
-
-  <!-- 10 -->
-  <section class="slide dark" aria-label="Try it">
-    <p class="kicker" data-in="1">Try it now. Every number is live.</p>
-    <h2 data-in="2">Press Judge mode. Copy a red strategy.</h2>
-    <div class="url" data-in="3">tail-xray.vercel.app</div>
-    <p class="sub" data-in="4">Change the limit, the amount or the crash size. Watch the guard decide.</p>
-    <div class="team" data-in="5"><span>Ojas</span><span>Darshan</span><span>Devansh</span><span>Siddhant</span></div>
-    <div class="spacer"></div>
-    <div class="foot"><span>Code: github.com/darshanpatil150310/tail-xray</span><span>Team TechMasters</span></div>
-  </section>
+<!-- 10 · close -->
+<section class="slide close" data-note="OJAS · 4:45–5:00 · Every strategy has a worst day. Tail X-ray lets you see it before it happens to you. It's live right now at tail-xray dot vercel dot app. Thank you. We'd love to take your questions.">
+  <h1 class="rv" style="--i:0"><span>Learn it.</span><span>Crash it.</span><span class="gl">Guard it.</span></h1>
+  <div class="urlrow rv" style="--i:2"><a href="/" target="_blank" rel="noopener">tail-xray.vercel.app</a><span>Press Judge mode. Copy a red strategy.</span></div>
+  <div class="team rv" style="--i:3">
+    <div><span class="n">01</span><span><b>Ojas</b><small>The problem</small></span></div>
+    <div><span class="n">02</span><span><b>Darshan</b><small>The gap and the AI</small></span></div>
+    <div><span class="n">03</span><span><b>Devansh</b><small>The proof and the demo</small></span></div>
+    <div><span class="n">04</span><span><b>Siddhant</b><small>Delta's case</small></span></div>
+  </div>
+</section>
 </main>
-<nav class="ctl" aria-label="Slides"><button id="prev" type="button" aria-label="Previous slide">←</button><span id="pos">1 / 10</span><button id="next" type="button" aria-label="Next slide">→</button><button id="fs" type="button" aria-label="Full screen">⤢</button></nav>
+
+<div id="foot">
+  <span class="wm"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--ink)"/><path d="M16 5v5" style="stroke:var(--bg)" stroke-width="2.4" stroke-linecap="round"/><rect x="11.5" y="10" width="9" height="9" rx="2" style="fill:var(--bg)"/><path d="M16 19v9" stroke="#ff6b4a" stroke-width="2.4" stroke-linecap="round"/></svg>tail x-ray.</span>
+  <span class="line">Learn it · Crash it · Show it · Guard it</span>
+  <a href="/" target="_blank" rel="noopener">tail-xray.vercel.app</a>
+</div>
+<span id="help">→ next · ← back · F fullscreen · T theme · N notes</span>
+<span id="count">00 / 10 · ready</span>
+<div id="prog"></div>
+</div>
+<div id="notes"><b id="noteh">SPEAKER NOTES</b><span id="notet"></span></div>
 
 <script>
 const LIMIT = 15, AMOUNT = 500;
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
-const slides = $$(".slide");
-let cur = 0;
+const slides = $$(".slide"), N = slides.length;
+let cur = -1;
 
-// ---- fit the 1600x900 stage to any screen
 function fit() { $("#stage").style.setProperty("--k", Math.min(innerWidth / 1600, innerHeight / 900)); }
 addEventListener("resize", fit); fit();
+try { const t = localStorage.getItem("tx-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
 
-// ---- navigation: keys, clicks, swipes, #hash
+// candle body made of dots (dot-matrix, like the numerals)
+(() => {
+  let h = "", d = 0;
+  for (let y = 160; y <= 410; y += 18) for (let x = 178; x <= 322; x += 18) h += `<rect x="${x - 6}" y="${y - 6}" width="12" height="12" rx="6" fill="url(#gd)" style="--d:${d++ * 6}"/>`;
+  $("#cbody").innerHTML = h;
+})();
+// waffle: 100 dots, 88 lit (87.7%)
+$("#waffle").innerHTML = Array.from({ length: 100 }, (_, i) => `<i class="${i < 88 ? "f" : ""}" style="--d:${i}"></i>`).join("");
+
+// count-up on the dot-matrix numbers
+function countUp(el) {
+  const final = el.dataset.final || el.textContent;
+  el.dataset.final = final;
+  const m = final.match(/\d[\d,]*\.?\d*/);
+  if (!m || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = final; return; }
+  const raw = m[0], target = parseFloat(raw.replace(/,/g, "")), dec = (raw.split(".")[1] || "").length, comma = raw.includes(",");
+  const pre = final.slice(0, m.index), post = final.slice(m.index + raw.length);
+  const t0 = performance.now(), dur = 1500;
+  const fmt = (v) => comma ? Math.round(v).toLocaleString("en-US") : v.toFixed(dec);
+  const step = (t) => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4); el.textContent = pre + fmt(target * e) + post; if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
 function go(i) {
-  cur = Math.max(0, Math.min(slides.length - 1, i));
+  const next = Math.max(0, Math.min(N - 1, i));
+  document.body.classList.remove("ready"); document.body.classList.add("started");
+  if (next === cur) return;
+  cur = next;
   slides.forEach((s, k) => s.classList.toggle("on", k === cur));
-  $("#pos").textContent = `${cur + 1} / ${slides.length}`;
-  $("#prog").style.width = `${((cur + 1) / slides.length) * 100}%`;
+  $("#count").textContent = `${String(cur + 1).padStart(2, "0")} / ${N}`;
+  $("#prog").style.width = `${((cur + 1) / N) * 100}%`;
   history.replaceState(null, "", "#" + (cur + 1));
-  if (slides[cur].querySelector("#pSaid")) proofBars();
+  const note = slides[cur].dataset.note || "";
+  $("#noteh").textContent = note.split(" · ")[0] + " · SLIDE " + (cur + 1);
+  $("#notet").textContent = note.split(" · ").slice(1).join(" · ");
+  slides[cur].querySelectorAll("[data-count]").forEach(countUp);
+  if (slides[cur].querySelector("#pSaid")) proofBars(); else { $("#pSaid").style.width = "0"; $("#pReal").style.width = "0"; }
+  if (slides[cur].querySelector("#liveapp") && !$("#liveapp").src) $("#liveapp").src = "/";
+}
+function toggleFs() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+function toggleTheme() {
+  const t = document.documentElement.dataset.theme === "light" ? "" : "light";
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem("tx-theme", t); } catch {}
 }
 addEventListener("keydown", (e) => {
-  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); go(cur + 1); }
-  else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
-  else if (e.key === "Home") go(0); else if (e.key === "End") go(slides.length - 1);
-  else if (e.key === "f") toggleFs();
+  const k = e.key;
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); go(cur + 1); }
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); go(cur - 1); }
+  else if (k === "Home") go(0); else if (k === "End") go(N - 1);
+  else if (k === "f" || k === "F") toggleFs();
+  else if (k === "t" || k === "T") toggleTheme();
+  else if (k === "n" || k === "N") document.body.classList.toggle("notes");
 });
-$("#stage").addEventListener("click", (e) => go(cur + (e.clientX < innerWidth / 3 ? -1 : 1)));
-$("#prev").onclick = () => go(cur - 1); $("#next").onclick = () => go(cur + 1);
-function toggleFs() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
-$("#fs").onclick = toggleFs;
+$("main").addEventListener("click", (e) => { if (e.target.closest("a,button")) return; go(cur < 0 ? 0 : cur + (e.clientX < innerWidth / 3 ? -1 : 1)); });
 let x0 = null;
 addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
 addEventListener("touchend", (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); x0 = null; });
-go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+const h0 = parseInt(location.hash.slice(1), 10);
+if (h0) requestAnimationFrame(() => go(h0 - 1));
 
 // ---- live numbers from the app's own API
-const set = (k, v) => $$(`[data-f="${k}"]`).forEach((el) => (el.textContent = v));
+const set = (k, v) => $$(`[data-f="${k}"]`).forEach((el) => {
+  if (el.hasAttribute("data-count")) { el.dataset.final = v; if (el.closest(".slide.on")) countUp(el); else el.textContent = v; }
+  else el.textContent = v;
+});
 const usd = (x) => "$" + Math.round(x).toLocaleString("en-US");
 const pct = (x, d = 1) => (x < 0 ? "−" : "+") + Math.abs(x).toFixed(d) + "%";
 const day = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const get = (u, opt) => fetch(u, opt).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
 let proof = null;
-
 function proofBars() {
   if (!proof) return;
-  const scale = Math.max(Math.abs(proof.said_pct), Math.abs(proof.real_pct), 1) * 1.15;
-  requestAnimationFrame(() => {
-    $("#pSaid").style.width = (Math.abs(proof.said_pct) / scale) * 100 + "%";
-    $("#pReal").style.width = (Math.abs(proof.real_pct) / scale) * 100 + "%";
-  });
+  const scale = Math.max(Math.abs(proof.said_pct), Math.abs(proof.real_pct), 1) * 1.12;
+  requestAnimationFrame(() => { $("#pSaid").style.width = (Math.abs(proof.said_pct) / scale) * 100 + "%"; $("#pReal").style.width = (Math.abs(proof.real_pct) / scale) * 100 + "%"; });
 }
-
 async function load() {
   try {
     const s = await get(`/api/strategies?limit_pct=${LIMIT}&amount=${AMOUNT}`);
     const cards = s.cards.filter((c) => c.worst_bad_pct != null);
-    set("asof", `Live from Delta · ${new Date(s.as_of).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })} IST`);
     set("aum", usd(s.cards.reduce((a, c) => a + (c.allocated_usd || 0), 0)));
     set("traders", s.cards.reduce((a, c) => a + (c.traders || 0), 0).toLocaleString("en-US"));
-    set("breaks", `${cards.filter((c) => c.status === "red").length} of ${cards.length}`);
-    set("days", String(Math.max(...cards.map((c) => c.days_tested || 0))) + " ");
-    // the clearest contrast: biggest gap between the card's return and its X-ray
+    set("breaks", `${cards.filter((c) => c.status === "red").length}/${cards.length}`);
     const ex = [...cards].sort((a, b) => (b.card_return_pct - b.worst_bad_pct) - (a.card_return_pct - a.worst_bad_pct))[0];
     set("ex_name", ex.name); set("ex_card", pct(ex.card_return_pct)); set("ex_xray", pct(ex.worst_bad_pct));
-    set("ex_when", `What X-ray shows · worst real crash day, ${day(ex.worst_date)}`);
-    $("#strip5").innerHTML = cards.map((c) => `<div><small>${c.name}</small><span>Card ${pct(c.card_return_pct)}</span><b class="${c.status === "red" ? "red" : "green"}">${pct(c.worst_bad_pct, 0)}</b></div>`).join("");
-    // proof: the strongest hidden-day check
+    set("ex_when", `WHAT X-RAY SHOWS · WORST REAL CRASH DAY, ${day(ex.worst_date).toUpperCase()}`);
+    $("#five").innerHTML = cards.map((c) => `<div><small>${c.name}</small><span>Card ${pct(c.card_return_pct)}</span><b class="${c.status === "red" ? "red" : "green"}">${pct(c.worst_bad_pct, 0)}</b></div>`).join("");
     const withProof = cards.filter((c) => c.proof && c.proof.real_pct != null);
     const best = withProof.find((c) => c.confidence?.level === "high") || withProof[0];
     if (best) {
       proof = best.proof;
       set("proof_line", `${best.name}, ${day(proof.date)}. The model was trained without that day, then asked what would happen.`);
-      set("p_said", pct(proof.said_pct, 2)); set("p_real", pct(proof.real_pct, 2));
-      set("p_gap", `${proof.gap_pts.toFixed(1)} points apart.`);
-      if (slides[cur].querySelector("#pSaid")) proofBars();
+      set("p_said", pct(proof.said_pct, 2)); set("p_real", pct(proof.real_pct, 2)); set("p_gap", proof.gap_pts.toFixed(1));
+      if (slides[cur]?.querySelector("#pSaid")) proofBars();
     }
     $("#conf").innerHTML = cards.map((c) => `<span class="${c.confidence?.level || "low"}">${c.name}<em>${c.confidence?.level || "low"}</em></span>`).join("");
-    // guard on the example strategy
     set("g_worst", pct(ex.worst_bad_pct, 0));
-    set("g_resize", `${Math.round(ex.suggested_fraction * 100)}% size`);
+    set("g_resize", `${Math.round(ex.suggested_fraction * 100)}%`);
     set("g_resize_txt", `Copy ${usd(AMOUNT * ex.suggested_fraction)} of ${usd(AMOUNT)}: the same crash day stays inside a ${LIMIT}% limit.`);
     hedge(ex);
-  } catch (e) { set("asof", "Live data unavailable right now"); }
+  } catch {}
   try {
     const v = await get(`/api/value?limit_pct=${LIMIT}&traders=1000&quit_pct=30`);
-    const c = v.calculator;
-    set("fees", usd(c.fees_saved_per_year_usd)); set("kept", c.kept_traders.toLocaleString("en-US"));
-    set("kept_txt", `of ${c.traders.toLocaleString("en-US")} traders, who would have quit after a loss past their limit`);
+    set("fees", usd(v.calculator.fees_saved_per_year_usd)); set("kept", v.calculator.kept_traders.toLocaleString("en-US"));
     set("atrisk", usd(v.capital_over_limit_usd));
   } catch {}
   try {
@@ -348,15 +519,13 @@ async function load() {
     set("status", `Right now: Delta ${st.delta.ok ? "answering" : "unreachable"} · orders ${st.orders.mode === "relay" ? "via fixed-IP relay" : st.orders.needs_relay ? "need the relay when hosted" : st.orders.mode} · storage ${st.storage}`);
   } catch { set("status", "Status unavailable"); }
 }
-
 async function hedge(ex) {
   try {
-    const h = await get("/api/hedge", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ strategy_id: ex.id, limit_pct: LIMIT, amount: AMOUNT }) });
-    if (!h.available) { set("g_hedge", "n/a"); return; }
-    set("g_hedge", `${Math.round(h.fraction * 100)}% size`);
+    const h = await get("/api/hedge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ strategy_id: ex.id, limit_pct: LIMIT, amount: AMOUNT }) });
+    if (!h.available) return;
+    set("g_hedge", `${Math.round(h.fraction * 100)}%`);
     set("g_hedge_txt", `Worst day goes from ${pct(h.unhedged_pct, 0)} to ${pct(h.hedged_pct, 0)}. Keep ${Math.round(h.fraction * 100)}% of the copy instead of ${Math.round(h.fraction_without_hedge * 100)}%.`);
-  } catch { set("g_hedge", "live in demo"); }
+  } catch {}
 }
 load();
 </script>
